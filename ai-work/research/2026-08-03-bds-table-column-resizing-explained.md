@@ -1,3 +1,9 @@
+---
+ticket: —
+component: bds-table
+status: concluded
+---
+
 # bds-table column resizing — explained in simple terms
 
 ## The problem it solves

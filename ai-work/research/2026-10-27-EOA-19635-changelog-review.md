@@ -1,3 +1,8 @@
+---
+ticket: EOA-19635
+status: concluded
+---
+
 # EOA-19635 — Changelog review for product-critical packages (Task 3)
 
 **Reviewed:** 2026-10-29, against the upstream changelogs and release notes. Versions are the ones this branch ends on.

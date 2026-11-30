@@ -1,3 +1,8 @@
+---
+ticket: EOA-19635
+status: concluded
+---
+
 # EOA-19635 — Production audit triage (Task 1)
 
 **Run:** 2026-10-28, `pnpm audit --prod` on branch `chore/EOA-19635_dependency-security-and-minor-updates_DG` (base `release/current` at `441d0c91`). Node 22.23.3, pnpm 11.28.2.

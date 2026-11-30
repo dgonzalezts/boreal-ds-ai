@@ -1,3 +1,8 @@
+---
+ticket: EOA-19635
+status: concluded
+---
+
 # EOA-19635 — Major updates planning
 
 Planning only: nothing in this document changes a version. Tasks 4 to 9 of the plan add one section per family; this file is created by Task 4 (test tooling and runtimes).

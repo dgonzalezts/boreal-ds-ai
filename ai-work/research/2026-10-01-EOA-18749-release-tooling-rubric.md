@@ -1,6 +1,6 @@
 ---
 ticket: EOA-18749
-status: draft
+status: concluded
 created: 2026-10-01
 ---
 

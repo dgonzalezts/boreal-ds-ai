@@ -1,3 +1,8 @@
+---
+ticket: EOA-19635
+status: concluded
+---
+
 # Renovate on Bitbucket Server: evaluation (EOA-20024)
 
 Status: research half done 2026-10-30; DevOps answers outstanding; no recommendation recorded yet.

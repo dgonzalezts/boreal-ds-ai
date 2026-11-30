@@ -1,3 +1,9 @@
+---
+ticket: —
+component: bds-table
+status: concluded
+---
+
 # bds-table row expand/collapse — explained in simple terms
 
 ## The problem it solves
