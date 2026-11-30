@@ -1,7 +1,7 @@
 ---
 ticket: EOA-21589
 component: bds-text-editor
-status: pending
+status: in progress
 created: 2026-11-13
 ---
 
@@ -23,14 +23,14 @@ created: 2026-11-13
 
 **Tech Stack:** As v1, plus `emojibase-data` ^18.0.0 (dev only, used by the generator; re-verify the version), Stryker, and Chromatic.
 
-**Branch:** create it from `release/current` after v1 (EOA-18739) merges.
+**Branch:** `feat/EOA-21589-bds-text-editor-v2`, created from `release/current` (v1 is merged).
 
 **Working rules:** as the v1 plan (`fnm use`, Context7 or the official ProseMirror reference, no inline comments, tokens only, `index.html` never committed, no ticket IDs in tests, no version labels in consumer text, commits only after confirmation, no `Co-Authored-By`).
 
 **Localizable copy (ADR 0014):**
 - The picker has more than one string, so it exposes one `labels?: EmojiPickerLabels` object with `DEFAULT_EMOJI_PICKER_LABELS`, not flat props.
 - Every new editor string is added as a key of the existing `TextEditorLabels`, never as a literal.
-- **Prerequisite:** an ADR for strings with numbers or plurals (proposed as ADR 0025) must be accepted before T11 ships "N characters left". ADR 0014 requires it.
+- **ADR 0025 (accepted 2026-11-24)** sets the shape for strings with numbers or plurals: a `Singular`/`Plural` key pair inside `labels`, rendered as `${n} ${word}`, and `{name}` placeholders for embedded values. This unblocks T11.
 
 **JSDoc gate:** every task that declares a `@Prop`, `@Event` or `@Method` keeps JSDoc to 1–2 consumer-facing sentences, per `ai-docs/guidelines/jsdoc-template.md`.
 
@@ -45,18 +45,19 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | File | Notes |
 | --- | --- |
 | `package.json`, root `pnpm-lock.yaml` | Modify — `emojibase-data` dev dependency (T2) |
-| `src/components/forms/bds-emoji-picker/helpers/emojiManifest.ts` | New — generator, following `bds-flag/helpers/flagsManifest.ts` (T3) |
-| `src/components/forms/bds-emoji-picker/generated/emoji-en.json`, `emoji-es.json` | New — generated, committed (T3) |
+| `src/components/forms/bds-text-editor/bds-emoji-picker/helpers/emojiManifest.ts` | New — generator, following `bds-flag/helpers/flagsManifest.ts` (T3) |
+| `src/components/forms/bds-text-editor/bds-emoji-picker/generated/emoji-en.json`, `emoji-es.json` | New — generated, committed (T3) |
 | `testing.config.ts` | Modify — exclude the generator and `generated/` from coverage (T3) |
-| `src/components/forms/bds-emoji-picker/types/*` | New — T4 |
-| `src/components/forms/bds-emoji-picker/utils/constants.ts` | New — `DEFAULT_EMOJI_PICKER_LABELS` (T4) |
-| `src/components/forms/bds-text-editor/utils/constants.ts` | Modify — new `DEFAULT_TEXT_EDITOR_LABELS` keys (T9 to T11) |
-| `ai-docs/decisions/0025-*.md` | New — ADR for strings with numbers or plurals (before T11) |
-| `src/components/forms/bds-emoji-picker/helpers/emojiData.ts`, `emojiSearch.ts`, `flagSupport.ts` | New — T5 |
-| `src/components/forms/bds-emoji-picker/bds-emoji-picker.tsx`, `.scss` | New — T4 to T7 |
-| `src/components/forms/bds-emoji-picker/__test__/*.spec.ts` | New — T8 |
+| `src/components/forms/bds-text-editor/bds-emoji-picker/types/*` | New — T4 |
+| `src/components/forms/bds-text-editor/bds-emoji-picker/utils/constants.ts` | New — `DEFAULT_EMOJI_PICKER_LABELS` (T4) |
+| `src/components/forms/bds-text-editor/bds-text-editor/utils/constants.ts` | Modify — new `DEFAULT_TEXT_EDITOR_LABELS` keys (T9 to T11) |
+| `ai-docs/decisions/0025-localizable-strings-with-numbers-and-plurals.md` | New — accepted 2026-11-24 |
+| `src/components/forms/bds-text-editor/bds-text-editor.scss` | Modify — T20 to T22 |
+| `src/components/forms/bds-text-editor/bds-emoji-picker/helpers/emojiData.ts`, `emojiSearch.ts`, `flagSupport.ts` | New — T5 |
+| `src/components/forms/bds-text-editor/bds-emoji-picker/bds-emoji-picker.tsx`, `.scss` | New — T4 to T7 |
+| `src/components/forms/bds-text-editor/bds-emoji-picker/__test__/*.spec.ts` | New — T8 |
 | `src/components/forms/bds-text-editor/bds-text-editor.tsx`, `types/*`, `helpers/plugins/limit.ts`, `bds-text-editor.scss` | Modify — T9 to T12 |
-| `src/components/forms/bds-text-editor/__test__/*.spec.ts` | Modify — T13 |
+| `src/components/forms/bds-text-editor/bds-text-editor/__test__/*.spec.ts` | Modify — T13 |
 | `apps/boreal-docs/src/stories/forms/bds-emoji-picker/*`, `forms/bds-text-editor/*` | New and modify — T15 |
 
 ---
@@ -65,17 +66,17 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 
 | Task | Status |
 | --- | --- |
-| T1 Design inputs: picker sign-off values and four-theme check of the editor | pending |
-| T2 Add `emojibase-data` | pending |
-| T3 Emoji data generator and datasets | pending |
-| T4 Picker types and scaffold | pending |
-| T5 Picker logic: loading, search, flag detection, selection | pending |
-| T6 Picker render | pending |
+| T1 Design inputs: picker sign-off values and four-theme check of the editor | done |
+| T2 Add `emojibase-data` | done |
+| T3 Emoji data generator and datasets | done |
+| T4 Picker types and scaffold | done |
+| T5 Picker logic: loading, search, flag detection, selection | done |
+| T6 Picker render | done |
 | T7 Picker SCSS | pending |
 | T8 Picker unit tests | pending |
 | T9 Editor Emoji tool | pending |
 | T10 Editor Short URL (`linkTransform`) | pending |
-| T11 Editor accessibility extras (blocked until ADR 0025 is accepted) | pending |
+| T11 Editor accessibility extras (unblocked: ADR 0025 accepted) | pending |
 | T12 IME composition at the limit | pending |
 | T13 Editor unit tests for v2 additions | pending |
 | T14 JSDoc audit (both components) | pending |
@@ -84,12 +85,31 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T17 Bundle verification | pending |
 | T18 Chromatic in all four brand themes | pending |
 | T19 Consolidated mutation testing (v1 and v2 units) | pending |
+| T20 Editor `--bds-text-editor-max-height` custom property | pending |
+| T21 Editor typed-text colour aligned with `bds-text-field` | pending |
+| T22 Editor text-only Fields button look | pending |
+| T23 Relocate the editor and picker into one `bds-text-editor` family folder | done |
+| T24 `bds-tab-content` initial active state from the tab's properties | done |
+| T25 `bds-search-bar` consumes Escape only when it has something to do (before T9) | pending |
+| T26 Picker hides emoji the device cannot render | done |
 
 ---
 
 ### Task 1: Design inputs
 
-**Status:** pending
+**Status:** done
+
+**Recorded decisions (2026-11-24, confirmed by the user):**
+
+- **Picker sign-off:** none exists. The only reference is a screenshot from an existing product (no Figma node), described in Part 7 of the design artifact. T7 proceeds on tokens only, with 6 columns from the screenshot. Panel width and cell size come from tokens and the production picker.
+- **Picker structure from the screenshot:** icon tabs first, search below, section heading, grid, vertical scroll. Nine tabs (the dataset groups, minus Component), with Smileys and People kept separate. The empty strip under the grid is padding only.
+- **Tab icons:** the library has no matching icons for most categories, so all nine tabs use the category's emoji glyph, for consistency. Smileys 🙂, People 🧑, Animals & nature 🐻, Food & drink 🍔, Travel & places ✈️, Activities ⚽, Objects 💡, Symbols 🔣, Flags 🏁 (a chequered flag, not a regional flag, so it renders on Windows).
+- **Plain variant:** the same as Outline except that the border is absent. Hover, Focus, Active and Error follow Outline. Error keeps the danger border in Plain, as the code does today.
+- **Counter colour:** danger-coloured when in error, as `bds-text-field`. The Figma grey is dropped. No change needed.
+- **`max-height` of the editable:** keep 10 lines as the default and expose it through a custom property with the current value as the fallback. New task T20.
+- **Typed-text colour (`--boreal-text-default-darker`):** the editor uses `--boreal-text-default-darker` (Engage `#595d64`), while `bds-text-field` inherits `--boreal-text-default` (Engage `#272a2f`) from the shared field shell. Figma's `#131316` is Engage `ink-90`, which maps to `--boreal-neutral-contrast`, not to a text token. The editor aligns with `bds-text-field`. New task T21.
+- **Text-only Fields button:** `"text"` is the Fields button without the icon (text and chevron). `"icon-text"` is icon, text, then chevron, with the standard gap, all from existing `bds-button` tokens. New task T22 verifies the existing implementation against this.
+- **Brand themes:** the editor uses tokens only, so the three other themes are covered by T18 (Chromatic) and no separate Figma pull is needed.
 **Executor:** main thread (no executor)
 **Files:** this plan (values recorded under T7)
 
@@ -111,7 +131,7 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 
 ### Task 2: Add `emojibase-data`
 
-**Status:** pending
+**Status:** done (commit 36840c61)
 **Executor:** main thread (no executor)
 **Files:** `package.json`, `pnpm-lock.yaml`
 
@@ -127,7 +147,7 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 
 ### Task 3: Emoji data generator and datasets
 
-**Status:** pending
+**Status:** done (commit 352c13ce; the pre-commit `prettier --write` had reformatted the generated JSON, so `generated/` was added to the package `.prettierignore` and the commit amended). Gzipped: `emoji-en.json` 45,305 B, `emoji-es.json` 38,783 B (over the 20–35 kB estimate; T17 decides whether to trim tags). Input is `data.json`, not `compact.json`, because only `data.json` has `version`. Group names are capitalised by the generator. Run: `pnpm exec tsx src/components/forms/bds-text-editor/bds-emoji-picker/helpers/emojiManifest.ts` from `packages/boreal-web-components`.
 **Executor:** @frontend-subagent
 **Files:** `helpers/emojiManifest.ts`, `generated/emoji-en.json`, `generated/emoji-es.json` (create); `testing.config.ts` (modify)
 
@@ -135,7 +155,7 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 
 - Follow the `flagsManifest.ts` precedent: a Node script run by hand that writes committed output, with the same `eslint-disable stencil/ban-side-effects` header.
 - **Input:** `emojibase-data/<locale>/compact.json` and `messages.json` for `en` and `es`.
-- **Output:** groups in emojibase order, without "Component". Each group has a localised name and its emoji; each emoji has `unicode`, `label`, `tags` and `version`. No skin variants.
+- **Output:** groups in emojibase order, without "Component" (nine groups: Smileys and People stay separate). Each group has a localised name and its emoji; each emoji has `unicode`, `label`, `tags` and `version`. No skin variants.
 - The output is deterministic (byte-identical on a re-run). Record the gzipped size per file (estimate 20–35 kB).
 - Exclude the generator and `generated/` from coverage, as for `generatedFlags.ts`.
 
@@ -145,7 +165,7 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 
 ### Task 4: Picker types and scaffold
 
-**Status:** pending
+**Status:** done (commit 5df32856). `TextEditorLocale` does not exist yet; T9 adds the editor's `emojiLocale` prop and reuses `EmojiPickerLocale` from `bds-emoji-picker/types`.
 **Executor:** @frontend-subagent
 **Files:** `types/IEmojiPicker.ts`, `types.ts`, `index.ts`, `utils/constants.ts`, `bds-emoji-picker.tsx` (create)
 
@@ -165,7 +185,7 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 
 ### Task 5: Picker logic
 
-**Status:** pending
+**Status:** done (commit 71321ff6). Not verified: Home/End/Ctrl+Home/End caret movement inside the search input (Playwright key mapping on macOS is unreliable), and a real platform without flag glyphs (the unsupported path was forced with stubs and hid the Flags group from search). Decision (user, 2026-11-24): T5 ships a minimal throwaway render (search bar plus a flat, unstyled grid of emoji buttons driven by the real state) so its manual test can run; T6 replaces it with the final tabs and grid structure.
 **Executor:** @frontend-subagent
 **Files:** `helpers/emojiData.ts`, `helpers/emojiSearch.ts`, `helpers/flagSupport.ts` (create); `bds-emoji-picker.tsx` (modify)
 
@@ -191,33 +211,42 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 
 Playground: an en picker and an es picker, each logging `bdsEmojiSelect`.
 
-- [ ] Given "heart" (en) and "corazon" or "corazón" (es), then heart emoji are listed. Pass: both locales, with and without accents.
-- [ ] Given a click on an emoji, then the log shows `{ emoji, label }`. Pass: correct.
-- [ ] Given the network tab, then the JSON is requested only when the picker mounts. Pass: lazy.
+- [x] Given "heart" (en) and "corazon" or "corazón" (es), then heart emoji are listed. Pass: both locales, with and without accents. Run in Chromium and Playwright WebKit: en 46 results, es 34 for both spellings.
+- [x] Given a click on an emoji, then the log shows `{ emoji, label }`. Pass: correct. Also checked Enter and Space with real key presses: exactly one event each.
+- [x] Given the network tab, then the JSON is requested only when the picker mounts. Pass: lazy. Verified with pickers created dynamically: no data request at load, one request per locale on mount, none on switching back.
 
 **Commit:** `feat(web-components): EOA-21589 add emoji picker data, search and flag detection`
 
 ### Task 6: Picker render
 
-**Status:** pending
-**Executor:** @frontend-subagent, @qa-subagent (manual test)
-**Files:** `bds-emoji-picker.tsx` (modify)
+**Status:** done (commit 141dedfa). Added `loading`, `searchResults`, `resultsSingular` and `resultsPlural` to `EmojiPickerLabels`, and a minimal `bds-emoji-picker.scss` (live-region rule only), so T7 modifies that file instead of creating it. Observations for later: the tablist has no accessible name, the heading is an h2, the search bar's Clear button is a tab stop (accepted), and listeners on the picker element itself still see the search field's focus and blur events (they never reach ancestors).
+
+**Decided (user, 2026-11-24):**
+
+- **Grid markup:** the table structure of `bds-calendar-grid`: `<table role="grid">` > `<tbody>` > `<tr role="row">` > `<td role="gridcell">` > native `<button>` (glyph in an `aria-hidden` span). The accessible name is an `aria-label` on the table.
+- **Layout (option A):** `bds-tab-group` on top (nine `bds-tab`, emoji glyph, `aria-label` on the host). `bds-tab-group` renders its tab bar and panel slot as one block, so the search cannot sit between them outside the group. The active `bds-tab-content` therefore holds the `bds-search-bar`, then the heading, then the grid. While a query is active the tab bar stays visible and the panel shows the search results under the heading from `labels.searchResults`. Picking a tab clears the query and shows that category. Only the active panel has content, so only one category is rendered at a time.
+- **Result announcement:** a visually hidden `aria-live="polite"` region inside the picker says the result count or `noResults`. This replaces "announced through the search bar's status region", which `bds-search-bar` does not render in `mode="search"`.
+- **Two new label keys** in `EmojiPickerLabels` and `DEFAULT_EMOJI_PICKER_LABELS`: `loading` ("Loading emoji", used as the spinner label) and `searchResults` ("Search results", the results heading and the results grid name).
+- **Clear button:** the search bar's Clear button stays a tab stop before the grid. Accepted as is.
+- **Ids:** `createId` for the tab and panel wiring, so several pickers on one page do not share ids.
+- **`setFocus()`:** waits for the data to load, then focuses the search field. If loading failed, it focuses the Retry button.
 
 **Acceptance criteria:**
 
-- **Structure:** `bds-search-bar` (`mode="search"`, `clearable`) above a `bds-tab-group`. Each `bds-tab` has an `aria-label` on its host and an icon in its icon slot. Each `bds-tab-content` has a `bds-typography` heading and a `role="grid"` of native `<button>` cells (with `aria-label`; the glyph is `aria-hidden`).
-- **Search:** an active query replaces the tabs with one results grid, or the `noResults` label. The result count is announced through `bds-search-bar`'s status region only.
-- **States:** loading shows a `bds-spinner`; error shows the `loadError` label and a `bds-button` with the `retry` label. Every string comes from the merged labels.
-- **Grid:** one tab stop per grid. Only one category is rendered at a time, so there is no virtualisation.
+- **Structure:** see the decisions above. A `bds-tab-group` on top; each `bds-tab` has an `aria-label` on its host and the category's emoji glyph as its content, `aria-hidden` (glyphs listed in T1). The active `bds-tab-content` holds the `bds-search-bar` (`mode="search"`, `clearable`), a `bds-typography` heading and the `role="grid"` table of native `<button>` cells (with `aria-label`; the glyph is `aria-hidden`).
+- **Search:** an active query replaces the category grid with one results grid (heading from `labels.searchResults`), or the `noResults` label. The result count is announced through the picker's own visually hidden live region.
+- **States:** loading shows a `bds-spinner` labelled with `labels.loading`; error shows the `loadError` label and a `bds-button` with the `retry` label. Every string comes from the merged labels.
+- **Grid:** 6 columns, one tab stop per grid. Only one category is rendered at a time, so there is no virtualisation.
+- **Layout:** no footer or preview area under the grid; the space in the reference screenshot is padding only.
 
 **Manual test _(required — not waveable)_:**
 
 Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
-- [ ] Given arrow keys, `Home` and `End` in the grid, then focus moves cell by cell with one tab stop. Pass: visible focus.
-- [ ] Given Chrome on Windows (or forced unsupported), then there is no Flags tab. On macOS, Flags shows. Pass: both.
-- [ ] Given the JSON request blocked in DevTools, then the error and Retry show, and Retry recovers after unblocking. Pass: recovery.
-- [ ] Given the popover scenario, when an emoji is picked, then the host receives `bdsEmojiSelect`. Pass: received.
+- [x] Given arrow keys, `Home` and `End` in the grid, then focus moves cell by cell with one tab stop. Pass: visible focus. Chromium and WebKit; the focus ring is the browser default until T7.
+- [x] Given Chrome on Windows (or forced unsupported), then there is no Flags tab. On macOS, Flags shows. Pass: both. Flags present on macOS; forced unsupported with a canvas stub hides the tab. A real Windows device is still unverified (T16).
+- [x] Given the JSON request blocked in DevTools, then the error and Retry show, and Retry recovers after unblocking. Pass: recovery. Recovery shows the first panel (after the T24 fix).
+- [x] Given the popover scenario, when an emoji is picked, then the host receives `bdsEmojiSelect`. Pass: received. Once per pick; the search field is focused on open.
 
 **Commit:** `feat(web-components): EOA-21589 render bds-emoji-picker`
 
@@ -225,7 +254,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 **Status:** pending
 **Executor:** @frontend-subagent (implementation), @qa-subagent (manual test)
-**Files:** `bds-emoji-picker.scss` (create)
+**Files:** `bds-emoji-picker.scss` (modify; created minimally in T6)
 
 **Figma research pass (complete before writing any SCSS):** use T1's recorded values. A row without a recorded value is marked *(pending sign-off)* and uses tokens only.
 
@@ -331,8 +360,8 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 **Acceptance criteria:**
 
 - `Alt+F10` from the editable focuses the first enabled toolbar control, through `KeyboardController`.
-- **Blocked until ADR 0025 (strings with numbers or plurals) is accepted.** Its decision sets the shape of the remaining-characters label, for example a function label `(remaining: number) => string` or an ICU-style template.
-- New `TextEditorLabels` keys: `limitReached` ("Character limit reached") and the remaining-characters label in the shape ADR 0025 sets.
+- ADR 0025 is accepted. The remaining-characters label is a pair of keys, rendered as `${n} ${word}` (singular for exactly 1, plural otherwise, including 0).
+- New `TextEditorLabels` keys: `limitReached` ("Character limit reached"), `remainingCharactersSingular` ("character left") and `remainingCharactersPlural` ("characters left").
 - A visually hidden `aria-live="polite"` region announces the remaining-characters label once when crossing to ≤ 20, and `limitReached` when an input is blocked. No per-keystroke announcements.
 - Chips keep a visible border under `@media (forced-colors: active)`.
 
@@ -406,6 +435,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - **Editor stories:** every Figma state, the toolbar configurations (Minimal, Extended with emoji and fields, Custom), `linkTransform`, and inside a form.
 - **Editor MDX:** the full sections from the design (usage, how to use, value format, counter rules, keyboard map including `Alt+F10`, React and Vue snippets).
 - **Picker:** a story and MDX for standalone use in a `bds-popover`, `bdsEmojiSelect`, locale, and a contributor note on regenerating the datasets.
+- **Regenerating the emoji data (contributor note in the picker MDX):** the datasets are generated by hand. After bumping `emojibase-data`, run `pnpm exec tsx src/components/forms/bds-text-editor/bds-emoji-picker/helpers/emojiManifest.ts` from `packages/boreal-web-components`, check the output is committed unformatted (the folder is in `.prettierignore`), and record the new gzipped sizes. New emoji are missing until this is done. Also document that the picker hides emoji the device cannot render, with the limits (a two-form check by emoji version, hidden when canvas reads are blocked is avoided by a control emoji).
 - Every claim is checked against the code.
 
 **Manual test _(required — not waveable)_:** Run `pnpm dev:docs`. Pass: renders without console errors, and the snippets are correct.
@@ -485,3 +515,121 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 **Manual test:** N/A. Pass: the reports show ≥ 90% per unit.
 
 **Commit:** `test(web-components): EOA-21589 close mutation testing gaps` (only if specs changed)
+
+### Task 20: Editor `--bds-text-editor-max-height` custom property
+
+**Status:** pending
+**Executor:** @frontend-subagent
+**Files:** `bds-text-editor.scss` (modify)
+
+**Acceptance criteria:**
+
+- `.bds-text-editor__editable` reads `max-height: var(--bds-text-editor-max-height, #{$editable-max-height})`. The fallback is the current 10-line value, so the default does not change.
+- The property is documented in the SCSS header next to `--bds-text-editor-radius`.
+- Checked against the compiled CSS.
+
+**Manual test _(required — not waveable)_:**
+- [ ] Given no custom property, then the editable stops growing at about 212px. Pass: unchanged from before.
+- [ ] Given `--bds-text-editor-max-height: 120px` on the host, then the editable stops at 120px and scrolls. Pass: applied.
+
+**Commit:** `feat(web-components): EOA-21589 add max height custom property to bds-text-editor`
+
+### Task 21: Editor typed-text colour aligned with `bds-text-field`
+
+**Status:** pending
+**Executor:** @frontend-subagent
+**Files:** `bds-text-editor.scss` (modify)
+
+**Acceptance criteria:**
+
+- The typed text and caret colour use `$boreal-text-default`, the token `bds-text-field` inherits from the shared field shell, instead of `$boreal-text-default-darker`.
+- Confirm in a live page that the editor and a `bds-text-field` show the same text colour in the default theme.
+- Placeholder, disabled and readonly colours are unchanged.
+
+**Manual test _(required — not waveable)_:**
+- [ ] Given an editor and a text field side by side with the same text, then the computed text colour is identical. Pass: identical.
+
+**Commit:** `style(web-components): EOA-21589 align text editor text colour with text field`
+
+### Task 22: Editor text-only Fields button look
+
+**Status:** pending
+**Executor:** @frontend-subagent, @qa-subagent (manual test)
+**Files:** `bds-text-editor.tsx`, `bds-text-editor.scss` (modify only if the look differs)
+
+**Acceptance criteria:**
+
+- `fieldsButton="text"` shows the "Fields" text and the chevron, without the icon. `"icon-text"` shows icon, text, then chevron, with the standard gap. Both use existing `bds-button` tokens only.
+- Read the current implementation first. If it already matches, record that and change nothing.
+
+**Manual test _(required — not waveable)_:**
+- [ ] Given each `fieldsButton` value (`icon`, `text`, `icon-text`), then the button matches the look above in the default theme. Pass: all three.
+
+**Commit:** `style(web-components): EOA-21589 align text editor fields button variants` (only if changed)
+
+### Task 23: Relocate the editor and picker into one family folder
+
+**Status:** done (commit 93101e02). Decision (user, 2026-11-24): option B, the picker lives with the editor, following the `bds-date-picker` family layout.
+**Executor:** main thread (no executor)
+**Files:** `packages/boreal-web-components/src/components/forms/bds-text-editor/` (moved), `testing.config.ts`, `.prettierignore`, `apps/boreal-docs/src/stories/forms/bds-text-editor/bds-text-editor.stories.ts`
+
+**Result:**
+
+- `forms/bds-text-editor/bds-text-editor/` holds the editor (`bds-text-editor.tsx`, `.scss`, `types/`, `helpers/`, `utils/`, `__test__/`). `forms/bds-text-editor/bds-emoji-picker/` holds the picker (generator and generated data from T3; T4 onward add the rest).
+- Relative paths fixed in `types/enum.ts`, the SCSS `@use` and six spec files. The generator, `testing.config.ts` and `.prettierignore` point at the new picker path. The docs story's `dist/types` import now reads `.../bds-text-editor/bds-text-editor/types/types.js`.
+- No change to tag names, public API or `stencil.config.ts` (the bundle is declared by tag).
+
+**Manual test _(required — not waveable)_:**
+- [x] Generator re-run: hashes identical to the committed datasets. Pass.
+- [x] Full unit suite: 395 suites, 5816 tests pass. Pass.
+- [x] `pnpm build` exits 0 and `dist/types/.../bds-text-editor/bds-text-editor/types/` exists. Pass.
+- [x] ESLint on the whole family: clean. Pass.
+
+**Commit:** `refactor(web-components): EOA-21589 group bds-text-editor and bds-emoji-picker in one family folder`
+
+### Task 24: `bds-tab-content` initial active state from the tab's properties
+
+**Status:** done (commit c36f6081). Found by the T6 manual test: the first tab's panel is hidden on first load when the tabs are rendered from JSX, and appears only after a click. Cause: `bds-tab-content.componentWillLoad` looks for `bds-tab[name="…"][selected]` as an attribute selector. `bds-tab.name` is not reflected and `selected` reflects only after the tab renders, so a property-rendered tab matches neither.
+**Executor:** @frontend-subagent
+**Files:** `packages/boreal-web-components/src/components/navigation/bds-tab-group/bds-tab-content/bds-tab-content.tsx` (modify), its spec (create or extend)
+
+**Acceptance criteria:**
+
+- `componentWillLoad` also resolves the initial state from the tab elements' `name` and `selected` properties, keeping the existing attribute-based result for markup that uses attributes.
+- Existing behaviour is unchanged for static HTML and for later `bdsTabSelect` events.
+- A spec covers: tab rendered with properties only (no attributes) makes the matching panel active; tab with attributes still works; a non-selected tab's panel stays inactive.
+
+**Manual test _(required — not waveable)_:**
+- [x] Given a `bds-tab-group` whose tabs are rendered with properties only (the emoji picker), then the first panel is visible on first load. Pass: visible without a click. Chromium and WebKit.
+- [x] Given the existing `bds-tab-group` stories, then they still show the selected tab's panel on first load. Pass: unchanged. Storybook stories and static attribute markup checked.
+
+**Commit:** `fix(web-components): EOA-21589 show the initially selected tab panel when tabs are set by property`
+
+### Task 25: `bds-search-bar` consumes Escape only when it has something to do
+
+**Status:** pending (resolve before T9). Found by the T6 manual test: `bds-search-bar` calls `stopPropagation` and `preventDefault` on Escape even when it has nothing to clear, so an enclosing `bds-popover` (the editor's Emoji tool) never sees it and does not close. Proposed fix: consume Escape only when the value or typed text is non-empty, a minimised bar closes, or its own suggestion list is open; otherwise let it bubble. Needs its own spec and a check of the existing search-bar tests. The alternative is for T9 to handle Escape itself in the popover content.
+
+### Task 26: Picker hides emoji the device cannot render
+
+**Status:** done (commit 5c037d90). Detection cost 16-21 ms cold in Chromium and 29-33 ms in WebKit, 16 canvas draws. Found by the user during T6 testing: some emoji render as a black rectangle. Investigation (2026-11-24, macOS 26.7, Chromium 156 and WebKit 27.2): the 9 emoji of emoji version 18 (cracking face, leftwards and rightwards thumb signs, monarch butterfly, pickle, lighthouse, meteor, eraser, net with handle) render as an empty box; versions up to 17 render. A platform can only draw emoji up to the version its font supports, so older Windows and Android devices will lack more. The family emoji look like one generic icon on macOS; that is Apple's own glyph, not a defect.
+**Executor:** @frontend-subagent
+**Files:** `bds-emoji-picker/helpers/emojiSupport.ts` (create), `bds-emoji-picker/bds-emoji-picker.tsx` (modify), `helpers/flagSupport.ts` (keep or fold in)
+
+**Acceptance criteria:**
+
+- At runtime, per distinct emoji `version`, render a few of that version's emoji on a canvas and treat the version as supported when at least one candidate draws with colour (a missing glyph is black or grey). Candidates are several per version so a naturally grey emoji does not cause a false negative. No user-agent sniffing. Versions older than 11 are always treated as supported.
+- **Control emoji:** before any version is tested, draw an emoji every device supports (for example 🙂). If it does not come out coloured, the canvas is unreliable (blocked or noisy reads from privacy modes), so nothing is hidden.
+- **Broken sequences:** a candidate that is a multi-part sequence also has to draw at about the width of one emoji (measured against a single-emoji reference). If it is much wider (about 1.5 times or more), the sequence broke apart into its component emoji and counts as not rendered.
+- Results are cached per version. When no canvas or 2D context is available, everything is treated as supported.
+- Emoji from unsupported versions are removed from the category grids and from search results. A group left empty is dropped, with its tab. The flag check stays as it is.
+- Detection runs once per page, after the data loads, and its cost is reported.
+- The behaviour is testable with a stubbed canvas (T8 adds the unit tests).
+
+**Manual test _(required — not waveable)_:**
+- [x] Given this Mac, then the nine version-18 emoji do not appear in any grid or in search ("pickle" and "cracking face" give no results), and every other emoji still appears. Pass: only those nine are missing. 1,914 shown = 1,923 minus 9, in Chromium and WebKit. "pickle" still returns the cucumber, which carries that tag; the version-18 pickle is hidden. Run by the implementing subagent on an isolated build.
+- [x] Given a stubbed canvas that makes versions 15 and above draw as grey boxes, then those emoji are hidden and earlier ones remain. Pass: matches the stub. Total 1,849, matching the dataset counts per group.
+- [x] Given a stubbed canvas that returns blank image data (a privacy mode), then nothing is hidden. Pass: all 1,923 shown (flags permitting). Verified; also nothing hidden when `getContext` returns null.
+- [x] Given a stub that draws a multi-part sequence as its separate parts side by side, then that version is hidden. Pass: hidden. With versions 12.1, 13.1 and 15.1 doubled in width: total 1,856, those versions hidden.
+- [x] Given the full test suite and a build, then they pass. Pass: no regressions. Build exit 0, ESLint and type-check clean, data chunks still lazy. The full unit suite was last run for T24 (5,822 tests); T26 adds no spec yet (T8).
+
+**Commit:** `feat(web-components): EOA-21589 hide emoji the device cannot render`

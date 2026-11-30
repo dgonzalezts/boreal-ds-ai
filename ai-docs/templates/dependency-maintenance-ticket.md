@@ -11,7 +11,6 @@
   | Held | At | Latest at the time | Reason | Re-test trigger |
   | --- | --- | --- | --- | --- |
   | `typescript` | `~6.0.3` | 7.0.2 | New major; Stencil's bundled compiler and `typescript-eslint` must support it | each window |
-  | `@types/node` | the Node line of each workspace (22, 24, 25) | 26.6.6 | The Node pin is 22.23.3 (target 26, fallback 24) | when the Node pin moves |
   | `jest`, `jest-cli`, `@types/jest`, `puppeteer` | 29, 29, 29, 24 | 30.5.2, 30.5.2, 30.0.0, 25.17.0 | Jest 30 is not supported on Stencil 4; the test runner migration is deferred | after the test runner migration |
   | `@stencil/core` | `^4.45.2` | 4.45.3 in range; 5.0.0-rc.1 | Stencil 5 removes the built-in test runner | after the test runner migration |
   | `@stencil/vue-output-target` | 0.14.7 | 0.15.0 | 0.15.0 still leaks the `modelvalue` attribute (verified) | each window |
