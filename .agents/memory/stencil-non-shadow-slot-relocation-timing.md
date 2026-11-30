@@ -24,7 +24,7 @@ Move any direct-childNodes slot-content check to `componentWillLoad()` — it ru
 
 ## What Is Unaffected
 
-Named-slot detection via `querySelector` (e.g. `this.el.querySelector('[slot="icon"]')`) is safe in either lifecycle hook. `querySelector` searches the whole subtree recursively and finds the element regardless of relocation depth — the `slot` attribute survives relocation, only the parent element changes. Only checks against the host's *direct* `childNodes` (like `hasSlotContent`'s default-slot check) are affected by the timing.
+Named-slot detection via `hasSlotContent(el, name)` is safe in either lifecycle hook and counts only authored direct children: it matches `[slot]` descendants whose `parentElement` is the host, or whose Stencil `s-ol` original-location marker has the host as parent (relocated nodes). A plain `querySelector` would also match nested `[slot]` elements. `el.children` / `:scope >` are NOT safe after relocation in every component (broke bds-tree-menu-item specs). `s-ol` is a Stencil-internal property, so keep the `src/utils/dom/__test__/elements.spec.ts` spec. Only checks against the host's *direct* `childNodes` (like the default-slot branch) are affected by the timing.
 
 ## Rule of Thumb
 
