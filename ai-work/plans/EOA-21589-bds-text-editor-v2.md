@@ -72,8 +72,8 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T4 Picker types and scaffold | done |
 | T5 Picker logic: loading, search, flag detection, selection | done |
 | T6 Picker render | done |
-| T7 Picker SCSS | pending |
-| T8 Picker unit tests | pending |
+| T7 Picker SCSS | done |
+| T8 Picker unit tests | done |
 | T9 Editor Emoji tool | pending |
 | T10 Editor Short URL (`linkTransform`) | pending |
 | T11 Editor accessibility extras (unblocked: ADR 0025 accepted) | pending |
@@ -90,8 +90,12 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T22 Editor text-only Fields button look | pending |
 | T23 Relocate the editor and picker into one `bds-text-editor` family folder | done |
 | T24 `bds-tab-content` initial active state from the tab's properties | done |
-| T25 `bds-search-bar` consumes Escape only when it has something to do (before T9) | pending |
+| T25 `bds-search-bar` consumes Escape only when it has something to do (before T9) | done (commits cdc704f5, 4b4401ac, 8d047151, ca645d18) |
 | T26 Picker hides emoji the device cannot render | done |
+| T27 Forced-colours focus and hover indicators (library-wide) | pending |
+| T28 Picker fixes from the unit-test audit (blank labels, tab stop reset, empty picker) | in progress (tab stop browser-verified; two browser tests left) |
+| T29 `bds-search-bar` first Escape swallowed after the text is deleted by hand | pending (decision) |
+| T30 `bds-search-bar` inner popover events bubble out; Escape `defaultPrevented` in items mode | pending (decision) |
 
 ---
 
@@ -236,7 +240,7 @@ Playground: an en picker and an es picker, each logging `bdsEmojiSelect`.
 - **Structure:** see the decisions above. A `bds-tab-group` on top; each `bds-tab` has an `aria-label` on its host and the category's emoji glyph as its content, `aria-hidden` (glyphs listed in T1). The active `bds-tab-content` holds the `bds-search-bar` (`mode="search"`, `clearable`), a `bds-typography` heading and the `role="grid"` table of native `<button>` cells (with `aria-label`; the glyph is `aria-hidden`).
 - **Search:** an active query replaces the category grid with one results grid (heading from `labels.searchResults`), or the `noResults` label. The result count is announced through the picker's own visually hidden live region.
 - **States:** loading shows a `bds-spinner` labelled with `labels.loading`; error shows the `loadError` label and a `bds-button` with the `retry` label. Every string comes from the merged labels.
-- **Grid:** 6 columns, one tab stop per grid. Only one category is rendered at a time, so there is no virtualisation.
+- **Grid:** 8 columns (changed from 6 on 2026-11-30, see T7), one tab stop per grid. Only one category is rendered at a time, so there is no virtualisation.
 - **Layout:** no footer or preview area under the grid; the space in the reference screenshot is padding only.
 
 **Manual test _(required — not waveable)_:**
@@ -252,19 +256,19 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 7: Picker SCSS
 
-**Status:** pending
+**Status:** done (commit a6d02e54). Values confirmed by the user 2026-11-30 (tokens only; no Figma design). Deviations: a padding and negative-margin recipe on the scroll wrapper so the 3px focus ring is not clipped at the edges (4px padding, `scroll-padding-block` 4px, window still 208px); a wrapper `div` around the spinner; `max-width: 100%` and the primary font on the host. Observations: forced-colours mode removes the focus ring and hover (the `bds-focus-ring` mixin is box-shadow only, library-wide); the grid chains scroll to the page at its end (`overscroll-behavior` not set); tabs are about 24px wide; `scrollbar-gutter: stable` leaves a blank strip on classic-scrollbar platforms. Decision (user, 2026-11-30): the picker has a fixed 304px width (no `max-width: 100%`), so it never squeezes its tabs or cells in a narrow container; consumers use it in a popover with `width="auto"` or a container at least 304px wide. T15 documents the minimum width. The stylesheet follows the `$prefix` convention of `bds-text-editor.scss`.
 **Executor:** @frontend-subagent (implementation), @qa-subagent (manual test)
 **Files:** `bds-emoji-picker.scss` (modify; created minimally in T6)
 
 **Figma research pass (complete before writing any SCSS):** use T1's recorded values. A row without a recorded value is marked *(pending sign-off)* and uses tokens only.
 
-- [ ] Panel — padding, width, scroll-area max height
-- [ ] Search row and tab row — spacing only (owned by `bds-search-bar` and `bds-tab-group`)
-- [ ] Section heading — default
-- [ ] Grid cell — default, hover, focus-visible, active
-- [ ] Cell hover + focus-visible
-- [ ] Empty and error states
-- [ ] Dimensions — cell size and column count; grid width equals search row width
+- [x] Panel — padding, width, scroll-area max height. *(pending sign-off; tokens only)* Revised 2026-11-30 after Safari review (nine 24px tabs were too small): host is `9 × layout-l + 2 × padding-xs` wide (304px: every tab gets a 32px square like the cells), `box-sizing: border-box`, padding `padding-xs`. Only the grid area scrolls: a wrapper with `max-height` of six rows (`6 × layout-l + 5 × gap-3xs` less the end padding, window about 208px), `overflow-y: auto`, `overflow-x: hidden`, `overscroll-behavior: contain`, `scrollbar-gutter: stable`.
+- [x] Search row and tab row — spacing only. Tab group fills the host width (`width: 100%`, overriding `max-content`); nine tabs share the row equally (`flex: 1 1 layout-l`, minimum `layout-ml`, no gap, small vertical padding `padding-2xs`); the glyph keeps its natural size and the empty `bds-typography` inside each tab is hidden. Search bar `width: 100%` with `gap-xs` above and below.
+- [x] Section heading — default. `bds-typography` as rendered, with `gap-2xs` of space above the grid; no custom colour.
+- [x] Grid cell — default, hover, focus-visible, active. Cell is a `layout-l` square button (32px), `radius-xs`, glyph size from the typography tokens, transparent default. Hover: `ui-default-lighter` background. Focus-visible: the Boreal focus ring (`bds-focus-ring`) with `outline: none`; `:focus:not(:focus-visible)` has no ring. Active (pressed): `ui-default-light` background. Native button reset (border, padding, background, font, cursor pointer).
+- [x] Cell hover + focus-visible. The focus ring is declared after hover and also applies together with hover, so hover never hides it; the same pair is repeated for each state (modifier rule).
+- [x] Empty and error states. No-results text: `text-default-light`, centred, `spacing-xl` of vertical padding. Error: the message in `text-danger-base`, centred, with the Retry button below it at `gap-xs`. Loading: a medium (`md`, 24px) spinner centred with `spacing-xl` of vertical padding.
+- [x] Dimensions — cell size and column count; grid width equals search row width. 8 columns of 32px with `gap-3xs` between them (270px, which fits next to a classic scrollbar inside the 288px inner width); the grid, search bar and tab bar all span the host's inner width, and the grid's columns spread to fill it.
 
 **Acceptance criteria:**
 
@@ -277,14 +281,14 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - Checked against the compiled CSS.
 
 **Manual test _(required — not waveable)_:**
-- [ ] Given all four themes, then colours come from tokens. Pass: no hard-coded colours.
-- [ ] Given keyboard navigation, then hover never hides the focus ring. Pass: distinguishable.
+- [x] Given all four themes, then colours come from tokens. Pass: no hard-coded colours. Switched `body[data-theme]` through engage, connect, protect and proximus: hover, pressed, focus ring, no-results and error colours all follow the tokens; the compiled CSS has only `var(--boreal-*)` references.
+- [x] Given keyboard navigation, then hover never hides the focus ring. Pass: distinguishable. Chromium and WebKit: with hover and keyboard focus together the ring stays and the grey fill differs from hover alone.
 
 **Commit:** `style(web-components): EOA-21589 style bds-emoji-picker`
 
 ### Task 8: Picker unit tests
 
-**Status:** pending
+**Status:** done (commit 40785820). 7 files (6 specs and a shared test-utils), 280 tests, all passing; 100% statements, lines and functions for every picker file, 92% branches overall (unreachable: the `Array.isArray` arm of the JSON module shape under the spec transpile, and optional-chaining guards in `setFocus`); ESLint, Prettier and type-check clean; failure-modes catalog `ai-work/testing/failure-modes/bds-emoji-picker.md` with 26 rows (19 confirmed, 7 pending-decision). Findings logged as T28.
 **Executor:** @testing-subagent
 **Files:** `bds-emoji-picker/__test__/bds-emoji-picker.basics.spec.ts`, `.search.spec.ts`, `.data.spec.ts`, `.a11y.spec.ts`, `.keyboard.spec.ts` (create)
 
@@ -294,7 +298,8 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - **`search`:** labels and tags, case and diacritics, `null` for an empty query, order, Flags excluded when unsupported.
 - **`data`:** loader states, retry, per-locale cache, locale switch; flag detection with a mocked canvas.
 - **`a11y`:** grid, row and cell roles and labels; `aria-hidden` glyphs; tab labels; no-results text.
-- **`keyboard`:** grid moves through `KeyboardController`; `Enter` and `Space` select.
+- **`keyboard`:** grid moves through `KeyboardController`; `Enter` and `Space` select. Also the tab bar: arrow keys switch category (automatic activation) and `Home`/`End` jump to the first and last tab. The picker stops `ArrowLeft`, `ArrowRight`, `Home` and `End` at each panel so they never change the selected tab, while `Escape` and `Tab` still pass through.
+- **Failure-modes catalog:** the testing subagent audits the picker's source cold and creates `ai-work/testing/failure-modes/bds-emoji-picker.md` (rows `confirmed` or `pending-decision`; the catalog points at the tests, tests never point at the catalog). `ai-work` is tracked in the private scaffold remote only, so this file is not part of the `origin` commit.
 - Assert on rendered DOM. Coverage-phase only (≥ 80%); mutation testing is T19.
 
 **Manual test:** N/A. Validated with `pnpm test` and the coverage report.
@@ -319,11 +324,16 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - A `bds-button` with an icon and `disclosure`, labelled with `insertEmoji`, opens a `bds-popover` with `bds-emoji-picker`, which gets `setFocus()` on open.
 - A pick inserts at the preserved cursor through `insert()`, closes the popover and refocuses the editor. `Esc` closes the popover and restores the cursor.
 - The button is disabled when no space is left.
+- **Keyboard (to decide and verify):**
+  - The Emoji button opens with `Enter` or `Space`, and the picker's `setFocus()` runs on open.
+  - `Tab` out of the picker: decide whether the popover closes and focus returns to the editor, or focus stays trapped inside until `Esc`. The T6 manual test showed that a plain `Tab` from the grid leaves and closes the popover, so confirm that this is the intended behaviour.
+  - After a pick, `Esc` or a close, focus returns to the editor with the caret restored.
+  - `Esc` closes the popover from every control in the picker, including the search field (needs T25).
 
 **Manual test _(required — not waveable)_:**
 - [ ] Given the cursor mid-text, when an emoji is picked, then it is inserted there and focus returns. Pass: caret after the emoji.
 - [ ] Given 0 characters left, then the Emoji button is disabled. Pass: disabled.
-- [ ] Given the same scenario through `dev:pack:react` and `dev:pack:vue`, then the behaviour matches. Pass: no divergence.
+- [ ] Given the same scenario through `dev:pack:react` and `dev:pack:vue`, then the behaviour matches. Pass: no divergence. Scheduled in T16 (React and Vue parity), by the user's decision on 2026-12-01; T9 does not close until T16 runs it.
 
 **Commit:** `feat(web-components): EOA-21589 add emoji tool to bds-text-editor`
 
@@ -360,6 +370,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 **Acceptance criteria:**
 
 - `Alt+F10` from the editable focuses the first enabled toolbar control, through `KeyboardController`.
+- **Return path (to decide):** how focus goes back from the toolbar to the text, for example `Esc` from a toolbar control. State the decision and cover it in the manual test and the specs.
 - ADR 0025 is accepted. The remaining-characters label is a pair of keys, rendered as `${n} ${word}` (singular for exactly 1, plural otherwise, including 0).
 - New `TextEditorLabels` keys: `limitReached` ("Character limit reached"), `remainingCharactersSingular` ("character left") and `remainingCharactersPlural` ("characters left").
 - A visually hidden `aria-live="polite"` region announces the remaining-characters label once when crossing to ≤ 20, and `limitReached` when an input is blocked. No per-keystroke announcements.
@@ -401,6 +412,8 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - **`a11y`:** `Alt+F10` target; live-region messages at the threshold and the limit, announced once; new `labels` keys (`insertEmoji`, `linkTransformError`, `insertLinkAsIs`, `limitReached`, remaining-characters) override correctly.
 - **`plugins`:** composition handling per T12's outcome.
 - **v1 gap (carried over):** `\r\n` is normalised on every value path at component level. Cover the `value` prop at mount, a later `value` change, `defaultValue`, form reset, `insertText` and paste, each asserting one paragraph break per `\r\n` and the serialised `value` containing `\n` only. The serializer and plugin specs already cover parse and paste in isolation; the component-level paths have no spec.
+- **Keyboard:** the Emoji button opens with `Enter` or `Space`; focus returns to the editor after a pick or `Esc`; the return path from the toolbar (T11).
+- **Failure-modes catalog:** extend `ai-work/testing/failure-modes/bds-text-editor.md` for the v2 behaviour (emoji tool, `linkTransform`, announcements, composition, keyboard).
 - Coverage-phase only (≥ 80%).
 
 **Manual test:** N/A. Validated with `pnpm test` and the coverage report.
@@ -435,6 +448,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - **Editor stories:** every Figma state, the toolbar configurations (Minimal, Extended with emoji and fields, Custom), `linkTransform`, and inside a form.
 - **Editor MDX:** the full sections from the design (usage, how to use, value format, counter rules, keyboard map including `Alt+F10`, React and Vue snippets).
 - **Picker:** a story and MDX for standalone use in a `bds-popover`, `bdsEmojiSelect`, locale, and a contributor note on regenerating the datasets.
+- **Picker keyboard map:** arrow keys move cell by cell, `Home`/`End` go to the start and end of the row, `Ctrl+Home`/`Ctrl+End` to the first and last emoji, `Enter` and `Space` pick, the tab bar arrows switch category with `Home`/`End` jumping to the first and last tab, `Esc` and `Tab` as decided in the editor's popover, and the search field's Clear button as a tab stop before the grid.
 - **Regenerating the emoji data (contributor note in the picker MDX):** the datasets are generated by hand. After bumping `emojibase-data`, run `pnpm exec tsx src/components/forms/bds-text-editor/bds-emoji-picker/helpers/emojiManifest.ts` from `packages/boreal-web-components`, check the output is committed unformatted (the folder is in `.prettierignore`), and record the new gzipped sizes. New emoji are missing until this is done. Also document that the picker hides emoji the device cannot render, with the limits (a two-form check by emoji version, hidden when canvas reads are blocked is avoided by a control emoji).
 - Every claim is checked against the code.
 
@@ -607,7 +621,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 25: `bds-search-bar` consumes Escape only when it has something to do
 
-**Status:** pending (resolve before T9). Found by the T6 manual test: `bds-search-bar` calls `stopPropagation` and `preventDefault` on Escape even when it has nothing to clear, so an enclosing `bds-popover` (the editor's Emoji tool) never sees it and does not close. Proposed fix: consume Escape only when the value or typed text is non-empty, a minimised bar closes, or its own suggestion list is open; otherwise let it bubble. Needs its own spec and a check of the existing search-bar tests. The alternative is for T9 to handle Escape itself in the popover content.
+**Status:** implemented, specs pass (search bar 330 tests, picker 322, `bds-table.toolbar` 48; 16 of 25 new search-bar tests and 3 of 5 new picker tests fail on the old behaviour); commits cdc704f5 and 4b4401ac; follow-up commits 8d047151 (fix: Escape from a suggestion item in items mode closes the list and returns focus to the input) and ca645d18 (specs). Browser-verified on 2026-12-01 in Chromium and WebKit: Escape from a suggestion item, Escape from the input, Escape from the picker's search field closing an enclosing popover, plain and collapsible bars. Not covered: slotted-list mode (catalog row PD-09, pending-decision). Detection of an open suggestions list uses the popover host's `aria-hidden === 'false'` (one render of lag). Found by the T6 manual test: `bds-search-bar` calls `stopPropagation` and `preventDefault` on Escape even when it has nothing to clear, so an enclosing `bds-popover` (the editor's Emoji tool) never sees it and does not close. Proposed fix: consume Escape only when the value or typed text is non-empty, a minimised bar closes, or its own suggestion list is open; otherwise let it bubble. Needs its own spec and a check of the existing search-bar tests. The alternative is for T9 to handle Escape itself in the popover content.
 
 ### Task 26: Picker hides emoji the device cannot render
 
@@ -633,3 +647,39 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - [x] Given the full test suite and a build, then they pass. Pass: no regressions. Build exit 0, ESLint and type-check clean, data chunks still lazy. The full unit suite was last run for T24 (5,822 tests); T26 adds no spec yet (T8).
 
 **Commit:** `feat(web-components): EOA-21589 hide emoji the device cannot render`
+
+### Task 27: Forced-colours focus and hover indicators (library-wide)
+
+**Status:** pending, not scheduled with T1 to T26. Found by the T7 manual test: with `forcedColors: active` the picker's focused cell shows no ring and hover is invisible. The cause is shared by the library: `bds-focus-ring` is a `box-shadow`, which forced-colours mode removes, and nothing in the library has a `@media (forced-colors: active)` fallback. Fixing only the picker would diverge from the other components, so the fix belongs in the shared mixin (for example an `outline` that forced-colours mode keeps) with a review of the components that depend on it. Needs its own plan and the user's decision on scope before any work. The editor's own forced-colours requirement (chip border, T11) is separate and already planned.
+
+### Task 28: Picker fixes from the unit-test audit
+
+**Status:** implemented, specs pass (317 tests, 37 new: 20 of them fail on the old behaviour); commits 17b3dab9 and 898b4ec7; the tab-stop browser test passed on 2026-12-01 (Chromium and WebKit). The follow-up fix 8d047151 (with specs in ca645d18) makes the stop follow mouse and programmatic focus through an `onFocusin` handler on the grid (catalog row FM-EP-27); the same defect in `bds-calendar-grid` is filed as `ai-work/qa/bug-reports/2026-12-01-bds-calendar-grid-bug-001.md`. Decisions (user, 2026-11-30): fix FM-EP-21, FM-EP-22 and FM-EP-24; FM-EP-20 goes to T25; FM-EP-23, FM-EP-25 and FM-EP-26 are accepted as the contract with no code change. Found by the T8 audit (catalog rows FM-EP-20 to FM-EP-26).
+**Executor:** @frontend-subagent, then @testing-subagent for the specs
+**Files:** `bds-emoji-picker.tsx` (modify), the picker specs (extend)
+
+**Proposed fixes:**
+
+- **FM-EP-21, blank labels:** `labels = { noResults: undefined }` overrides the default through the object spread and blanks the placeholder, the no-results text and the announcement. Merge only the keys that are defined. The same spread pattern is used by `bds-date-picker` and `bds-text-editor` (ADR 0014), so the other two components need a follow-up decision.
+- **FM-EP-22, tab stop reset:** with focus on the sixth cell, setting `labels` moves the only `tabindex="0"` back to the first cell while DOM focus stays on the sixth, because the keyboard controller is re-attached on every render. Re-attach only when the grid element or its set of buttons changes.
+
+- **FM-EP-24, empty picker:** when no category remains (an empty dataset, or every emoji hidden by the support filter), show the `noResults` text instead of a blank box.
+
+**Accepted, no code change (catalog rows become `confirmed`):** FM-EP-23 (ancestors are shielded from the search field's focus and blur; a listener on the picker element itself still sees them), FM-EP-25 (the detection thresholds are tuning constants and are not pinned by tests) and FM-EP-26 (a lone combining-mark query returns no results; `bdsInput` always carries a value because only the picker's own search bar fires it). FM-EP-20 is resolved by T25.
+
+**Manual test _(required — not waveable)_:**
+- [ ] Given `labels` with an `undefined` key, then the English default text shows. Pass: no blank text.
+- [x] Given focus on a cell in the grid, when `labels` changes, then the single tab stop stays on the focused cell. Pass: tab stop unchanged. Verified in Chromium and WebKit.
+- [ ] Given an empty dataset, then the picker shows the no-results text. Pass: visible message.
+
+**Commit:** `fix(web-components): EOA-21589 keep picker labels and grid tab stop stable` (and specs)
+
+---
+
+### Task 29: `bds-search-bar` first Escape swallowed after the text is deleted by hand
+
+**Status:** pending (needs the user's decision). Found by the T25 browser QA. After typing and then deleting the text by hand, `typedText` is `''` (not `null`), so `clearsQuery` in `listenKeydown` is true and the first Escape is consumed although the field is empty and nothing closes. An enclosing popover needs a second Escape. Pre-existing; the plain bar behaves the same. Proposed fix: treat an empty `typedText` as nothing to clear. The playground steps use the clear button meanwhile.
+
+### Task 30: `bds-search-bar` nested event leak and Escape `defaultPrevented`
+
+**Status:** pending (needs the user's decision). Found by the T25 browser QA. (a) The inner list popover's `bdsOpen` and `bdsClose` bubble out of the search bar to an enclosing popover, so a consumer listening on the outer popover without checking `event.target` sees them. (b) In items mode, an Escape that bubbles has `defaultPrevented` true; the source is between the input and `bds-text-field`, not the bar's own handlers. A consumer that skips Escape when `defaultPrevented` would ignore it. Both are pre-existing; investigate before deciding.

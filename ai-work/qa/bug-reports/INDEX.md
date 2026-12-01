@@ -10,6 +10,7 @@
 | [2026-11-30-bds-typography-bug-001.md](./2026-11-30-bds-typography-bug-001.md) | — | `bds-typography` | Low | P3 | bds-typography info icon is exposed to assistive tech and appends a private-use glyph to the label's… |
 | [2026-11-30-form-field-shell-bug-001.md](./2026-11-30-form-field-shell-bug-001.md) | — | `form-field-shell` | Low | P3 | form-field focus ring shows on mouse focus, not only keyboard focus (--focused modifier) |
 | [EOA-21591-form-fields-bug-001.md](./EOA-21591-form-fields-bug-001.md) | EOA-21591 | — | Low | P3 | [Form fields] Nested slot="helper-text" renders an empty helper and a dangling aria-describedby |
+| [2026-12-01-bds-calendar-grid-bug-001.md](./2026-12-01-bds-calendar-grid-bug-001.md) | — | `bds-calendar-grid`, `KeyboardController` | Low | P3 | bds-calendar-grid roving tab stop does not follow focus that is not a keyboard move or a parent re-render (programmatic focus, disabled and filler cells, quick-picker cells) |
 
 ## Fixed
 

@@ -403,3 +403,27 @@ retained on the current month cell, not dropped.
   assertions are a one-stop regression guard
 - **Covered by:** `bds-calendar-grid.quickpicker.spec.ts::'keeps real focus on the equivalent month cell after a month-view year page'`, `'keeps exactly one enabled month stop when paging up in the unbounded month view'`, `'lands on the nearest enabled month when the equivalent month is disabled by the range maximum'`, `'lands on the nearest enabled month in the previous year when paging up from the range maximum'`, `'keeps real focus on the equivalent year cell after a year-window shift'`, `'falls back to the priority enabled year cell when the equivalent year is out of range'`
 
+---
+
+## Open pending-decision row (added 2026-12-01)
+
+Found while fixing the same shape in `bds-emoji-picker` (that picker's `FM-EP-27`). Read from source only; no test is written until the contract is ruled on.
+
+### FM-CG-22 | The roving tab stop is never synced from `focusin`, so it can differ from the cell that has focus
+
+- **ID:** FM-CG-22
+- **Category:** race-timing
+- **Risk:** the single `tabindex="0"` cell follows keyboard navigation (`KeyboardController` roving) and the grid's own re-render logic, never the cell that actually receives focus. When focus arrives by mouse or by `focus()` and nothing re-renders the grid, the stop stays on the old cell: Tab out and Shift+Tab back lands on the old stop, and arrow keys from a focused cell that is not a navigable item do nothing.
+- **Input that reveals it:** see the cases below; all share the cause that `handleDayFocusIn` (`bds-calendar-grid.tsx:267-279`) only emits `bdsDayFocus` and nothing in the grid or `KeyboardController` (`grep` finds no `focusin` handling in `utils/a11y/keyboard/`) moves `tabindex` on focus.
+  - **A. Enabled day, no state change.** Programmatic focus of an enabled day, or a click on an already selected day, when the parent does not re-render the grid with new props: the stop stays on the previous cell. Seen in single mode and in range mode before a start is picked.
+  - **B. Disabled or out-of-month filler day.** A mouse click focuses it (it carries `tabindex="-1"`, `:938`) but the stop stays elsewhere. `getGridItems` maps disabled and out-of-month cells to `null` (`:703`), so `isNonCellFocusWithinRoot` (`grid-navigation.ts:125,183,248`) treats that focus as non-cell focus and every arrow key returns early: a no-op until the user clicks an enabled day.
+  - **C. Disabled quick-picker cell.** Clicking a disabled month or year cell (`:988`, `:1088`) has the same shape as B in the picker views.
+  - **D. Standalone grid with a stable `grid` reference.** A prop-only update such as `selectedDate` runs `componentDidUpdate` with no pending focus target, which calls `markTabbableCell(getPriorityFocusCell())` (`:204`, `:838-848`): the stop jumps to the priority cell (selected, then today, then first enabled) while focus stays on the cell the user was on.
+- **Masked cases (not reproducible through `bds-date-picker`):** single and range day clicks, because the parent re-renders with a new `MonthGrid` object each time, so `@Watch('grid')` plus `componentDidUpdate` re-applies the roving stop to the focused day; enabled quick-picker cell clicks; year paging, which re-focuses through `focusPickerCellByKey`.
+- **Observed current behavior:** as above, from code reading. **Not confirmed in a browser.** Confidence: high for A and B (direct reading of the handlers and the navigation guard), medium for C (same shape, picker cells reviewed less closely), D applies only to a standalone `bds-calendar-grid` and only when the consumer keeps the same `grid` reference.
+- **Browser repro recipe (not run):** open a `bds-date-picker` with `min` and `max` so a disabled day exists; in the console run `const g = document.querySelector('bds-calendar-grid'); const stops = () => [...g.querySelectorAll('td[tabindex="0"]')];`. Click a disabled or grey filler day: `document.activeElement` is that cell, but `stops()[0]` is still the old cell and the arrow keys do nothing. Or, in single mode with no selection, run `g.querySelector('td[aria-label*="20"]').focus()`: the stop stays on the old cell. Then Tab out of the grid and Shift+Tab back: focus lands on the old stop.
+- **Recommended contract:** open. Options: (a) sync the stop from a grid-level `focusin` the way `bds-emoji-picker` now does (set `0` on the focused enabled cell and `-1` on the others, attributes only), ignoring disabled and out-of-month cells; (b) put that sync in `KeyboardController`'s grid navigation so every grid consumer gets it; (c) accept the gap for the date-picker because its parent re-render masks A and D.
+- **Contract status:** pending-decision
+- **Why it matters:** a single Tab stop that does not match the focused cell is a keyboard-position defect, and B leaves keyboard users on a cell they cannot leave with the arrows. Reachability is lowest in the shipped date-picker, highest in standalone use.
+- **Covered by:** not covered, no test is written until the contract is ruled on.
+

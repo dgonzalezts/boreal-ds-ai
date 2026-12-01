@@ -1205,6 +1205,7 @@ Audit scope: the keyboard surface wired by Task 40 in `bds-calendar-grid.tsx` (v
 - **Contract status:** confirmed (the single-stop invariant is already asserted by `bds-calendar-grid.basics.spec.ts::'renders exactly one day cell as the roving tabindex stop, all others untabbable'`)
 - **Why it matters:** a real regression from Task 40 that makes Tab visit two day cells; also invalidates the roving-tabindex model. `frontend-subagent` fix; test deferred until corrected (FM-03 precedent).
 - **Covered by:** not yet — deferred pending the `bds-calendar-grid.tsx` fix. The invariant is only asserted on the initial render today (`bds-calendar-grid.basics.spec.ts`, FM-84/FM-88).
+- **Correction note (2026-12-01):** the mechanism in **Risk** is stale for the current checkout. `markTabbableCell` (`bds-calendar-grid.tsx:838-848`) now sets `tabindex="-1"` on every `_cellRefs` entry before marking the target, so a prop-only re-render leaves one stop, not two (the git pickaxe on that loop points at `a9e023e9`). Read from source only: the repro above was not re-run, and no test covers the prop-only path yet. The row is kept for history; its `Covered by` is still empty and the single-stop invariant for this path is unasserted. A related, different gap (stop jumps to the priority cell while focus stays elsewhere) is `FM-CG-22` in `bds-calendar-grid.md`.
 
 ### FM-87 | Enter/Space on the focused cell activate it, emitting `bdsDayClick`
 

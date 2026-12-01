@@ -20,6 +20,10 @@ Seventh pass, 2026-10-28, for the stale live-region fix on the same branch: `onV
 
 Eighth pass, 2026-10-28, for the pick-after-`items`-toggle fix on the same branch: `handleSelectChange` now accepts a `bdsChange` whose target is the `bds-select` host **or** the component's own rendered `.bds-search-bar__list`, and closes the popover only for the own-list origin. The select binds its list listener once in `componentDidLoad`, so a list re-created by an `items` toggle bubbles its pick past the select and was being discarded by the old `e.target === e.currentTarget` guard. Added FM-39 (the rebuilt-list pick commits, announces and focuses), FM-40 (close ownership per origin, once each), FM-41 (the widened guard still rejects the text field's echo and a consumer list's own bubbled event) and FM-42 (a detail-less deselection commits `''`), all `confirmed` against the user-supplied contract. Verified by reverting the guard to HEAD bytes: FM-39 (both the pick and the `bdsClose` case) and FM-42 fail; FM-40 and FM-41 pass in both worlds — the select consumes the consumer list's raw event and re-emits its own `bdsChange`, and the text field's echo is stopped at the field — so they are recorded as anti-over-acceptance locks rather than reproductions. No `pending-decision` rows opened.
 
+Ninth pass, 2026-11-30, for the Escape-propagation change (EOA-21589 T25, requested by the picker's `FM-EP-20`): the Escape branch of `listenKeydown` now computes `clearsQuery = value !== '' || typedText !== null` and `closesBar = !clearsQuery && minimized && variant !== 'static' && isOpen`, and returns **before** `stopPropagation`/`preventDefault` when `!clearsQuery && !closesBar && !isSuggestionsOpen`, so an Escape the bar has nothing to do with reaches ancestors (an enclosing `bds-popover`) and the native `type="search"` default is left alone. Added FM-43 to FM-47, all `confirmed` against the user-supplied contract; no `pending-decision` rows opened. FM-15 and FM-22/PD-05 are unchanged and still pinned by their original specs. Verified by reverting `bds-search-bar.tsx` to HEAD: the bubbling cases (every "reach an ancestor"/"untouched default" test, the closed-popover `closePopover` guard and both clear-then-bubble sequences) fail; the consumed cases pass in both worlds and exist as anti-over-correction locks. Consumers of the search bar (`bds-table`'s async minimized toolbar search, `bds-select`-hosting forms, any `bds-popover` ancestor) now see an Escape from an empty, collapsed or idle bar; this was **not verified in a browser** — only the `bds-table.toolbar` specs were re-run.
+
+Tenth pass, 2026-12-01, for the items-list Escape fix on `feat/EOA-21589-bds-text-editor-v2`: `handleListKeydown` (`bds-search-bar.tsx:331-337`), bound with `onKeyDown` on the items-mode `bds-list-menu.bds-search-bar__list` (`:838`), consumes an Escape that comes from a focused suggestion item (`stopPropagation`, `preventDefault`, `closePopover()`, input focus) and ignores every other key. Before it, that Escape closed the list but also reached `document` with `defaultPrevented` true, so an enclosing `bds-popover` closed too. Added FM-48 to FM-50 as `confirmed` against the user-supplied contract and PD-09 (the slotted-list gap) as `pending-decision` with no test. Verified by reverting `bds-search-bar.tsx` to HEAD and re-applying the saved patch (md5 restored): the four consumption tests and the Escape-then-Escape sequence fail on the old code; the state-preservation and other-key tests pass in both worlds and exist as anti-over-correction locks. This was **not verified in a browser**.
+
 ---
 
 ### FM-01 | `undefined` and `[]` select different modes
@@ -224,7 +228,7 @@ Eighth pass, 2026-10-28, for the pick-after-`items`-toggle fix on the same branc
 - **Category:** component-contract-bypass
 - **Risk:** functional — a trusted native `type="search"` Escape fires an `input` event that re-pins the override and duplicates `bdsInput ""`/`valueChange ""` (T12 note).
 - **Input that reveals it:** a pending (uncommitted) query, then Escape.
-- **Observed current behavior:** `listenKeydown` calls `stopPropagation()`, `preventDefault()`, closes the popover and clears when `value !== ''` **or** `typedText !== null` (`bds-search-bar.tsx:359-374`).
+- **Observed current behavior:** `listenKeydown` calls `stopPropagation()`, `preventDefault()`, closes the popover and clears when `value !== ''` **or** `typedText !== null` (`bds-search-bar.tsx:359-374`). Since the Escape-propagation change the same branch is also gated by `clearsQuery`/`closesBar`/`isSuggestionsOpen` (see FM-43); the clearing behaviour this row pins is unchanged.
 - **Recommended contract:** Escape clears the pending query, clears the field, and prevents the native default.
 - **Contract status:** confirmed
 - **Why it matters:** documented in T12's implementation notes as a real double-emission fix.
@@ -725,3 +729,112 @@ Eighth pass, 2026-10-28, for the pick-after-`items`-toggle fix on the same branc
 - **Covered by:** `…events.spec.ts::Should commit an empty value when the items list reports a deselection with no detail`
 
 
+---
+
+### FM-43 | Escape is consumed only when the bar acts on it
+
+- **ID:** FM-43
+- **Category:** component-contract-bypass
+- **Risk:** an Escape pressed in an idle search bar was swallowed (`stopPropagation` + `preventDefault`), so an enclosing `bds-popover`, dialog or editor panel could not close on Escape while the field was focused; the other direction is a regression where an Escape that clears or closes still leaks upward and closes the ancestor too.
+- **Input that reveals it:** Escape from the field with (a) a committed `value`, (b) a pending typed query, (c) an open `minimized` bar with an empty value, (d) the suggestions popover open and an empty bar, versus (e) none of those.
+- **Observed current behavior:** `listenKeydown` (`bds-search-bar.tsx:366-381`) returns before touching the event unless `clearsQuery || closesBar || isSuggestionsOpen`; in the three acting cases it calls `stopPropagation()`, `preventDefault()` and `closePopover()` as before, then clears (`handleFieldClear` plus a reset of the input attribute) or closes the bar.
+- **Recommended contract:** Escape is consumed (not bubbled, default prevented) exactly when the bar clears a query, closes an open minimized bar, or closes its own open suggestions popover; in every other case it is untouched.
+- **Contract status:** confirmed
+- **Why it matters:** it is what lets the picker's, and any consumer's, enclosing popover close on Escape without losing the clear-first behaviour inside the field.
+- **Covered by:** `…events.spec.ts::Escape key propagation › Should consume the Escape key when it clears a committed value`; `…::Should consume the Escape key when it clears a committed value in mode="search"`; `…::Should consume the Escape key when it clears a pending typed query`; `…::Should consume the Escape key when it closes an open minimized bar with an empty value`; `…::Should consume the Escape key and close the suggestions popover when it is open on an empty bar`; `…::Should consume the Escape key on an empty items-mode bar whose popover host reports visible`
+
+### FM-44 | An Escape with nothing to do bubbles and keeps its native default
+
+- **ID:** FM-44
+- **Category:** null-empty
+- **Risk:** an empty, idle bar still cancelled the key, so the ancestor never saw it; cancelling also suppressed the native `type="search"` Escape default for no reason.
+- **Input that reveals it:** Escape on an empty bar that is not minimized and has no open suggestions, in slotted mode, with no list, in `mode="search"`, in `items` mode with the list closed, and with `variant="static"`.
+- **Observed current behavior:** the early return leaves the event bubbling to the next ancestor and `defaultPrevented` false; no `closePopover()` call is made.
+- **Recommended contract:** the keydown reaches an ancestor listener exactly once, is not default-prevented, does not call `closePopover()`, does not change `value` and does not collapse or expand the bar.
+- **Contract status:** confirmed
+- **Why it matters:** this is the picker's `FM-EP-20` and the general consumer case; `variant="static"` can never be closed by Escape, so it must never swallow it either.
+- **Covered by:** `…events.spec.ts::Escape key propagation › with an empty bar in slotted mode › Should let the Escape key reach an ancestor listener` and `… › Should leave the native Escape default untouched`, repeated for `an empty bar with no list`, `an empty bar in mode="search"`, `an empty static bar` and `a collapsed minimized bar`; `…::Should let the Escape key reach an ancestor in items mode with the list closed and no query`; `…::Should not close the suggestions popover on a closed bar whose Escape passes through`
+
+### FM-45 | The suggestions-popover-open signal is the host `aria-hidden`, one render behind
+
+- **ID:** FM-45
+- **Category:** race-timing
+- **Risk:** deciding "is the list open" from `getVisibility()` would make the keydown handler asynchronous (the event is already past by the time a promise resolves); reading the host attribute keeps the decision synchronous but depends on how `bds-popover` publishes its state.
+- **Input that reveals it:** Escape on an empty bar while `bds-popover` is visible, and again after it reports hidden.
+- **Observed current behavior:** `isSuggestionsOpen` (`bds-search-bar.tsx:563-565`) is `this.bdsPopover?.getAttribute('aria-hidden') === 'false'`; `bds-popover` renders `aria-hidden={isVisible ? 'false' : 'true'}` (`bds-popover.tsx:679`), so the attribute follows `isVisible` one render after `show()`/`hide()`. An Escape fired in that single render window right after the popover opens (or right after it closes) sees the previous state. `mode="search"` renders no popover, so the getter is `false` there.
+- **Recommended contract:** the Escape closes (and consumes) while the popover host reads `aria-hidden="false"`, and bubbles once it reads `"true"`; the one-render lag is accepted.
+- **Contract status:** confirmed
+- **Why it matters:** documents why the signal is the attribute and not the promise-based `getVisibility()`, and where a future change of `bds-popover`'s rendered attribute would break the Escape contract.
+- **Covered by:** `…events.spec.ts::Escape key propagation › Should consume the Escape key and close the suggestions popover when it is open on an empty bar` (real `bds-popover`, opened with `openPopover()`); `…::Should consume the Escape key on an empty items-mode bar whose popover host reports visible` and `…::Should let the Escape key reach an ancestor once the popover host reports hidden again` (the attribute driven directly on the stubbed host). The lag window itself has no test: it is a single render and not observable deterministically.
+
+### FM-46 | A collapsed minimized bar no longer swallows Escape
+
+- **ID:** FM-46
+- **Category:** component-contract-bypass
+- **Risk:** a `minimized` bar that is collapsed (trigger button only, `isOpen` false) still consumed Escape although there was nothing to close, e.g. the async search bar in `bds-table`'s toolbar blocking a surrounding popover or panel.
+- **Input that reveals it:** `minimized` bar, never expanded, Escape on its input (reachable by focusing without expanding, or programmatically).
+- **Observed current behavior:** `closesBar` requires `this.isOpen`, so a collapsed bar returns early; it stays `aria-expanded="false"` and `value` is unchanged.
+- **Recommended contract:** Escape on a collapsed minimized bar bubbles and is not default-prevented; once expanded, the first Escape closes the bar and is consumed, and the next Escape bubbles.
+- **Contract status:** confirmed
+- **Why it matters:** `bds-table` (an async minimized search bar) and other consumers now let an Escape from an empty, collapsed bar reach their ancestors. This was **not verified in a browser**; only the `bds-table.toolbar` specs were re-run and still pass.
+- **Covered by:** `…events.spec.ts::Escape key propagation › with a collapsed minimized bar › Should let the Escape key reach an ancestor listener` and `… › Should leave the native Escape default untouched`; `…::Should keep a collapsed minimized bar collapsed and its value empty when Escape passes through`; `…::Should consume the Escape that closes a minimized bar and let the next Escape reach an ancestor`
+
+### FM-47 | A clear consumes the first Escape, the next one bubbles
+
+- **ID:** FM-47
+- **Category:** race-timing
+- **Risk:** the gate reads `value`/`typedText` at keydown time; if the clear did not reset both synchronously, a second Escape would be swallowed again and the ancestor would need three presses, or a stale pending query would keep the bar "busy".
+- **Input that reveals it:** two Escape presses in a row with a committed value, and with a pending typed query in `items` mode.
+- **Observed current behavior:** the first Escape runs `handleFieldClear` (which resets `typedText` and commits `''`), so the second Escape finds `clearsQuery` false and no open popover and returns before `stopPropagation`.
+- **Recommended contract:** one Escape clears and is consumed; the next Escape, with the bar now empty, bubbles with its default intact; Enter still emits a single `bdsSearch` and character keys are unaffected.
+- **Contract status:** confirmed
+- **Why it matters:** this is the picker's "first Escape clears, second closes" behaviour end to end.
+- **Covered by:** `…events.spec.ts::Escape key propagation › Should consume the first Escape that clears a value and let the second Escape reach an ancestor`; `…::Should consume the first Escape that clears a pending typed query and let the second reach an ancestor`; `…::Should still emit one bdsSearch and keep the value when Enter is pressed`; `…::Should let a character key reach an ancestor without clearing the value`
+
+### FM-48 | Escape from a focused suggestion item is consumed, closes the list and refocuses the input
+
+- **ID:** FM-48
+- **Category:** component-contract-bypass
+- **Risk:** an Escape pressed on a suggestion item of the `items` list closed the list but also bubbled to `document` already default-prevented, so an enclosing `bds-popover`, dialog or editor panel closed in the same keystroke; the opposite regression is a list that no longer closes, or focus left on a blurred item.
+- **Input that reveals it:** a bubbling `keydown` with `key="Escape"` dispatched from a mounted `bds-list-menu-item` inside `.bds-search-bar__list`, with a listener on `page.body`.
+- **Observed current behavior:** `handleListKeydown` (`bds-search-bar.tsx:331-337`) returns for any key other than Escape; for Escape it calls `stopPropagation()`, `preventDefault()`, `this.bdsPopover?.closePopover()` once and `this.bdsInputEl?.focus()`. The ancestor listener is not called and the event is default-prevented.
+- **Recommended contract:** Escape from a suggestion item never reaches an ancestor, is default-prevented, closes the suggestions popover exactly once and returns focus to the field input.
+- **Contract status:** confirmed
+- **Why it matters:** it is the items-list counterpart of FM-43: the bar consumes an Escape exactly when it acts on it, and closing its own list is acting.
+- **Covered by:** `…events.spec.ts::Escape key propagation › pressed on a suggestion item › Should keep the Escape key away from an ancestor listener`; `…::Should prevent the native default of the Escape key`; `…::Should close the suggestions popover once`; `…::Should move focus back to the field input`
+
+### FM-49 | An Escape from an item closes the list only: the committed value, the typed text and later Escapes are unaffected
+
+- **ID:** FM-49
+- **Category:** race-timing
+- **Risk:** reusing the field's Escape path for the list would clear the value or the typed query as a side effect, or leave the bar "busy" so the next Escape is swallowed again; any other key reaching `handleListKeydown` must keep its normal route (typing, Tab, selection).
+- **Input that reveals it:** Escape from an item with (a) a committed pick, (b) a committed typed query, (c) a typed query whose debounce is pending; then an Escape from the input once the list reads closed; and a letter key and Tab dispatched from an item.
+- **Observed current behavior:** the handler never touches `value`, `typedText` or the input attribute, so the label, the typed text and `valueChange`/`bdsSearch` emissions are unchanged; the next Escape from the input finds `clearsQuery` false and `isSuggestionsOpen` false (`listenKeydown`, `:366-381`) and bubbles with its default intact; keys other than Escape return before any call, so they reach the ancestor and neither `closePopover()` nor `focus()` runs.
+- **Recommended contract:** Escape from an item changes no value or text and emits nothing; the following Escape from the empty field with the list closed reaches an ancestor once, not default-prevented; other keys from an item are not consumed by the handler.
+- **Contract status:** confirmed
+- **Why it matters:** keeps the picker's and any consumer's "first Escape closes the list, second Escape closes the panel" behaviour (FM-47) intact for the pointer-or-arrow-key route into the list.
+- **Covered by:** `…events.spec.ts::Escape key propagation › pressed on a suggestion item › Should keep a committed value and its displayed label`; `…::Should keep a typed query that was already committed`; `…::Should keep a typed query whose debounce is still pending`; `…::Should consume the first Escape from an item and let the next Escape from the empty field reach an ancestor`; `…::Should not consume a letter key`; `…::Should not consume the Tab key`. The sequence test drives the closed state by setting the stubbed popover host's `aria-hidden`, as FM-45's tests do.
+
+### FM-50 | Why an Escape from an item used to leak: three handlers ran and none stopped the event
+
+- **ID:** FM-50
+- **Category:** component-contract-bypass
+- **Risk:** records the old route so a future change to one of the three handlers does not silently reopen the leak.
+- **Input that reveals it:** the same item Escape as FM-48, on the code before `handleListKeydown` existed.
+- **Observed current behavior:** the event bubbled item to list host to `bds-select`. The keyboard controller's Escape fallback (`KeyboardController.ts:294-296`, `_releaseFocusOnEscape` `:352-362`) runs when the list registers no Escape binding of its own and, with a focused element other than `body`, calls `preventDefault()` and `blur()`. `bds-select`'s Escape binding (`bds-select.tsx:283-293`, `preventDefault: false`) closes the popover and refocuses the input on the next frame without stopping propagation. The event then continued to `document` with `defaultPrevented` true, where an enclosing `bds-popover`'s document handler also closed. These three steps are as read from source and as reported with the fix request; the old route was not re-traced step by step.
+- **Recommended contract:** the search bar owns an Escape that comes from its own items list and stops it at the list host; it does not rely on the select's binding or the controller fallback.
+- **Contract status:** confirmed
+- **Why it matters:** `stopPropagation` at the list host is what keeps the select's binding and the fallback from being the last word, and it is why FM-48 holds only for the `items` list.
+- **Covered by:** same tests as FM-48. On the old code `…::Should keep the Escape key away from an ancestor listener`, `…::Should prevent the native default of the Escape key`, `…::Should close the suggestions popover once` and `…::Should move focus back to the field input` fail, as does the Escape-then-Escape sequence test; the state and other-key tests of FM-49 pass in both worlds.
+
+### PD-09 | Escape from a suggestion item of a slotted (consumer-owned) list still leaks
+
+- **ID:** PD-09
+- **Category:** component-contract-bypass
+- **Risk:** in slotted mode (`slot="list"` children, `items` unset) the items-list handler is not bound, so an Escape from a consumer's `bds-list-menu-item` follows the old route of FM-50: the list closes and the event still reaches `document` default-prevented, closing an enclosing `bds-popover` in the same keystroke.
+- **Input that reveals it:** slotted mode, open list, Escape from a focused `bds-list-menu-item`, ancestor listener on the page.
+- **Observed current behavior:** `handleListKeydown` is attached only to the internally rendered `.bds-search-bar__list` (`bds-search-bar.tsx:833-839`); the consumer's list is slotted content the bar does not render. Not exercised by a test.
+- **Recommended contract:** open. Options: (a) bind a keydown listener on the slotted list container (or the `bds-select` host) for Escape coming from a list item, with the same consume, close and refocus behaviour; (b) document that consumer-owned lists must stop Escape themselves; (c) leave as is because the select's own binding owns the slotted route.
+- **Contract status:** pending-decision
+- **Why it matters:** the two list modes behave differently for the same key; a consumer who moves from `items` to a slotted list regains the double-close.
+- **Covered by:** not covered, no test is written until the contract is ruled on. Not verified in a browser.

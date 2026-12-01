@@ -2,7 +2,7 @@
 
 Created 2026-11-19 with the component specs (EOA-18739 T8), audited against `bds-text-editor.tsx` at `14e14297`, not against the plan's list. The core helper specs (serializer, counter, plugins) predate this file and are not re-audited here.
 
-Spec files: `packages/boreal-web-components/src/components/forms/bds-text-editor/__test__/bds-text-editor.{basics,a11y,events,form,validation,toolbar,labels,insertion}.spec.ts`.
+Spec files: `packages/boreal-web-components/src/components/forms/bds-text-editor/bds-text-editor/__test__/bds-text-editor.{basics,a11y,events,form,validation,toolbar,labels,insertion,emoji,emoji-reset}.spec.ts`. Rows FM-TE-15 to FM-TE-26 (the Emoji tool) were added on 2026-12-01 after a cold audit of `bds-text-editor.tsx` (`handleEmoji*`, `renderEmojiTool`, `renderEmojiPopover`, `setupEmojiPicker`, `syncEmojiAnchor`, the `emojiOpen` resets in `onEditableChange` and `onToolbarChange`), not from the plan's list.
 
 ---
 
@@ -143,3 +143,168 @@ Spec files: `packages/boreal-web-components/src/components/forms/bds-text-editor
 - **Recommended contract:** as observed (T7 ruling 9)
 - **Contract status:** confirmed
 - **Covered by:** `bds-text-editor.events.spec.ts` describe block "pressed state"
+
+---
+
+## Emoji tool
+
+Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-editor.emoji-reset.spec.ts`:
+
+- `bds-emoji-picker` is not registered in the specs. It is an inert element, `setFocus` is defined on `HTMLElement.prototype` for the duration of each test, and the picker's own `@Listen` stoppers are absent, so the editor's shield is the only thing stopping the picker events. A registered picker would stop `bdsBlur`, `bdsChange`, `bdsFocus` and `bdsValidationChange` itself and hide a missing shield.
+- Element methods of the registered `bds-popover` are read-only on the element and run one microtask after the call, so calls are recorded by spying on `BdsPopover.prototype` (recording `this.el`) and the test awaits `waitForChanges()` before asserting.
+- Removing a registered `bds-popover` that holds a conditionally rendered child (an open picker) hangs mock-doc in an endless loop; the same sequence is correct in Chromium (verified against the dev server: open picker, `readOnly = true`, `readOnly = false`, reopen, `toolbar = 'link'`, `toolbar = 'emoji,link'`). The two removal scenarios live in `bds-text-editor.emoji-reset.spec.ts`, which leaves `BdsPopover` out of the registered components and stubs its methods. A failing assertion that prints a mock-doc element also hangs Jest, so DOM nodes are compared by identity inside `expect(a === b)`.
+
+### FM-TE-15 | The Emoji tool renders where it is listed
+
+- **ID:** FM-TE-15
+- **Category:** equivalence
+- **Risk:** the tool missing, doubled, or placed against the `toolbar` order; a popover mounted without a tool (or the reverse)
+- **Input that reveals it:** `emoji`, `emoji,link`, `link,emoji`, `emoji,|,link`, `emoji,emoji`, `emoji` with a slotted tool, `toolbar` changed after mount, `readOnly`
+- **Observed current behavior:** `toolSegments` keeps `emoji` like `link`; `renderEmojiPopover` is mounted only when the toolbar is visible and a segment holds `emoji`; the emoji popover precedes the link popover in the DOM
+- **Recommended contract:** the tool renders once, in listed order, with exactly one popover; never when read-only or not listed; it survives toolbar changes that still list it
+- **Contract status:** confirmed (plan T9 acceptance criteria)
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "rendering" (all tests); `bds-text-editor.basics.spec.ts::'renders toolbar "%s" with %j fields as %j'` (the emoji rows), `::'places one divider between the emoji tool and the slotted tools'`, `::'hides the toolbar when it has no renderable tools and no slotted content'`
+
+### FM-TE-16 | Button label, icon and disclosure
+
+- **ID:** FM-TE-16
+- **Category:** equivalence
+- **Risk:** an unnamed icon-only button for assistive technology, or a label that ignores `labels`
+- **Input that reveals it:** no `labels`, `labels.insertEmoji`, partial `labels`, `labels` changed or cleared after mount
+- **Observed current behavior:** `label={labels.insertEmoji}` with `DEFAULT_TEXT_EDITOR_LABELS.insertEmoji = 'Insert emoji'`; `disclosure` is set; the icon is `ICONS.EmojiCircle` with `aria-hidden="true"` in the `icon` slot
+- **Recommended contract:** the button is named by `insertEmoji` (default "Insert emoji", overridable, other keys unaffected), shows the disclosure indicator and a decorative icon
+- **Contract status:** confirmed
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "button" (all tests); `bds-text-editor.labels.spec.ts` (defaults, partial overrides, every key, reactive changes, cleared labels); `bds-text-editor.a11y.spec.ts::'names the emoji tool'`, `::'hides the emoji tool icon from assistive technology'`
+
+### FM-TE-17 | Disabled when there is no room left
+
+- **ID:** FM-TE-17
+- **Category:** boundary
+- **Risk:** a button that opens a picker whose every pick is rejected, or one that stays locked after room is freed
+- **Input that reveals it:** `charCount` 10 with 9, 10 and 12 characters; no limit with 500 characters; typing to the limit then shrinking; `charCount` removed; disabled editor; form-disabled editor
+- **Observed current behavior:** `disabled = isDisabled || (charCount > 0 && currentCharCount >= charCount)`, re-evaluated on every render; the popover is disabled with the editor only
+- **Recommended contract:** disabled exactly when the editor is disabled, or a limit is set and the text has reached or passed it; enabled with one character of room, with no limit and with an empty editor; the link tool is not affected by the limit
+- **Contract status:** confirmed (plan T9: "The button is disabled when no space is left")
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "disabled state" (all tests)
+
+### FM-TE-18 | The picker is mounted only while the popover is open
+
+- **ID:** FM-TE-18
+- **Category:** race-timing
+- **Risk:** the emoji data loading for every editor on the page, or a picker (and its stale search text and tab) surviving a close
+- **Input that reveals it:** mount, open, close, reopen, unrelated re-render while open, `bdsOpen`/`bdsClose` from the link popover
+- **Observed current behavior:** `{this.emojiOpen && <bds-emoji-picker>}`; `emojiOpen` follows only `bdsOpen`/`bdsClose` whose `target` is the emoji popover; each open creates a new picker
+- **Recommended contract:** no picker before the first open or after a close; a new picker per open; the picker is not recreated by re-renders; the link popover's events never change it
+- **Contract status:** confirmed (plan T9: the picker's data loads on first use)
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "picker lifecycle" (all tests) and "popover events"
+
+### FM-TE-19 | The open state resets when the editor stops being editable or the tool goes away
+
+- **ID:** FM-TE-19
+- **Category:** component-contract-bypass
+- **Risk:** a picker reappearing already open, or still able to insert, after the editor was disabled, made read-only or lost the tool
+- **Input that reveals it:** open picker, then `disabled`, `readOnly`, form disabled, `toolbar` without `emoji`, `toolbar` emptied; then the reverse
+- **Observed current behavior:** `onEditableChange` and `onToolbarChange` set `emojiOpen = false`; a toolbar change that still lists `emoji` leaves it open
+- **Recommended contract:** the picker unmounts and stays unmounted after the editor is editable again or the tool is listed again; a toolbar change that keeps the tool, or an unrelated prop, leaves an open picker alone
+- **Contract status:** confirmed
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "picker lifecycle" ('unmounts the picker and stays closed when the editor becomes disabled', '...when the form disables the editor', 'keeps the picker mounted when the toolbar changes but still lists the emoji tool', 'keeps the picker mounted when an unrelated prop changes'); `bds-text-editor.emoji-reset.spec.ts` (read-only and toolbar removal, which need the registered popover left out; see the environment notes)
+
+### FM-TE-20 | The picker is configured and focused through the editor
+
+- **ID:** FM-TE-20
+- **Category:** equivalence
+- **Risk:** a picker in the wrong language, focus not moved into it on open, or focus requested again on every render
+- **Input that reveals it:** `emojiLocale` `en`, `es`, `fr`, changed after mount; re-renders while open; open, close, open
+- **Observed current behavior:** `locale={this.emojiLocale}`; `checkPropValues` warns and falls back to `en` for invalid values both at load and after mount; `setupEmojiPicker` calls `setFocus()` once per created picker (the ref is a stable function) and registers the shield listeners once per picker
+- **Recommended contract:** `emojiLocale` defaults to `en`, is forwarded (including changes while open), an invalid value falls back to `en` with a warning, and each picker is asked for focus exactly once, when it is created
+- **Contract status:** confirmed (plan T9: "which gets `setFocus()` on open")
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "picker setup" (all tests)
+
+### FM-TE-21 | Popover anchoring and toggling
+
+- **ID:** FM-TE-21
+- **Category:** race-timing
+- **Risk:** a popover anchored to a removed button, to the link tool, or re-anchored on every render; a click that toggles the wrong popover or leaks out as `bdsClick`
+- **Input that reveals it:** re-renders, `toolbar` changed to add the tool after mount, tool click
+- **Observed current behavior:** `syncEmojiAnchor` anchors once per button instance and re-anchors to a new button; the popover is `managed`, `behavior="dialog"`, `placement="bottom-start"`, `width="auto"`, `floatingOptions={ hideArrow: true }`; the click handler stops the event and toggles only the emoji popover
+- **Recommended contract:** as observed
+- **Contract status:** confirmed (plan T9)
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "popover" (all tests); `bds-text-editor.basics.spec.ts::'anchors the link popover to the new link tool after the toolbar is shown again'` (both tools); `bds-text-editor.toolbar.spec.ts::'anchors the popover to the link tool once and keeps it across re-renders'`
+
+### FM-TE-22 | Picking an emoji
+
+- **ID:** FM-TE-22
+- **Category:** boundary
+- **Risk:** the emoji lost or doubled, inserted away from the caret, miscounted against the limit, or the popover left open with focus stranded
+- **Input that reveals it:** pick with the cursor mid-text, at the end, empty document, a two-code-point emoji, the limit one short, the limit reached, a pick of `''`; pick, close, reopen, pick
+- **Observed current behavior:** `handleEmojiSelect` stops the event, calls `insertPlainText(detail.emoji)` (which refocuses after two frames on success), refocuses itself when the insertion is rejected, and always calls `closePopover` on the emoji popover
+- **Recommended contract:** the emoji lands at the cursor and counts as one character; one `bdsInput` and one `valueChange`; the popover closes and focus returns to the editor once, whether the text was inserted or rejected (does not fit, empty string, same as `insertText`); the selection event never reaches the host
+- **Contract status:** confirmed (plan T9; the rejected case follows FM-TE-04 and FM-TE-10)
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "picking an emoji" (all tests)
+
+### FM-TE-23 | Escape in the picker
+
+- **ID:** FM-TE-23
+- **Category:** component-contract-bypass
+- **Risk:** Escape leaving the popover open, closing an enclosing popover or dialog as well, or leaving focus in the closed popover
+- **Input that reveals it:** Escape on the picker and on a control inside it; Enter, ArrowDown, Tab and a letter on the picker
+- **Observed current behavior:** `handleEmojiKeyDown` handles only `Escape`: `preventDefault`, `stopPropagation`, refocus after two frames, `closePopover`; other keys are untouched
+- **Recommended contract:** Escape closes the emoji popover, is consumed, inserts nothing and returns focus without a blur; every other key passes through unchanged
+- **Contract status:** confirmed (plan T9 and T25)
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe block "Escape in the picker" (all tests)
+
+### FM-TE-24 | Popover events from other targets and picker events leaking out
+
+- **ID:** FM-TE-24
+- **Category:** component-contract-bypass
+- **Risk:** an inner popover's `bdsOpen`/`bdsClose` toggling the editor's picker; the picker's `bdsInput`, `bdsFocus`, `bdsBlur`, `bdsChange`, `bdsValidationChange` or `valueChange` reaching consumers as editor events, or `bdsOpen`/`bdsClose`/`bdsEmojiSelect` leaking out
+- **Input that reveals it:** the same events dispatched from the emoji popover, the picker, an element inside the picker and the link popover
+- **Observed current behavior:** `handleEmojiOpen` and `handleEmojiClose` stop every event and change `emojiOpen` only when `event.target` is the emoji popover; `setupEmojiPicker` adds a stopper for the six shielded names to each picker
+- **Recommended contract:** only the emoji popover's own events change the state; none of these events reaches a listener on the host, before or after a re-render, from the picker or from a control inside it
+- **Contract status:** confirmed (same contract as FM-TE-08)
+- **Covered by:** `bds-text-editor.emoji.spec.ts` describe blocks "popover events" and "events from the picker" (all tests)
+
+### FM-TE-25 | The picker stays open and unchecked when room runs out
+
+- **ID:** FM-TE-25
+- **Category:** race-timing
+- **Risk:** the tool is disabled by the limit, but a popover that is already open stays open, and the pick that follows is rejected
+- **Input that reveals it:** open the popover, then fill the text to `charCount` from the app (`el.value = ...`) or lower `charCount`
+- **Observed current behavior:** nothing closes the popover when the button becomes disabled; the next pick fails to fit and then closes the popover and refocuses (FM-TE-22)
+- **Recommended contract:** pending. Options: (a) leave the popover open and let the pick close it (today); (b) close it as soon as no room is left
+- **Contract status:** pending-decision
+- **Why it matters:** the user can see a pick do nothing; no test is written until ruled
+
+### FM-TE-26 | A pick event with a missing detail
+
+- **ID:** FM-TE-26
+- **Category:** null-empty
+- **Risk:** `handleEmojiSelect` reads `event.detail.emoji` before any guard; a `bdsEmojiSelect` without a `detail` throws a `TypeError` and leaves the popover open
+- **Input that reveals it:** `new CustomEvent('bdsEmojiSelect', { bubbles: true })` on the picker (a stand-in for a future picker or a consumer replacing it)
+- **Observed current behavior:** throws before `closePopover`; a detail whose `emoji` is `undefined` is rejected by `insertPlainText` and the popover closes
+- **Recommended contract:** pending. Options: (a) as today, the real picker always sends a detail; (b) guard the detail, treat it as a rejected insert, close and refocus
+- **Contract status:** pending-decision
+- **Why it matters:** only reachable with a non-conforming picker; no test is written until ruled
+
+### FM-TE-27 | Both tool popovers open at once
+
+- **ID:** FM-TE-27
+- **Category:** race-timing
+- **Risk:** the Emoji and Link popovers open together, overlapping, with two focus targets
+- **Input that reveals it:** open the emoji popover, then click the Link tool (and the reverse)
+- **Observed current behavior:** each tool toggles only its own popover; whether the first closes depends on `bds-popover`'s outside-click handling, which the spec environment does not model
+- **Recommended contract:** pending. Options: (a) rely on `bds-popover` outside-click closing the other one; (b) the editor closes the other popover when one opens
+- **Contract status:** pending-decision
+- **Why it matters:** needs a browser check and a ruling; no unit test is written until then
+
+### FM-TE-28 | Tab out of the picker
+
+- **ID:** FM-TE-28
+- **Category:** component-contract-bypass
+- **Risk:** focus trapped in the open popover, or leaving it without the popover closing
+- **Input that reveals it:** Tab and Shift+Tab from the picker's search field and from its grid
+- **Observed current behavior:** the editor has no Tab handling; the plan records that a plain Tab from the grid leaves and closes the popover (T6 manual test)
+- **Recommended contract:** pending (plan T9 lists it as "to decide and verify"). Options: (a) Tab closes the popover and focus returns to the editor; (b) focus stays inside until Escape
+- **Contract status:** pending-decision
+- **Why it matters:** keyboard users; the behaviour is decided by `bds-popover` and the browser, not the editor, so it needs a browser check rather than a unit test
+

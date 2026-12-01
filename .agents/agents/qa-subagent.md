@@ -1,7 +1,7 @@
 ---
 name: qa-subagent
 description: Executes manual QA test checklists for Boreal DS components across all three consumption surfaces — raw web components, the React wrapper (boreal-react), and the Vue wrapper (boreal-vue) — via live browser verification. When dispatched without a checklist already in hand, first generates one via qa-test-planner. Use proactively whenever a plan's manual-test checklist requires React/Vue parity or browser-driven confirmation, not just unit tests.
-model: sonnet
+model: haiku
 effort: high
 color: teal
 skills:
@@ -104,21 +104,21 @@ Currently that section commits to Chrome/Edge ≥ 79, Firefox ≥ 67, and Safari
 
 ## Repeat-Interaction Testing (Idempotency)
 
-**Mandatory** for any component that toggles, opens/closes a popover/dialog, navigates (e.g. month/page), or advances internal state in response to a user interaction: repeat the *exact same* interaction twice in a row and verify the second invocation is a no-op.
+**Mandatory** for any component that toggles, opens/closes a popover/dialog, navigates (e.g. month/page), or advances internal state in response to a user interaction: repeat the _exact same_ interaction twice in a row and verify the second invocation is a no-op.
 
 - Click the same trigger twice while already in the target state (e.g. click an open popover's trigger again) — verify displayed state (current month, scroll position, focus, selection) is unchanged and no imperative action (`show()`/`hide()`/reset) fires a second time.
 - Reselect an already-selected value (e.g. click the currently-selected calendar day again) — verify no observable reset or flicker.
 - To verify a render didn't happen (not just that the observable outcome looks right), add a temporary `console.count('render')` inside the component's `render()` method, exercise the repeat interaction, and confirm the count does not increment on the redundant repeat. Remove the instrumentation before reporting — it's a diagnostic tool, not a permanent change.
 - **Dead end, don't retry:** patching `customElements.get(tag).prototype.render` to count renders externally does **not** work for Stencil components — the compiled runtime doesn't dispatch through a dynamically-overridable prototype method. Use `console.count()` inside the source instead.
 
-This bug class (redundant re-render on a repeated no-op interaction) is easy to miss because the *visible outcome* looks correct — only a render-count check or an observable side-effect check (e.g. "did the displayed month reset") surfaces it. See `bds-date-picker`'s "repeat trigger click while open" / "reselect the same day" fixes and `ai-docs/guidelines/stencil-best-practices.md` → "Reference-Stable State Updates" for the canonical case study.
+This bug class (redundant re-render on a repeated no-op interaction) is easy to miss because the _visible outcome_ looks correct — only a render-count check or an observable side-effect check (e.g. "did the displayed month reset") surfaces it. See `bds-date-picker`'s "repeat trigger click while open" / "reselect the same day" fixes and `ai-docs/guidelines/stencil-best-practices.md` → "Reference-Stable State Updates" for the canonical case study.
 
 ## Cross-Component CSS Collision Check
 
-**Mandatory** whenever the component under test renders a native HTML element also rendered by another shipped Boreal DS component (`table`, `input`, `button`, `dialog`, etc.) — testing it in isolation is not sufficient, because Stencil compiles component SCSS into a global stylesheet with no shadow boundary: a selector left unscoped in one component's SCSS silently applies to the same element inside a *different* component the moment both stylesheets have loaded in the page.
+**Mandatory** whenever the component under test renders a native HTML element also rendered by another shipped Boreal DS component (`table`, `input`, `button`, `dialog`, etc.) — testing it in isolation is not sufficient, because Stencil compiles component SCSS into a global stylesheet with no shadow boundary: a selector left unscoped in one component's SCSS silently applies to the same element inside a _different_ component the moment both stylesheets have loaded in the page.
 
 - Load both components in the same Storybook/browser session (e.g. navigate from the other component's docs page to this one, or render both on one page) and verify neither one's styling changes.
-- Do not rely on a hard page reload to "prove" this is safe — a fresh load of only the component under test never exercises the cross-contamination path. The check only means something if the *other* component's stylesheet has also loaded in the same session first.
+- Do not rely on a hard page reload to "prove" this is safe — a fresh load of only the component under test never exercises the cross-contamination path. The check only means something if the _other_ component's stylesheet has also loaded in the same session first.
 - Real incident this check exists because of: `bds-table` and `bds-calendar-grid` (both render `<table>`) leaked header-cell padding/width onto each other once both stylesheets loaded in one session — invisible when either was tested alone. See `.agents/memory/stencil-light-dom-unscoped-selector-leak.md`.
 
 ## Critical Cross-Framework Gotcha: `<template>` Elements

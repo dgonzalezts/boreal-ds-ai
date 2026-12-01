@@ -62,3 +62,5 @@
 - [bds-text-editor core spec mechanics](bds-text-editor-core-spec-mechanics.md) — pure EditorState specs, stub-view plugin props, Intl.Segmenter fallback via isolateModules, navigator.platform spy, dangling-paragraph paste observation
 - [mock-doc no :scope / scoped child combinator](stencil-mock-doc-no-scope-pseudo-and-scoped-child-combinator.md) — assert direct-child structure via page.body.querySelector or children tagNames
 - [bds-text-editor component spec mechanics](bds-text-editor-component-spec-mechanics.md) — shared test-utils harness, popover prototype spies, focus/frame model, `ElementInternals` validity mirror, and the runtime `readOnly` toggle null-ref bug (`it.skip` pair)
+- [KeyboardController prototype spy counts all components](stencil-keyboardcontroller-prototype-spy-counts-all-components.md) — filter attach calls by target role before counting; baseline before mount
+- [mock-doc focus() dispatches no focusin](stencil-mock-doc-focus-dispatches-no-focusin.md) — drive `onFocusin` handlers with a dispatched FocusEvent; pair with `.focus()` so grid navigation resolves its position
