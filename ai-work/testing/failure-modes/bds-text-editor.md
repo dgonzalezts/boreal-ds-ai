@@ -2,7 +2,7 @@
 
 Created 2026-11-19 with the component specs (EOA-18739 T8), audited against `bds-text-editor.tsx` at `14e14297`, not against the plan's list. The core helper specs (serializer, counter, plugins) predate this file and are not re-audited here.
 
-Spec files: `packages/boreal-web-components/src/components/forms/bds-text-editor/bds-text-editor/__test__/bds-text-editor.{basics,a11y,events,form,validation,toolbar,labels,insertion,emoji,emoji-reset}.spec.ts`. Rows FM-TE-15 to FM-TE-26 (the Emoji tool) were added on 2026-12-01 after a cold audit of `bds-text-editor.tsx` (`handleEmoji*`, `renderEmojiTool`, `renderEmojiPopover`, `setupEmojiPicker`, `syncEmojiAnchor`, the `emojiOpen` resets in `onEditableChange` and `onToolbarChange`), not from the plan's list.
+Spec files: `packages/boreal-web-components/src/components/forms/bds-text-editor/bds-text-editor/__test__/bds-text-editor.{basics,a11y,events,form,validation,toolbar,labels,insertion,emoji,emoji-reset,link-transform}.spec.ts`. Rows FM-TE-15 to FM-TE-26 (the Emoji tool) were added on 2026-12-01 after a cold audit of `bds-text-editor.tsx` (`handleEmoji*`, `renderEmojiTool`, `renderEmojiPopover`, `setupEmojiPicker`, `syncEmojiAnchor`, the `emojiOpen` resets in `onEditableChange` and `onToolbarChange`), not from the plan's list. Rows FM-TE-30 to FM-TE-38 (the `linkTransform` prop) were added on 2026-12-01 after a cold audit of the uncommitted `insertLink`, `submitLink`, `runLinkTransform`, `resetLinkTransform`, `handleLinkInsertAsIs` and `focusLinkField` code.
 
 ---
 
@@ -292,10 +292,10 @@ Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-edit
 - **Category:** race-timing
 - **Risk:** the Emoji and Link popovers open together, overlapping, with two focus targets
 - **Input that reveals it:** open the emoji popover, then click the Link tool (and the reverse)
-- **Observed current behavior:** each tool toggles only its own popover; whether the first closes depends on `bds-popover`'s outside-click handling, which the spec environment does not model
-- **Recommended contract:** pending. Options: (a) rely on `bds-popover` outside-click closing the other one; (b) the editor closes the other popover when one opens
-- **Contract status:** pending-decision
-- **Why it matters:** needs a browser check and a ruling; no unit test is written until then
+- **Observed current behavior:** browser QA (Chromium and WebKit, 2026-12-01): the popovers are mutually exclusive; opening one closes the other through `bds-popover`'s focus-outside rule
+- **Recommended contract:** rely on `bds-popover`; the editor adds no handling
+- **Contract status:** confirmed
+- **Why it matters:** two overlapping popovers would have two focus targets; covered by the browser QA only, since the spec environment does not model the focus-outside rule
 
 ### FM-TE-28 | Tab out of the picker
 
@@ -303,8 +303,128 @@ Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-edit
 - **Category:** component-contract-bypass
 - **Risk:** focus trapped in the open popover, or leaving it without the popover closing
 - **Input that reveals it:** Tab and Shift+Tab from the picker's search field and from its grid
-- **Observed current behavior:** the editor has no Tab handling; the plan records that a plain Tab from the grid leaves and closes the popover (T6 manual test)
-- **Recommended contract:** pending (plan T9 lists it as "to decide and verify"). Options: (a) Tab closes the popover and focus returns to the editor; (b) focus stays inside until Escape
-- **Contract status:** pending-decision
+- **Observed current behavior:** the editor has no Tab handling. Browser QA (Chromium and WebKit, 2026-12-01): Tab from the last grid cell closes the popover and lands on the editor's own Emoji button; Shift+Tab from the first tab closes it and lands in the editor with the caret kept
+- **Recommended contract:** accepted by the user on 2026-12-01 as it behaves; no editor handling
+- **Contract status:** confirmed
 - **Why it matters:** keyboard users; the behaviour is decided by `bds-popover` and the browser, not the editor, so it needs a browser check rather than a unit test
 
+### FM-TE-29 | Disabling the editor while the picker is open
+
+- **ID:** FM-TE-29
+- **Category:** state-transition
+- **Risk:** an empty open popover stays over the text after the editor is disabled, read-only, or loses the emoji tool
+- **Input that reveals it:** open the picker, then set `disabled` in code
+- **Observed current behavior:** `closeEmojiPicker()` resets `emojiOpen` and closes the popover once, and only when it was open
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Covered by:** `bds-text-editor.emoji.spec.ts`: `'closes the emoji popover once when the editor becomes disabled while it is open'`, `'does not close the emoji popover when the editor becomes disabled while it is closed'`; `bds-text-editor.emoji-reset.spec.ts` for read-only and toolbar changes
+- **Why it matters:** the first browser QA found it; the playground button hid it because the click counts as an outside click
+
+
+## Link transform
+
+### FM-TE-30 | The transform replaces the link only when it resolves to a usable string
+
+- **ID:** FM-TE-30
+- **Category:** equivalence
+- **Risk:** a consumer's shortener that rejects, throws, or resolves to something else must never insert garbage (`undefined`, `42`, `[object Object]`) or lose the user's URL
+- **Input that reveals it:** `linkTransform` that rejects; throws synchronously; resolves to `''`, whitespace, `undefined`, `null`, a number, an object
+- **Observed current behavior:** `runLinkTransform` wraps the call in `Promise.resolve().then(...)`, accepts only a `string` whose `trim()` is not empty, and otherwise stores the sanitised URL as the fallback and shows the alert plus the Insert as is button; nothing is inserted and the popover stays open
+- **Recommended contract:** as observed; a non-function `linkTransform` behaves as if unset
+- **Contract status:** confirmed
+- **Why it matters:** the loading state must always end and the user must always have a way forward
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`: `'shows the alert and the Insert as is button when the transform %s'` (8 cases), `'inserts the sanitised URL unchanged when linkTransform is %j'`
+
+### FM-TE-31 | The too-long check applies to the inserted text, not the typed URL
+
+- **ID:** FM-TE-31
+- **Category:** boundary
+- **Risk:** a shortener that returns a longer URL pushes the text past `charCount`, or a URL that does not fit is refused although its short form would
+- **Input that reveals it:** `charCount` between the short and the long length; transformed result one character over and exactly at the space left
+- **Observed current behavior:** the original is not measured when a transform exists; `insertLink` measures the transformed text (and, for Insert as is, the sanitised original) through `insertPlainText`; on failure it sets `linkTooLong`, inserts nothing and keeps the popover open
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** the counter and form validation depend on the limit being enforced at insertion
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`: describe "too-long check" (all tests), `'applies the too-long check to the original and inserts nothing'`, `'accepts an original that fills the space left exactly'`
+
+### FM-TE-32 | Double submission while the transform runs
+
+- **ID:** FM-TE-32
+- **Category:** race-timing
+- **Risk:** two Insert clicks or two Enter presses call the (possibly billable) transform twice and insert two links
+- **Input that reveals it:** Insert clicked twice, Enter pressed while pending, Insert as is clicked twice
+- **Observed current behavior:** `linkSubmitting` ignores `submitLink` calls until the first settles; `linkFallbackUrl` is cleared on the first Insert as is click; Enter still calls `preventDefault`
+- **Recommended contract:** one transform call and one insertion per submission; the Insert button shows `loading` while pending
+- **Contract status:** confirmed
+- **Why it matters:** duplicate links in a message are visible to the end customer
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`: `'ignores extra Insert clicks while pending and inserts once'`, `'ignores Enter in the URL field while pending but still prevents the default'`, `'shows the Insert button as loading until the transform settles'`, `'inserts only once when the button is activated twice'`
+
+### FM-TE-33 | Stale transform results
+
+- **ID:** FM-TE-33
+- **Category:** race-timing
+- **Risk:** a late result inserts a link the user no longer wants: into a closed popover, after editing the URL, after the editor became disabled or read-only, or after the editor left the page
+- **Input that reveals it:** resolve or reject the transform after `bdsClose`, `bdsOpen`, a URL edit (also back to the same text), `disabled`/`readOnly = true` (also reverted), `remove()`, or Escape; and after an overlapping newer call
+- **Observed current behavior:** `resetLinkTransform` bumps `linkRequest` and clears `linkPending` and `linkSubmitting` on close, open, URL edit, editor not editable and disconnect; `runLinkTransform` drops a result whose request, editability or URL no longer match; a URL edited while the URL is still being sanitised skips the transform
+- **Recommended contract:** a result is used only if nothing changed since the call started; editing the URL while pending unlocks Insert; only the newest call can insert, whatever the settle order
+- **Contract status:** confirmed
+- **Why it matters:** the transform is the only async step in the editor and the user can act during it
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`: describes "stale results", "pending" (overlapping and unlock tests) and "Escape while pending"
+
+### FM-TE-34 | Failure state lifetime
+
+- **ID:** FM-TE-34
+- **Category:** race-timing
+- **Risk:** the alert or Insert as is button of an earlier URL stays visible and inserts a URL the user replaced
+- **Input that reveals it:** after a failure: edit the URL, close, reopen, become read-only, or click Insert again; use a stale reference to the old button
+- **Observed current behavior:** `linkTransformFailed` and `linkFallbackUrl` are cleared by every reset and at the start of a retry; Insert again calls the transform again with the same sanitised URL; the fallback is also cleared after use
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** Insert as is bypasses the transform on purpose, so it must never apply to a different URL
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`: describes "failure state reset", "retry", "insert as is" (`'does nothing from a stale button after a retry started'`)
+
+### FM-TE-35 | Link texts and focus
+
+- **ID:** FM-TE-35
+- **Category:** equivalence
+- **Risk:** untranslated failure text for non-English consumers; keyboard focus lost on the disabled-looking loading button
+- **Input that reveals it:** `labels` with and without `insertLinkAsIs` and `linkTransformError`; focus calls around a transform
+- **Observed current behavior:** the alert is a `role="alert"` helper in error state; both keys fall back to English and update on a `labels` change; `focusLinkField` runs one frame after the popover opens, when a transform starts and when it fails, but not for an invalid URL or a stale failure
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** screen readers announce the alert; the focus keeps the user in the URL field
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`: describe "labels" and "URL field focus"; `bds-text-editor.labels.spec.ts`: `'shows the overridden link transform texts'`, `'shows the English link transform texts'`
+
+### FM-TE-36 | The transformed URL is not sanitised again
+
+- **ID:** FM-TE-36
+- **Category:** equivalence
+- **Risk:** the transform can return a scheme the sanitiser rejects (`javascript:alert(1)`) and it is inserted
+- **Input that reveals it:** `linkTransform` resolving to `'javascript:alert(1)'`
+- **Observed current behavior:** `insertLink(transformed)` inserts the text as is; verified in a scratch run (value is `javascript:alert(1)`). The text is inserted as plain text, not as a link node
+- **Recommended contract:** pending. Options: (a) trust the consumer's transform, as today; (b) sanitise the result and treat a blank URL as a failure
+- **Contract status:** confirmed (accepted by the user on 2026-12-01: the result is inserted as plain text, never as an href; document it for consumers)
+- **Why it matters:** the consumer owns the transform, but the editor owns the rule that only sanitised URLs enter the text; no test is written until ruled
+
+### FM-TE-37 | A padded transform result
+
+- **ID:** FM-TE-37
+- **Category:** boundary
+- **Risk:** a result such as `' https://s.co/a '` is inserted with its spaces and counted against `charCount`
+- **Input that reveals it:** `linkTransform` resolving to a string with leading or trailing whitespace
+- **Observed current behavior:** the trimmed result is inserted (decided by the user on 2026-12-01 and fixed)
+- **Recommended contract:** insert the trimmed result
+- **Contract status:** confirmed
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`: `'inserts the transformed URL without the spaces around it'`
+- **Why it matters:** stray spaces would end up in the sent message
+
+### FM-TE-38 | Overlapping transform calls and a closed popover with no transform run
+
+- **ID:** FM-TE-38
+- **Category:** race-timing
+- **Risk:** (a) editing the URL while pending starts a second transform call while the first one still runs, and the first cannot be cancelled, so a billable or stateful transform runs twice. (b) With a transform, a submit or a pending result that meets a disabled or read-only editor ends silently with the popover left open, where the version without a transform closes it
+- **Input that reveals it:** (a) submit, edit the URL, submit again; (b) set `disabled` before or during the call and submit
+- **Observed current behavior:** (a) both calls run, only the newest result is used (FM-TE-33); the transform gets no abort signal (accepted by the user on 2026-12-01). (b) a submit that meets a non-editable editor now closes the popover, as the plain path does (decided and fixed on 2026-12-01)
+- **Recommended contract:** (a) accept concurrent calls; (b) close the popover
+- **Contract status:** confirmed
+- **Why it matters:** (a) cost and side effects of consumer code; (b) consistency with the existing contract for a disabled editor. Only the confirmed part, that the transform is not called and nothing is inserted, has a test: `bds-text-editor.link-transform.spec.ts`: `'does not call the transform when the editor is disabled'` and `'closes the link popover when the editor is disabled at submit time'`

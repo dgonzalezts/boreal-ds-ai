@@ -183,15 +183,22 @@ sync_surface ".cursor/rules" ".agents/rules" "../../.agents/rules" "*.md" ".mdc"
 printf "── .cursor/skills → .agents/skills\n"
 sync_surface ".cursor/skills" ".agents/skills" "../../.agents/skills"
 
-# .opencode/agent is generated, not symlinked: OpenCode's agent frontmatter
-# schema hard-errors on Claude's `tools:` (string) and `color:` (named color)
-# shapes, so a plain per-entry symlink would ship broken config. The
-# generator derives OpenCode-shaped frontmatter with the same prose body.
-printf "── .opencode/agent → .agents/agents (generated)\n"
+# .opencode/agents is generated, not symlinked: OpenCode validates agent
+# frontmatter strictly and reads the native V2 shape (`model`, `permissions`),
+# while the canonical files carry Claude Code fields (`tools` comma string with
+# `Agent(...)` delegation, named colours, `memory`, `hooks`). A plain
+# per-entry symlink would ship V1 frontmatter that V2 only translates with
+# deprecation warnings. The generator derives the V2 block and keeps the prose
+# body byte-identical.
+printf "── .opencode/agents → .agents/agents (generated)\n"
 python3 "$root/.agents/scripts/generate-opencode-agents.py" "$root" | sed 's/^/    /'
 
-printf "── .opencode/command → .agents/commands\n"
-sync_surface ".opencode/command" ".agents/commands" "../../.agents/commands"
+printf "── .opencode/commands → .agents/commands\n"
+if [[ -d "$root/.opencode/command" ]]; then
+  rm -rf "$root/.opencode/command"
+  printf "    removed:  .opencode/command/ (legacy singular directory)\n"
+fi
+sync_surface ".opencode/commands" ".agents/commands" "../../.agents/commands"
 
 printf "── .github/prompts → .agents/commands (*.prompt.md)\n"
 sync_surface ".github/prompts" ".agents/commands" "../../.agents/commands" "*.md" ".prompt.md"

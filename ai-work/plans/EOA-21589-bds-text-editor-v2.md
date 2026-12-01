@@ -74,11 +74,11 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T6 Picker render | done |
 | T7 Picker SCSS | done |
 | T8 Picker unit tests | done |
-| T9 Editor Emoji tool | pending |
-| T10 Editor Short URL (`linkTransform`) | pending |
+| T9 Editor Emoji tool | done, committed (520b14c4, 5d2f2ca1); parity and recheck in T16 |
+| T10 Editor Short URL (`linkTransform`) | done, committed (4ee4380a, 05e30ffe); parity in T16; consumer docs in T15 |
 | T11 Editor accessibility extras (unblocked: ADR 0025 accepted) | pending |
 | T12 IME composition at the limit | pending |
-| T13 Editor unit tests for v2 additions | pending |
+| T13 Editor unit tests for v2 additions | pending (emoji and short url specs done early in T9 and T10) |
 | T14 JSDoc audit (both components) | pending |
 | T15 Complete stories and MDX (both components) | pending |
 | T16 Full QA: browsers, React/Vue parity, screen readers | pending |
@@ -96,6 +96,7 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T28 Picker fixes from the unit-test audit (blank labels, tab stop reset, empty picker) | in progress (tab stop browser-verified; two browser tests left) |
 | T29 `bds-search-bar` first Escape swallowed after the text is deleted by hand | pending (decision) |
 | T30 `bds-search-bar` inner popover events bubble out; Escape `defaultPrevented` in items mode | pending (decision) |
+| T31 Link popover stays open when the editor is disabled or read-only | pending (decision) |
 
 ---
 
@@ -308,7 +309,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 9: Editor Emoji tool
 
-**Status:** pending
+**Status:** implemented, specs pass, raw web-component browser QA done on 2026-12-01 (Chromium and WebKit); commits 520b14c4 and 5d2f2ca1. React and Vue parity and a Chromium recheck of the QA fixes move to T16. QA findings fixed: a disabled editor left an empty open popover, focus fell to body after a successful Retry, and the inner popover events reached the editor host. Accepted: Tab out of the picker lands on the editor's Emoji button (Shift+Tab lands in the editor). Open for T16: Retry does not recover in WebKit (failed dynamic import is cached; unconfirmed in Safari.app); the picker has no skin-tone variants, so a real skin-tone pick could not be tested.
 **Executor:** @frontend-subagent, @qa-subagent (manual test)
 **Files:** `bds-text-editor.tsx`, `types/ITextEditor.ts` (modify)
 
@@ -331,15 +332,15 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
   - `Esc` closes the popover from every control in the picker, including the search field (needs T25).
 
 **Manual test _(required — not waveable)_:**
-- [ ] Given the cursor mid-text, when an emoji is picked, then it is inserted there and focus returns. Pass: caret after the emoji.
-- [ ] Given 0 characters left, then the Emoji button is disabled. Pass: disabled.
+- [x] Given the cursor mid-text, when an emoji is picked, then it is inserted there and focus returns. Pass: caret after the emoji. Verified in Chromium and WebKit on 2026-12-01.
+- [x] Given 0 characters left, then the Emoji button is disabled. Pass: disabled. Verified in Chromium and WebKit on 2026-12-01.
 - [ ] Given the same scenario through `dev:pack:react` and `dev:pack:vue`, then the behaviour matches. Pass: no divergence. Scheduled in T16 (React and Vue parity), by the user's decision on 2026-12-01; T9 does not close until T16 runs it.
 
 **Commit:** `feat(web-components): EOA-21589 add emoji tool to bds-text-editor`
 
 ### Task 10: Editor Short URL (`linkTransform`)
 
-**Status:** pending
+**Status:** implemented; specs pass; lean Chromium browser QA passed on 2026-12-01 (25 of 26 checks; the failing one is pre-existing and logged as T31); commits 4ee4380a and 05e30ffe. React and Vue parity moves to T16 and the consumer docs (how to wire a shortener or backend call) to T15. The failure state was reworked after the first QA: the message stays on one line (the popover grows to fit), "Insert as is" is an inline action in that line, and the default `linkTransformError` text is "Couldn't shorten this link." (user-approved on 2026-12-01). Decisions (user, 2026-12-01): the transformed URL is inserted as plain text without re-sanitising; a padded result is trimmed; overlapping calls are accepted; a submit that meets a non-editable editor closes the popover.
 **Executor:** @frontend-subagent, @qa-subagent (manual test)
 **Files:** `bds-text-editor.tsx`, `types/ITextEditor.ts` (modify)
 
@@ -355,9 +356,9 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - The too-long error applies to the transformed URL.
 
 **Manual test _(required — not waveable)_:**
-- [ ] Given a transform resolving to `https://sho.rt/x` after 800 ms, then loading shows and the short URL is inserted. Pass: inserted.
-- [ ] Given a rejecting transform, then the error and "Insert as is" show; "Insert as is" inserts the original. Pass: both.
-- [ ] Given React and Vue (pack pipelines), then the behaviour matches. Pass: no divergence.
+- [x] Given a transform resolving to `https://sho.rt/x` after 800 ms, then loading shows and the short URL is inserted. Pass: inserted. Verified in Chromium on 2026-12-01.
+- [x] Given a rejecting transform, then the error and "Insert as is" show; "Insert as is" inserts the original. Pass: both. Verified in Chromium on 2026-12-01.
+- [ ] Given React and Vue (pack pipelines), then the behaviour matches. Pass: no divergence. Scheduled in T16 (the prop is a function, so React and Vue set it as a property).
 
 **Commit:** `feat(web-components): EOA-21589 add short url support to bds-text-editor`
 
@@ -370,7 +371,10 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 **Acceptance criteria:**
 
 - `Alt+F10` from the editable focuses the first enabled toolbar control, through `KeyboardController`.
-- **Return path (to decide):** how focus goes back from the toolbar to the text, for example `Esc` from a toolbar control. State the decision and cover it in the manual test and the specs.
+- **Return path (decided by the user on 2026-12-01, option 3):** both `Esc` and `Alt+F10` return focus from the toolbar to the editable, with the caret restored.
+  - `Esc` from any toolbar control returns to the text, except when the control is using Escape itself (an open Fields menu or an open Emoji or Link popover closes first, and focus then goes back to the text through their own close paths). `Alt+F10` again from a toolbar control also returns to the text.
+  - Implementation note: check `KeyboardController` and the existing Escape handling in `handleEmojiKeyDown` and `handleLinkKeyDown` so the three paths do not conflict.
+  - Unit tests for this belong to T13 (keyboard, return path), not to this task.
 - ADR 0025 is accepted. The remaining-characters label is a pair of keys, rendered as `${n} ${word}` (singular for exactly 1, plural otherwise, including 0).
 - New `TextEditorLabels` keys: `limitReached` ("Character limit reached"), `remainingCharactersSingular` ("character left") and `remainingCharactersPlural` ("characters left").
 - A visually hidden `aria-live="polite"` region announces the remaining-characters label once when crossing to ≤ 20, and `limitReached` when an input is blocked. No per-keystroke announcements.
@@ -378,6 +382,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 **Manual test _(required — not waveable)_:**
 - [ ] Given `Alt+F10` in the text, then focus moves to the first tool. Pass: correct target.
+- [ ] Given focus on a toolbar control, when `Esc` or `Alt+F10` is pressed, then focus returns to the text with the caret where it was. Pass: caret restored, and an open Fields menu or popover closes first on `Esc`.
 - [ ] Given VoiceOver, when crossing 20 characters left, then the message is announced once. Pass: announced once.
 - [ ] Given DevTools forced-colours emulation, then the chip border is visible. Pass: visible.
 
@@ -402,23 +407,23 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 13: Editor unit tests for v2 additions
 
-**Status:** pending
+**Status:** pending, partly done early. The emoji tool and `linkTransform` specs were written during T9 and T10 (not in those tasks' scope; reconciled here on 2026-12-01): `bds-text-editor.emoji.spec.ts`, `bds-text-editor.emoji-reset.spec.ts`, `bds-text-editor.link-transform.spec.ts`, plus the label and a11y additions in `labels.spec.ts` and `a11y.spec.ts`, and catalog rows FM-TE-15 to FM-TE-38 (commits 5d2f2ca1 and 05e30ffe). Remaining scope is listed below.
 **Executor:** @testing-subagent
-**Files:** extend `bds-text-editor.toolbar.spec.ts`, `.a11y.spec.ts`, `.plugins.spec.ts`
+**Files:** extend `bds-text-editor.a11y.spec.ts`, `.plugins.spec.ts` and the component-level value specs (the emoji and link-transform specs above are done)
 
 **Unit tests to cover:**
 
-- **`toolbar`:** the emoji tool renders when listed, inserts at the cursor, closes and refocuses, and is disabled at the limit. `linkTransform` success, pending loading, rejection with "Insert as is", and too-long after the transform.
-- **`a11y`:** `Alt+F10` target; live-region messages at the threshold and the limit, announced once; new `labels` keys (`insertEmoji`, `linkTransformError`, `insertLinkAsIs`, `limitReached`, remaining-characters) override correctly.
+- **`toolbar` (done in T9 and T10, see the files above):** the emoji tool renders when listed, inserts at the cursor, closes and refocuses, and is disabled at the limit. `linkTransform` success, pending loading, rejection with "Insert as is", and too-long after the transform.
+- **`a11y`:** `Alt+F10` target; live-region messages at the threshold and the limit, announced once; new `labels` keys `limitReached` and remaining-characters override correctly (`insertEmoji`, `linkTransformError` and `insertLinkAsIs` are done).
 - **`plugins`:** composition handling per T12's outcome.
 - **v1 gap (carried over):** `\r\n` is normalised on every value path at component level. Cover the `value` prop at mount, a later `value` change, `defaultValue`, form reset, `insertText` and paste, each asserting one paragraph break per `\r\n` and the serialised `value` containing `\n` only. The serializer and plugin specs already cover parse and paste in isolation; the component-level paths have no spec.
-- **Keyboard:** the Emoji button opens with `Enter` or `Space`; focus returns to the editor after a pick or `Esc`; the return path from the toolbar (T11).
-- **Failure-modes catalog:** extend `ai-work/testing/failure-modes/bds-text-editor.md` for the v2 behaviour (emoji tool, `linkTransform`, announcements, composition, keyboard).
+- **Keyboard:** (the Escape and refocus paths of the Emoji tool are done) the Emoji button opens with `Enter` or `Space`; focus returns to the editor after a pick or `Esc`; the return path from the toolbar (T11).
+- **Failure-modes catalog:** extend `ai-work/testing/failure-modes/bds-text-editor.md` for what remains (announcements, composition, keyboard, return path); the emoji tool and `linkTransform` rows exist.
 - Coverage-phase only (≥ 80%).
 
 **Manual test:** N/A. Validated with `pnpm test` and the coverage report.
 
-**Commit:** `test(web-components): EOA-21589 cover text editor emoji, short url and announcements`
+**Commit:** `test(web-components): EOA-21589 cover text editor announcements, composition and keyboard`
 
 ### Task 14: JSDoc audit (both components)
 
@@ -446,6 +451,12 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 **Acceptance criteria:**
 
 - **Editor stories:** every Figma state, the toolbar configurations (Minimal, Extended with emoji and fields, Custom), `linkTransform`, and inside a form.
+- **Short URL (`linkTransform`) docs, story and MDX section:**
+  - How it works: the editor never shortens or redirects anything. The consumer supplies `linkTransform`, an async function that receives the sanitised URL and returns the URL to insert, normally by calling their own backend or a third-party shortener (for example Bitly) that creates the short link and does the redirecting. The editor inserts the returned string as plain text (it is not re-sanitised and not turned into an anchor), trimmed.
+  - A complete example that calls a backend endpoint with `fetch` (POST the URL, read the short URL from the JSON response, throw on a non-2xx status), with the consumer owning authentication, rate limits, timeouts (for example `AbortSignal.timeout`) and CORS. Never put a shortener API secret in the browser; call it through the consumer's own backend.
+  - Contract: a rejection, a synchronous throw, or a non-string or blank result shows the failure line "Couldn't shorten this link." with an inline "Insert as is" action; pressing Insert again retries; the too-long check applies to the returned URL; editing the URL, Escape or closing the popover discards a pending call (the call itself cannot be cancelled, and overlapping calls are possible); without `linkTransform` nothing changes.
+  - It is a JS property only (no attribute), so React and Vue set it as a property; show both snippets. Document the `linkTransformError` and `insertLinkAsIs` labels.
+  - The playground and story use a fake `https://sho.rt/x` that does not resolve; say so.
 - **Editor MDX:** the full sections from the design (usage, how to use, value format, counter rules, keyboard map including `Alt+F10`, React and Vue snippets).
 - **Picker:** a story and MDX for standalone use in a `bds-popover`, `bdsEmojiSelect`, locale, and a contributor note on regenerating the datasets.
 - **Picker keyboard map:** arrow keys move cell by cell, `Home`/`End` go to the start and end of the row, `Ctrl+Home`/`Ctrl+End` to the first and last emoji, `Enter` and `Space` pick, the tab bar arrows switch category with `Home`/`End` jumping to the first and last tab, `Esc` and `Tab` as decided in the editor's popover, and the search field's Clear button as a tab stop before the grid.
@@ -476,6 +487,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
   - A real OS or mobile IME and Safari.app (the IME part is T12).
   - React and Vue wrappers in a browser through the pack pipelines.
 - Defects are logged as new tasks.
+- **Carried over from T9:** a Chromium recheck of the three T9 fixes (the editor disabled while the emoji popover is open leaves no empty popover; focus lands in the picker's search field after a successful Retry; the inner popover events `bdsClickIn`, `bdsClickOut` and `bdsVisibilityUpdate` never reach the editor host), the WebKit Retry that does not recover after a failed dynamic import (check in Safari.app too), and the React and Vue parity of the Emoji tool.
 
 **Manual test (required):**
 - [ ] Given every scenario in each surface and browser, then the behaviour matches. Pass: no divergence, or every divergence is logged.
@@ -683,3 +695,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 ### Task 30: `bds-search-bar` nested event leak and Escape `defaultPrevented`
 
 **Status:** pending (needs the user's decision). Found by the T25 browser QA. (a) The inner list popover's `bdsOpen` and `bdsClose` bubble out of the search bar to an enclosing popover, so a consumer listening on the outer popover without checking `event.target` sees them. (b) In items mode, an Escape that bubbles has `defaultPrevented` true; the source is between the input and `bds-text-field`, not the bar's own handlers. A consumer that skips Escape when `defaultPrevented` would ignore it. Both are pre-existing; investigate before deciding.
+
+### Task 31: Link popover stays open when the editor is disabled or read-only
+
+**Status:** pending (needs the user's decision). Found by the T10 browser QA (Chromium, 2026-12-01). With the link popover open, setting `disabled` on the editor leaves the popover open (`aria-hidden="false"`, URL field visible). It also happens with no transform, so it comes from the v1 link flow; the emoji popover got the same fix in T9 (`closeEmojiPicker()`). Proposed fix: close the link popover in `onEditableChange` when it is open, with a spec and a catalog row. Scope is one small method and its tests.

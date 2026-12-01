@@ -1,15 +1,15 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "drawio": {
-      "type": "remote",
-      "url": "https://mcp.draw.io/mcp",
-      "enabled": true
-    },
-    "playwright": {
-      "type": "local",
-      "command": ["npx", "@playwright/mcp@latest"],
-      "enabled": true
+    "servers": {
+      "drawio": {
+        "type": "remote",
+        "url": "https://mcp.draw.io/mcp"
+      },
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "@playwright/mcp@latest"]
+      }
     }
   }
 }

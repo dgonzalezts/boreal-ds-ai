@@ -339,3 +339,15 @@ Environment notes that shaped the specs:
 - **Contract status:** confirmed
 - **Why it matters:** the grid is one Tab stop; Tab-out and Shift+Tab-back must return to where the user was, whatever moved focus there.
 - **Covered by:** `bds-emoji-picker.keyboard.spec.ts` describe block "tab stop that follows focus": `'moves the only tab stop to an emoji that receives focus'`, `'demotes the previous tab stop when an emoji receives focus'`, `'moves the tab stop again when another emoji receives focus'`, `'moves the tab stop away from the emoji reached with the keyboard when another one is focused'`, `'keeps the single tab stop when the focused emoji receives focus again'`, `'does not move focus itself when it moves the tab stop'`, `'keeps navigating from the emoji that received focus'`, `'keeps the tab stop on the emoji that received focus when labels change'`, `'gives a new grid one tab stop on its first emoji after a category change'`, `'gives the results one tab stop on the first emoji after a query'`, `'moves the tab stop within the search results once one of their emoji receives focus'`, `'ends with the focused emoji as the only tab stop after …'` (ArrowRight, ArrowLeft, ArrowDown, ArrowUp, Home, End, Ctrl+End, Ctrl+Home), `'keeps the only tab stop on the emoji that receives the focus event after a key press'`, `'changes nothing when the grid itself receives focus'`, `'… a row of the grid …'`, `'… the live region …'`, `'… the search field …'`. Limits: mock-doc's native `focus()` dispatches only `focus`, never `focusin`, and the spec's focus tracker only records calls, so a real `.focus()` cannot drive the handler; the specs dispatch `focusin` directly. The `target === null` and `closest('table') === null` guards of the handler are unreachable from a listener bound on the table, so they have no test.
+
+### FM-EP-28 | Focus after a successful Retry
+
+- **ID:** FM-EP-28
+- **Category:** focus-management
+- **Risk:** focus falls to `body` after Retry, so Escape in an enclosing popover restores focus to the wrong element
+- **Input that reveals it:** fail the data load, press Retry, let it succeed
+- **Observed current behavior:** `handleRetry` calls `setFocus()`, which focuses the search field on success and the Retry button when the load fails again
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Covered by:** `bds-emoji-picker.basics.spec.ts` describe block "setFocus": `'focuses the search input after a retry succeeds'`, `'focuses the retry button again when the retry fails too'`
+- **Why it matters:** keyboard users; found by browser QA in Chromium. In WebKit the retry itself did not recover (the browser keeps a failed dynamic import), tracked for T16

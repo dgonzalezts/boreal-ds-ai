@@ -8,7 +8,7 @@ OpenCode has no equivalent capability. There is no per-agent auto-injected memor
 
 ## The Fallback Convention
 
-Every OpenCode-generated agent file (`.opencode/agent/*.md`, produced by `.agents/scripts/generate-opencode-agents.py` from the canonical `.agents/agents/*.md`) carries an appended note pointing the agent at `.agents/memory/` — this repo's team-wide, manually-read memory store — and instructing it to:
+Every OpenCode-generated agent file (`.opencode/agents/*.md`, produced by `.agents/scripts/generate-opencode-agents.py` from the canonical `.agents/agents/*.md`) carries an appended note pointing the agent at `.agents/memory/` — this repo's team-wide, manually-read memory store — and instructing it to:
 
 1. Read the relevant topic files under `.agents/memory/` at the start of a task (starting from `.agents/memory/MEMORY.md`'s index).
 2. Append new non-obvious learnings to the appropriate topic file at the end of a task, the same way `.claude/agent-memory/<name>/MEMORY.md` would have accumulated them under Claude Code.

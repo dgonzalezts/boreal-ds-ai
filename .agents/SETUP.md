@@ -14,7 +14,7 @@ Three canonical directories hold all AI artefacts:
 | `ai-docs/` | Reference documentation: guidelines, decisions, diagrams                |
 | `ai-work/` | Working artefacts: plans, reviews, sessions, tickets, QA, research      |
 
-Four mirror facades expose content to specific tools via per-entry symlinks (one, `.opencode/agent/`, is generated rather than symlinked — see note below):
+Four mirror facades expose content to specific tools via per-entry symlinks (one, `.opencode/agents/`, is generated rather than symlinked — see note below):
 
 | Facade                            | Points to                         | Used by                               |
 | --------------------------------- | --------------------------------- | -------------------------------------- |
@@ -31,12 +31,29 @@ Four mirror facades expose content to specific tools via per-entry symlinks (one
 | `.github/copilot-instructions.md` | `.agents/copilot-instructions.md` | GitHub Copilot (always-on)            |
 | `.github/prompts/`                | `.agents/commands/`               | GitHub Copilot (renamed \*.prompt.md) |
 | `AGENTS.md` (repo root)           | `.agents/AGENTS.md`               | OpenCode                              |
-| `.opencode/command/`              | `.agents/commands/`               | OpenCode                              |
-| `.opencode/agent/`                | *generated from* `.agents/agents/` | OpenCode                              |
+| `.opencode/commands/`             | `.agents/commands/`               | OpenCode                              |
+| `.opencode/agents/`               | *generated from* `.agents/agents/` | OpenCode                              |
 
 `.agents/skills/` needs no OpenCode facade — OpenCode natively searches that path as one of its documented skill-discovery locations (confirmed live).
 
-`.opencode/agent/` is the one exception to the "per-entry symlink" rule: OpenCode's agent frontmatter schema is a strict validator that rejects Claude's `tools:` (comma-string with `Agent(...)` syntax) and `color:` (named color) shapes outright — this was discovered when a plain symlink here broke every OpenCode session with a hard config-parse error. `.agents/scripts/generate-opencode-agents.py` derives OpenCode-shaped frontmatter (`mode`, `permission.task`, an optional `tools: {bash: false}` restriction) from each canonical agent file, keeping the prose body byte-identical. Run it via `sync-symlinks.sh` (wired in automatically) — never hand-edit `.opencode/agent/*.md` directly, it's regenerated on every sync.
+`.opencode/agents/` is the one exception to the "per-entry symlink" rule. OpenCode validates agent frontmatter strictly and reads the native V2 shape, while the canonical files carry Claude Code fields (`tools:` comma string with `Agent(...)` delegation, named `color:`, `skills:`, `memory:`, `hooks:`) — a plain symlink here previously broke every OpenCode session with a hard config-parse error. `.agents/scripts/generate-opencode-agents.py` derives a V2 frontmatter block from each canonical file and keeps the prose body byte-identical:
+
+| Field         | Derivation                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description` | Copied unchanged                                                                                                                             |
+| `mode`        | `primary` when the source delegates via `Agent(...)`, otherwise `subagent`                                                                    |
+| `model`       | Claude alias plus `effort` mapped to `PROVIDER/model#variant` — `sonnet` with `effort: high` becomes `github-copilot/claude-sonnet-5.5#high`   |
+| `permissions` | `action: subagent` deny-all then per-agent allows; `action: shell` deny when `Bash` is absent from `tools`                                    |
+
+Frontmatter is converted all at once because OpenCode reads a file as V2 as soon as it sees `permissions` and then ignores V1 keys such as `tools` and `permission` with a warning. V2 still discovers the legacy singular `agent/` and `command/` directories, so the generator and reconciler delete them to avoid loading the same agent twice.
+
+Three source fields have no V2 equivalent and are intentionally dropped (behaviour parity gaps, not translation gaps):
+
+- `hooks:` — Claude Code's `PreToolUse` Node-version check does not run under OpenCode; the agent bodies compensate with the prose rule "always prefix `pnpm` with `.agents/scripts/with-node.sh`".
+- `skills:` — per-agent skill allow-lists are not enforced; every OpenCode agent can load any discovered skill.
+- `color:` — named colours are not emitted; V2 accepts only six-digit hex.
+
+Never hand-edit `.opencode/agents/*.md` directly — it is regenerated on every sync.
 
 ---
 

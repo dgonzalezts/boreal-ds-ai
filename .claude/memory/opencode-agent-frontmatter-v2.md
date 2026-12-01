@@ -1,0 +1,1 @@
+../../.agents/memory/opencode-agent-frontmatter-v2.md
