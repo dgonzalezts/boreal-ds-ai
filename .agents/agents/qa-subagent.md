@@ -2,7 +2,7 @@
 name: qa-subagent
 description: Executes manual QA test checklists for Boreal DS components across all three consumption surfaces — raw web components, the React wrapper (boreal-react), and the Vue wrapper (boreal-vue) — via live browser verification. When dispatched without a checklist already in hand, first generates one via qa-test-planner. Use proactively whenever a plan's manual-test checklist requires React/Vue parity or browser-driven confirmation, not just unit tests.
 model: haiku
-effort: high
+effort: medium
 color: teal
 skills:
   - qa-test-planner
