@@ -763,6 +763,16 @@ Confirmed second occurrence: `bds-date-picker`'s `renderTimeSelector.tsx` compos
 
 ---
 
+## Lazy-loader-only Stencil APIs
+
+`componentOnReady()` exists only in the lazy loader build. The `dist-custom-elements` output used by the React and Vue wrappers does not have it, so a direct call throws `TypeError` inside a wrapper while unit specs pass (`newSpecPage` provides the method).
+
+- Do not call lazy-only methods directly in component code. Use a guarded helper, as `whenComponentReady` in `bds-emoji-picker/helpers/componentReady.ts` does: await `componentOnReady` when it is a function, otherwise poll `requestAnimationFrame` for the `hydrated` class with a bounded frame budget, and resolve when the budget runs out.
+- Never `void` an async call whose rejection would be dropped silently. Await it, or log the rejection through the component's logger.
+- Test the guard by stubbing the method to `undefined` in the spec.
+
+Memory: `.agents/memory/stencil-componentonready-lazy-loader-only.md`.
+
 ## DOM API Gotchas
 
 ### `setAttribute` requires kebab-case for ARIA attributes

@@ -1,7 +1,7 @@
 ---
 ticket: EOA-21589
 component: bds-text-editor
-status: in progress
+status: done
 created: 2026-11-13
 ---
 
@@ -9,7 +9,7 @@ created: 2026-11-13
 
 > **For Claude:** REQUIRED SUB-SKILL: Use executing-plans to implement this plan task-by-task.
 
-**Goal:** Complete `bds-text-editor` with a reusable `bds-emoji-picker` and the Emoji tool, Short URL support and the remaining accessibility work. Then verify it across browsers, wrappers, assistive technology and all four themes, and close the mutation-testing gate for v1 and v2.
+**Goal:** Complete `bds-text-editor` with a reusable `bds-emoji-picker` and the Emoji tool, Short URL support and the remaining accessibility work. Then verify it across browsers, wrappers, assistive technology and all four themes (by hand). The Chromatic check (T18) was dropped, and the mutation-testing gate (T19) is deferred to v3.
 
 **Ticket brief:** [`ai-work/tickets/EOA-21589-bds-text-editor-v2.md`](../tickets/EOA-21589-bds-text-editor-v2.md) · Previous version: [`EOA-18739-bds-text-editor-v1.md`](./EOA-18739-bds-text-editor-v1.md)
 
@@ -21,9 +21,9 @@ created: 2026-11-13
 - **Picker.** `bds-emoji-picker` is a panel-only Molecule composed of `bds-search-bar`, `bds-tab-group` and `role="grid"` cells driven by `KeyboardController`. It lazy-loads a trimmed dataset generated from `emojibase-data`.
 - **Editor additions.** The editor gains an Emoji tool (`bds-popover` + picker), `linkTransform`, and the remaining accessibility features on top of the v1 core.
 
-**Tech Stack:** As v1, plus `emojibase-data` ^18.0.0 (dev only, used by the generator; re-verify the version), Stryker, and Chromatic.
+**Tech Stack:** As v1, plus `emojibase-data` ^18.0.0 (dev only, used by the generator; re-verify the version).
 
-**Branch:** `feat/EOA-21589-bds-text-editor-v2`, created from `release/current` (v1 is merged).
+**Branch:** `feat/EOA-21589-bds-text-editor-v2`, created from `release/current` (v1 is merged; tip `2eeb04c7`). **Target branch: `develop`** (DevOps decision of 2026-11-25: every new PR targets `develop`; `release/current` is retired; `CONTRIBUTING.md` still names it until the EOA-18870 cutover). Checked 2026-12-03: `develop` is `release/current` plus 3 commits (EOA-18870 format baseline, EOA-18735 `bds-voice-player`, EOA-21591 textarea); the branch merges into `develop` with no conflicts (`git merge-tree`), and the diff is the same against both (38 commits, 75 files). Bitbucket pull request 227 targets `develop`.
 
 **Working rules:** as the v1 plan (`fnm use`, Context7 or the official ProseMirror reference, no inline comments, tokens only, `index.html` never committed, no ticket IDs in tests, no version labels in consumer text, commits only after confirmation, no `Co-Authored-By`).
 
@@ -80,11 +80,15 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T12 IME composition at the limit | re-scoped into T16 (decision 2026-12-02, verify only) |
 | T13 Editor unit tests for v2 additions | done (commit 4a5adc74); composition specs depend on T16 |
 | T14 JSDoc audit (both components) | done (commit 21efe5e9) |
-| T15 Complete stories and MDX (both components) | pending |
-| T16 Full QA: browsers, React/Vue parity, screen readers | pending |
-| T17 Bundle verification | pending |
-| T18 Chromatic in all four brand themes | pending |
-| T19 Consolidated mutation testing (v1 and v2 units) | pending |
+| T15 Complete stories and MDX (both components) | done (commits aaac50e9, f3244b6a) |
+| T16 Full QA: browsers, React/Vue parity, screen readers | done (2026-12-03); defects fixed as T35, T39, T40 or logged (T36, T41, T42 closed; follow-up draft); manual checklist done by the user |
+| T39 Firefox: keyboard Enter on a Fields menu item inserts the field twice | done (commits 23ab3429, dc5c86ce) |
+| T40 Firefox: the picker's scroll area is a Tab stop; the grid keyboard path fails | done (commits b66f91c2, 8cd916c3) |
+| T41 Caret after `Esc` from the picker (Chromium offset 0, WebKit and Firefox at the end) and the missing space between two inserted links | closed, no defect (2026-12-03) |
+| T42 The first mouse open of the picker after page load often leaves focus on the Emoji button | closed 2026-12-03, no change (decision: do nothing); focus moves late, not lost |
+| T17 Bundle verification | done (2026-12-02) |
+| T18 Chromatic in all four brand themes | dropped (decision 2026-12-02: cannot run locally); follow-up draft §18 |
+| T19 Consolidated mutation testing (v1 and v2 units) | deferred to v3 (decision 2026-12-02: resource-heavy, unit coverage already high); follow-up draft §18 |
 | T20 Editor `--bds-text-editor-max-height` custom property | done (commit ec1b6490) |
 | T21 Editor typed-text colour aligned with `bds-text-field` | done (commit 3735b26f; decision 2026-12-02: keep) |
 | T22 Editor text-only Fields button look | done, no change needed |
@@ -92,13 +96,17 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T24 `bds-tab-content` initial active state from the tab's properties | done |
 | T25 `bds-search-bar` consumes Escape only when it has something to do (before T9) | done (commits cdc704f5, 4b4401ac, 8d047151, ca645d18) |
 | T26 Picker hides emoji the device cannot render | done |
-| T27 Forced-colours focus and hover indicators (library-wide) | pending |
-| T28 Picker fixes from the unit-test audit (blank labels, tab stop reset, empty picker) | in progress (tab stop browser-verified; two browser tests left) |
-| T29 `bds-search-bar` first Escape swallowed after the text is deleted by hand | pending (decision) |
-| T30 `bds-search-bar` inner popover events bubble out; Escape `defaultPrevented` in items mode | pending (decision) |
+| T27 Forced-colours focus and hover indicators (library-wide) | moved to follow-up draft §8 (decision 2026-12-03) |
+| T28 Picker fixes from the unit-test audit (blank labels, tab stop reset, empty picker) | done (2026-12-02) |
+| T29 `bds-search-bar` first Escape swallowed after the text is deleted by hand | moved to follow-up draft §9 |
+| T30 `bds-search-bar` inner popover events bubble out; Escape `defaultPrevented` in items mode | moved to follow-up draft §9 |
 | T31 Link popover stays open when the editor is disabled or read-only | done (commit 5e75f1e0) |
-| T34 `bds-text-field` input has no `color` rule and renders black (T21 finding) | pending (decision) |
-| T33 `bds-button-group` keyboard selector treats a disabled button as enabled (FM-TE-60) | pending (decision) |
+| T34 `bds-text-field` input has no `color` rule and renders black (T21 finding) | moved to follow-up draft §11 |
+| T35 `componentOnReady` missing in the wrapper (custom-elements) build breaks `bds-emoji-picker.setFocus()` | done (commits 0bcc5779, 31e5f836) |
+| T36 Retry does not recover from a failed emoji data import (all browsers, React and Vue apps) | closed 2026-12-03 (decision: keep Retry and document it): Retry never recovers in the same page, a reload does; docs wording in the polish; a fetch-based loader is follow-up draft §17 |
+| T37 Vue refs do not expose Stencil methods (`ref.value.$el` needed); document it | done (commit f3244b6a, the "Call methods from a ref" section) |
+| T38 Focus falls to `body` when `disabled` or a `toolbar` change closes the open link popover | done (commits ff1fa16a, e14b2821); decided 2026-12-03: refocus on tool removal only |
+| T33 `bds-button-group` keyboard selector treats a disabled button as enabled (FM-TE-60) | moved to follow-up draft §10 |
 | T32 `bds-toolbar` roving tabindex missing inside Stencil hosts (editor, card, collapse, dialog) | done (commit 2cf1506d) |
 
 ---
@@ -117,14 +125,14 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 - **`max-height` of the editable:** keep 10 lines as the default and expose it through a custom property with the current value as the fallback. New task T20.
 - **Typed-text colour (`--boreal-text-default-darker`):** the editor uses `--boreal-text-default-darker` (Engage `#595d64`), while `bds-text-field` inherits `--boreal-text-default` (Engage `#272a2f`) from the shared field shell. Figma's `#131316` is Engage `ink-90`, which maps to `--boreal-neutral-contrast`, not to a text token. The editor aligns with `bds-text-field`. New task T21.
 - **Text-only Fields button:** `"text"` is the Fields button without the icon (text and chevron). `"icon-text"` is icon, text, then chevron, with the standard gap, all from existing `bds-button` tokens. New task T22 verifies the existing implementation against this.
-- **Brand themes:** the editor uses tokens only, so the three other themes are covered by T18 (Chromatic) and no separate Figma pull is needed.
+- **Brand themes:** the editor uses tokens only, so no separate Figma pull is needed. T18 (Chromatic) was dropped on 2026-12-02, so the three other themes are only checked by hand in T16.
 **Executor:** main thread (no executor)
 **Files:** this plan (values recorded under T7)
 
 **Acceptance criteria:**
 
 - Record the signed-off picker design: panel size, cell size, column count, tab icons, heading style, empty and error states. If the sign-off is still missing, the user decides whether T7 proceeds on tokens with the production picker as the reference.
-- Pull the editor variants for the three brand themes v1 did not verify. Record any token differences for T18.
+- Pull the editor variants for the three brand themes v1 did not verify. Record any token differences for T16 (T18 was dropped).
 - Carried over from v1 (T7 research results): get design answers on these open points and record each one with its source node.
   - Plain frames that are Outline copies: only Default empty, Default populated and Disabled populated are specified for Plain. Confirm the intended Hover, Focus, Active and Error looks.
   - Counter colour: Figma shows it grey when the editor is populated with an error; the component shows it danger-coloured, like `bds-text-field`.
@@ -304,7 +312,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 - **`a11y`:** grid, row and cell roles and labels; `aria-hidden` glyphs; tab labels; no-results text.
 - **`keyboard`:** grid moves through `KeyboardController`; `Enter` and `Space` select. Also the tab bar: arrow keys switch category (automatic activation) and `Home`/`End` jump to the first and last tab. The picker stops `ArrowLeft`, `ArrowRight`, `Home` and `End` at each panel so they never change the selected tab, while `Escape` and `Tab` still pass through.
 - **Failure-modes catalog:** the testing subagent audits the picker's source cold and creates `ai-work/testing/failure-modes/bds-emoji-picker.md` (rows `confirmed` or `pending-decision`; the catalog points at the tests, tests never point at the catalog). `ai-work` is tracked in the private scaffold remote only, so this file is not part of the `origin` commit.
-- Assert on rendered DOM. Coverage-phase only (≥ 80%); mutation testing is T19.
+- Assert on rendered DOM. Coverage-phase only (≥ 80%); mutation testing is deferred to v3 (T19).
 
 **Manual test:** N/A. Validated with `pnpm test` and the coverage report.
 
@@ -446,7 +454,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 15: Complete stories and MDX (both components)
 
-**Status:** pending
+**Status:** done (commit aaac50e9), with a polish pass planned after T16 (user decision, 2026-12-02). Editor MDX 552 to 616 lines, stories 883 to 1,135 (a trim pass cut 759 to 616 and 1,257 to 1,135; the targets of about 590 and 1,080 were not reached). Open after T16: write the IME/composition sentence (dead keys and mobile keyboards verified, Asian input methods not tested); re-check the React and Vue snippets (the shared `shorten` import, `:link-transform`, `v-model`) through the pack pipelines; verify in a browser the picker `Tab` landing on the Emoji button, toolbar `Home`/`End` and wrapping, chip delete with Backspace and `Esc` `defaultPrevented`; check the `Default` story's Show code for a duplicated `fields` script (`defaultSourceTransform` duplicated it on WithFields and CounterAndLimit, which keep explicit overrides); the `States` Plain column sits on a grey canvas; the picker labels' English defaults are not in the docs; the `Intl.Segmenter` browser floors and the Spanish labels were not reviewed; `development-standards.md` and the `documentation-knowledge` skill were updated for the usage-guidelines pattern (those files are outside `origin`).
 **Executor:** @documentation-subagent
 **Files:** `apps/boreal-docs/src/stories/forms/bds-text-editor/*` (modify). Decision (user, 2026-12-02): the picker has no docs folder of its own; its stories and its MDX section live under `bds-text-editor` (title `Forms/Text Editor`), as `bds-date-picker` does for `bds-calendar-grid`. Phase 1 proposal accepted with its recommendations for D1 to D8; the usage guidelines use option 1 ("When to use it" and "Avoid when", with inline warning callouts). The documentation subagent loads the `writing-clearly-and-concisely` skill.
 
@@ -472,7 +480,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 16: Full QA — browsers, React/Vue parity, screen readers
 
-**Status:** pending
+**Status:** phases A to D done (2026-12-03). Phases B to D (raw component on port 3334; Chromium, WebKit, Firefox with real key presses; Chromium CDP for composition) passed except: (D1) Firefox inserts a field twice on keyboard Enter in the Fields menu (T39); (D2) Firefox makes the picker's scroll area a Tab stop, so the grid keyboard path fails (T40); (D3) Retry did not recover in Chromium and WebKit after the emoji chunk failed, and a native `import()` of the same URL rejected with no request while a `?x=1` URL loaded, which contradicts the T36 investigation (T36 reopened; Firefox inconclusive, D4); (D5) at the limit the disabled Emoji tool keeps `tabindex="0"` (Tab order still correct, non-blocking); (D6, D7) in Firefox the last item of a scrolling Fields menu sits 6 px past the scroller with its ring cut off, and `:focus-visible` is false on the first ArrowDown item (follow-up draft §14); (D8, D9) the editor container border is 1.2 to 1.3:1 and the focus ring is about 1.8:1 (engage) and 2.0:1 (proximus) against white, both below 3:1 (follow-up draft §15). Passes: the Emoji tool by mouse and keyboard in all three browsers, `Esc` from the search field, a tab and a grid cell, Tab out of the grid, the one-tab-stop toolbar, the disabled first tool, T31 and T38, the link flow, the live region, chip Backspace, `Esc` bubbling with `defaultPrevented` true, picker tabs and accent-insensitive search, `:focus-visible` with real Tab. Composition at the limit (Chromium CDP, 10 characters): a 4-character composition at 2 left is refused whole with no stuck composition, é at 1 left is accepted, ü at 0 left is blocked, with `limitReached` announced; WebKit and Firefox were only approximated with `insertText`. Themes: text contrast 10.5 to 14.4:1 in all four; the picker states were not contrast-measured; toolbar `Home` and `End` with wrapping were not run. The picker keyboard and dead-key checks need the user's real devices. Earlier: in progress. Manual checklist (Safari.app, NVDA and VoiceOver on the picker grid and chips, a real Windows device for flags, dead keys and a real input method on macOS, a mobile keyboard): marked done by the user on 2026-12-03; no results or defects were recorded or reported to the agent. The VoiceOver check of the T11 announcements was recorded earlier (passed). Phase A (2026-12-02, Chromium only): React and Vue parity through the pack apps. Pass in both wrappers: value binding (`value`/`onBdsInput`, `v-model`), typing and app-side updates, form submit with tokens, validation and reset, mouse open of the Emoji tool, pick at the caret, `emojiLocale="es"`, `linkTransform` as a property (success and rejection with "Insert as is"), `Alt+F10`, the live region (React), the link popover closing on `disabled` and when `link` is dropped (React), the standalone picker's `bdsEmojiSelect` and `labels`, and event counts. No snippet correction is needed in the docs MDX. Divergences from the raw component are logged as T35. D4 (the Spanish picker keeps the English search placeholder) is by design: category names follow `locale`, the other texts follow `labels`. Not yet run: WebKit and Firefox (both installed for Playwright), the Vue gaps (no-transform link, `Esc` from the toolbar, live region, `disabled` and `link` close, limit check), the four themes, composition, and the checks that need the user. The scratch pages in `examples/react-testapp/src/App.tsx`, `examples/vue-testapp/src/App.vue` and the two `shorten.ts` files are kept uncommitted (the user stashes them later). 
 **Executor:** @qa-subagent
 **Files:** none
 
@@ -489,6 +497,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
   - The field chip and readonly scenarios in WebKit and Firefox, and the caret after a chip at the end of a line in Firefox.
   - A real OS or mobile IME and Safari.app (the IME part is T12).
   - React and Vue wrappers in a browser through the pack pipelines.
+- **Four brand themes (replaces T18):** by hand, switch `body[data-theme]` through engage, connect, protect and proximus and check every editor state and the picker (colours follow the tokens; focus, error and disabled remain visible).
 - Defects are logged as new tasks.
 - **Carried over from T12 (re-scoped):** the composition-at-the-limit checks listed in T12 (CDP composition in Chromium, dead keys on macOS Chrome and Safari, a mobile device if available).
 - **Carried over from T9:** a Chromium recheck of the three T9 fixes (the editor disabled while the emoji popover is open leaves no empty popover; focus lands in the picker's search field after a successful Retry; the inner popover events `bdsClickIn`, `bdsClickOut` and `bdsVisibilityUpdate` never reach the editor host), the WebKit Retry that does not recover after a failed dynamic import (check in Safari.app too), and the React and Vue parity of the Emoji tool.
@@ -501,7 +510,19 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 17: Bundle verification
 
-**Status:** pending
+**Status:** done (2026-12-02, no commit). Built with `stencil build` in `packages/boreal-web-components` and compared against a build of the merge-base (2eeb04c7, `release/current`) in a temporary worktree (removed afterwards). Gzipped sizes use Python gzip level 9 on `dist/esm`; `gzip -c` (level 6) gives about 3% more.
+
+| Chunk | Base | Now |
+| --- | --- | --- |
+| `bds-text-editor.entry.js` (the editor alone: `bundles` in `stencil.config.ts`) | 609,110 B raw, 144,458 B gz | 621,851 B raw, 146,942 B gz (+2,484 B gz) |
+| `bds-emoji-picker.entry.js` | none | 23,104 B raw, 6,304 B gz |
+| `emoji-en` (lazy, 1,923 emoji) | none | 335,685 B raw, 47,261 B gz |
+| `emoji-es` (lazy) | none | 287,965 B raw, 40,269 B gz |
+| `bds-toolbar_3.entry.js` | 7,934 B raw, 2,342 B gz | 9,157 B raw, 2,690 B gz (+348 B gz, the roving tabindex re-sync) |
+
+Results: ProseMirror (`EditorView`, `prosemirror`) appears only in the editor chunks (`dist/esm`, `esm-es5`, `cjs`, and the hashed `dist/boreal-web-components` entries). The emoji data appears only in `emoji-en` and `emoji-es`, which the picker loads with `import('./emoji-en-*.js')` and `import('./emoji-es-*.js')` on mount; the picker entry holds none of it. All other chunks together went from 5,147,420 B raw (1,474,500 B gz) to 5,150,862 B raw (1,474,286 B gz), which is +3.4 kB raw and -214 B gz. That net comes from Stencil regrouping components: `BdsSearchBar` split from `BdsButtonGroup`, and `BdsTab`, `BdsTabGroup` and `BdsTabContent` joined `BdsSpinner` (`bds-spinner_4`). The tab group chunks got smaller (33,600 B to 33,258 B raw). Search bar plus button group are +722 B gz as separate chunks. Source changes outside the family: `bds-search-bar` (T25), `bds-toolbar` (T32), `bds-tab-content` (T24) and `Icons.ts` (+3 lines).
+
+Open for T17's decision: the gzipped `emoji-en` and `emoji-es` chunks (47 kB and 40 kB) are above the 20 to 35 kB estimate of T3. Trimming tags is possible if the size matters; no change was made.
 **Executor:** main thread (no executor)
 **Files:** none
 
@@ -516,7 +537,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 18: Chromatic in all four brand themes
 
-**Status:** pending
+**Status:** dropped (decision, user, 2026-12-02). Chromatic cannot be run locally. The four-theme check of the editor and the picker moves to a manual pass in T16.
 **Executor:** @documentation-subagent (story theme variants), @qa-subagent (review)
 **Files:** story files from T15 (modify, if theme variants are needed)
 
@@ -531,7 +552,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 19: Consolidated mutation testing (v1 and v2 units)
 
-**Status:** pending
+**Status:** deferred to v3 (decision, user, 2026-12-02). It is resource-heavy and the unit coverage is already high (about 99.7% statements on `bds-text-editor.tsx`, 100% on `bds-toolbar.tsx`, 100% on most picker files). Its target scores (>= 90% per unit) are not met or measured in v2.
 **Executor:** @testing-subagent
 **Files:** one local Stryker config per unit (never pushed); existing spec files when a survivor needs a test
 
@@ -666,11 +687,11 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 27: Forced-colours focus and hover indicators (library-wide)
 
-**Status:** pending, not scheduled with T1 to T26. Found by the T7 manual test: with `forcedColors: active` the picker's focused cell shows no ring and hover is invisible. The cause is shared by the library: `bds-focus-ring` is a `box-shadow`, which forced-colours mode removes, and nothing in the library has a `@media (forced-colors: active)` fallback. Fixing only the picker would diverge from the other components, so the fix belongs in the shared mixin (for example an `outline` that forced-colours mode keeps) with a review of the components that depend on it. Needs its own plan and the user's decision on scope before any work. The editor's own forced-colours requirement (chip border, T11) is separate and already planned.
+**Status:** moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` §8 (decision, user, 2026-12-03; no Jira ticket yet, so the ID is added to the draft when one exists). Previous status: pending, not scheduled with T1 to T26. Found by the T7 manual test: with `forcedColors: active` the picker's focused cell shows no ring and hover is invisible. The cause is shared by the library: `bds-focus-ring` is a `box-shadow`, which forced-colours mode removes, and nothing in the library has a `@media (forced-colors: active)` fallback. Fixing only the picker would diverge from the other components, so the fix belongs in the shared mixin (for example an `outline` that forced-colours mode keeps) with a review of the components that depend on it. Needs its own plan and the user's decision on scope before any work. The editor's own forced-colours requirement (chip border, T11) is separate and already planned.
 
 ### Task 28: Picker fixes from the unit-test audit
 
-**Status:** implemented, specs pass (317 tests, 37 new: 20 of them fail on the old behaviour); commits 17b3dab9 and 898b4ec7; the tab-stop browser test passed on 2026-12-01 (Chromium and WebKit). The follow-up fix 8d047151 (with specs in ca645d18) makes the stop follow mouse and programmatic focus through an `onFocusin` handler on the grid (catalog row FM-EP-27); the same defect in `bds-calendar-grid` is filed as `ai-work/qa/bug-reports/2026-12-01-bds-calendar-grid-bug-001.md`. Decisions (user, 2026-11-30): fix FM-EP-21, FM-EP-22 and FM-EP-24; FM-EP-20 goes to T25; FM-EP-23, FM-EP-25 and FM-EP-26 are accepted as the contract with no code change. Found by the T8 audit (catalog rows FM-EP-20 to FM-EP-26).
+**Status:** done (2026-12-02): all three browser checks passed in Chromium and Playwright WebKit. Labels with an `undefined` key keep the English defaults (placeholder, no-results text, "Search results" heading, announcement wording); an empty dataset (the lazy chunk routed to an empty array) and a dataset fully removed by the support filter both show "No emoji found". The empty state renders only that text, with no search field and no live region. Earlier: implemented, specs pass (317 tests, 37 new: 20 of them fail on the old behaviour); commits 17b3dab9 and 898b4ec7; the tab-stop browser test passed on 2026-12-01 (Chromium and WebKit). The follow-up fix 8d047151 (with specs in ca645d18) makes the stop follow mouse and programmatic focus through an `onFocusin` handler on the grid (catalog row FM-EP-27); the same defect in `bds-calendar-grid` is filed as `ai-work/qa/bug-reports/2026-12-01-bds-calendar-grid-bug-001.md`. Decisions (user, 2026-11-30): fix FM-EP-21, FM-EP-22 and FM-EP-24; FM-EP-20 goes to T25; FM-EP-23, FM-EP-25 and FM-EP-26 are accepted as the contract with no code change. Found by the T8 audit (catalog rows FM-EP-20 to FM-EP-26).
 **Executor:** @frontend-subagent, then @testing-subagent for the specs
 **Files:** `bds-emoji-picker.tsx` (modify), the picker specs (extend)
 
@@ -684,9 +705,9 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 **Accepted, no code change (catalog rows become `confirmed`):** FM-EP-23 (ancestors are shielded from the search field's focus and blur; a listener on the picker element itself still sees them), FM-EP-25 (the detection thresholds are tuning constants and are not pinned by tests) and FM-EP-26 (a lone combining-mark query returns no results; `bdsInput` always carries a value because only the picker's own search bar fires it). FM-EP-20 is resolved by T25.
 
 **Manual test _(required — not waveable)_:**
-- [ ] Given `labels` with an `undefined` key, then the English default text shows. Pass: no blank text.
+- [x] Given `labels` with an `undefined` key, then the English default text shows. Pass: no blank text.
 - [x] Given focus on a cell in the grid, when `labels` changes, then the single tab stop stays on the focused cell. Pass: tab stop unchanged. Verified in Chromium and WebKit.
-- [ ] Given an empty dataset, then the picker shows the no-results text. Pass: visible message.
+- [x] Given an empty dataset, then the picker shows the no-results text. Pass: visible message.
 
 **Commit:** `fix(web-components): EOA-21589 keep picker labels and grid tab stop stable` (and specs)
 
@@ -694,11 +715,11 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 29: `bds-search-bar` first Escape swallowed after the text is deleted by hand
 
-**Status:** pending (needs the user's decision). Found by the T25 browser QA. After typing and then deleting the text by hand, `typedText` is `''` (not `null`), so `clearsQuery` in `listenKeydown` is true and the first Escape is consumed although the field is empty and nothing closes. An enclosing popover needs a second Escape. Pre-existing; the plain bar behaves the same. Proposed fix: treat an empty `typedText` as nothing to clear. The playground steps use the clear button meanwhile.
+**Status:** moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` §9 (decision, user, 2026-12-03; no Jira ticket yet, so the ID is added to the draft when one exists). Previous status: pending (needs the user's decision). Found by the T25 browser QA. After typing and then deleting the text by hand, `typedText` is `''` (not `null`), so `clearsQuery` in `listenKeydown` is true and the first Escape is consumed although the field is empty and nothing closes. An enclosing popover needs a second Escape. Pre-existing; the plain bar behaves the same. Proposed fix: treat an empty `typedText` as nothing to clear. The playground steps use the clear button meanwhile.
 
 ### Task 30: `bds-search-bar` nested event leak and Escape `defaultPrevented`
 
-**Status:** pending (needs the user's decision). Found by the T25 browser QA. (a) The inner list popover's `bdsOpen` and `bdsClose` bubble out of the search bar to an enclosing popover, so a consumer listening on the outer popover without checking `event.target` sees them. (b) In items mode, an Escape that bubbles has `defaultPrevented` true; the source is between the input and `bds-text-field`, not the bar's own handlers. A consumer that skips Escape when `defaultPrevented` would ignore it. Both are pre-existing; investigate before deciding.
+**Status:** moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` §9 (decision, user, 2026-12-03; no Jira ticket yet, so the ID is added to the draft when one exists). Previous status: pending (needs the user's decision). Found by the T25 browser QA. (a) The inner list popover's `bdsOpen` and `bdsClose` bubble out of the search bar to an enclosing popover, so a consumer listening on the outer popover without checking `event.target` sees them. (b) In items mode, an Escape that bubbles has `defaultPrevented` true; the source is between the input and `bds-text-field`, not the bar's own handlers. A consumer that skips Escape when `defaultPrevented` would ignore it. Both are pre-existing; investigate before deciding.
 
 ### Task 31: Link popover stays open when the editor is disabled or read-only
 
@@ -726,8 +747,64 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 33: `bds-button-group` keyboard selector treats a disabled button as enabled
 
-**Status:** pending (needs the user's decision). Found by the T13 audit (catalog row FM-TE-60). `bds-button-group.tsx` passes `items: 'bds-button:not([disabled]) button'` to `setLinearNavigation`. `bds-button` does not reflect `disabled` on its host, so a disabled button's inner `<button disabled>` still matches. This is the selector T32 removed from `bds-toolbar` and the editor (commit c7e5c5ca). Only standalone groups are affected, because a group inside a toolbar skips its own keyboard setup. Proposed fix: the same selector change, with a spec (its keyboard spec builds the same selector in a helper, so it cannot see the defect).
+**Status:** moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` §10 (decision, user, 2026-12-03; no Jira ticket yet, so the ID is added to the draft when one exists). Previous status: pending (needs the user's decision). Found by the T13 audit (catalog row FM-TE-60). `bds-button-group.tsx` passes `items: 'bds-button:not([disabled]) button'` to `setLinearNavigation`. `bds-button` does not reflect `disabled` on its host, so a disabled button's inner `<button disabled>` still matches. This is the selector T32 removed from `bds-toolbar` and the editor (commit c7e5c5ca). Only standalone groups are affected, because a group inside a toolbar skips its own keyboard setup. Proposed fix: the same selector change, with a spec (its keyboard spec builds the same selector in a helper, so it cannot see the defect).
 
 ### Task 34: `bds-text-field` input has no `color` rule
 
-**Status:** pending (needs the user's decision). Found by the T21 browser check. The `<input class="bds-text-field__control">` has no `color` rule in the shared `form-field-control` mixin, so it renders the browser default `rgb(0,0,0)` in every theme, while the shell colour is `--boreal-text-default`. Proposed fix: `color: inherit` in the shared control mixin, which affects every component that uses it and needs its own review and visual pass (Chromatic).
+**Status:** moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` §11 (decision, user, 2026-12-03; no Jira ticket yet, so the ID is added to the draft when one exists). Previous status: pending (needs the user's decision). Found by the T21 browser check. The `<input class="bds-text-field__control">` has no `color` rule in the shared `form-field-control` mixin, so it renders the browser default `rgb(0,0,0)` in every theme, while the shell colour is `--boreal-text-default`. Proposed fix: `color: inherit` in the shared control mixin, which affects every component that uses it and needs its own review and visual pass (Chromatic).
+
+### Task 35: `componentOnReady` missing in the wrapper build breaks `bds-emoji-picker.setFocus()`
+
+**Status:** done (commits 0bcc5779 fix and 31e5f836 specs; 42 new tests, `componentReady.ts` at 100%). The fix is `whenComponentReady` (awaits `componentOnReady` when it is a function, otherwise polls the `hydrated` class for at most 60 frames and resolves) in the picker's `setFocus()`, plus `focusEmojiPicker` in the editor, which logs a rejected `setFocus` instead of dropping it. Verified in Chromium, WebKit and Firefox through the React and Vue pack apps: `Alt+F10` then `Enter` or `Space` focuses the picker's search field, `Esc` returns to the text, standalone `setFocus()` and the error-state Retry focus. Root cause: T16 phase A saw three divergences in the React and Vue example apps; the investigation (Chromium, packed builds) traced them to one component defect. The wrappers bundle the components from `dist/components` (the `dist-custom-elements` build), where `HTMLElement.prototype.componentOnReady` does not exist; it exists only in the lazy loader build that the raw playground and script-tag consumers use. `bds-emoji-picker.setFocus()` calls `componentOnReady()` six times (`bds-emoji-picker.tsx` lines 148 to 163: the host, the retry button, `bds-tab-content`, `bds-search-bar`, `bds-text-field`) and is the only non-test caller in `src/`. In the wrappers it rejects with `TypeError: this.el.componentOnReady is not a function`, and `setupEmojiPicker` (`bds-text-editor.tsx` 978 to 982) does `void element.setFocus()`, so the failure is silent. Effects: (2) `setFocus()` never moves focus into the picker; (3) because focus never enters the picker, `Esc` reaches the popover's own handler, which restores focus to the Emoji button instead of the text; (1) the popover itself opens fine (phase A inspected the wrong one of the editor's three `bds-popover` elements), so keyboard activation works but focus does not transfer. Unit specs cannot catch it because `newSpecPage` provides `componentOnReady`. Proof: defining `HTMLElement.prototype.componentOnReady` before opening the tool fixed all three in React and Vue, and a minimal page that loads the lazy loader build behaves like raw. Impact: React, Vue and `dist/components` consumers get a popover that opens with no focus transfer (keyboard and screen-reader users must Tab to the search field).
+Candidate fixes: (1, recommended) an internal ready helper in the picker that awaits `componentOnReady()` when it is a function and otherwise polls `requestAnimationFrame` until the element has the `hydrated` class, within a bounded frame budget, replacing all six calls; plus a defensive `.catch` on `void element.setFocus()` in `setupEmojiPicker`; (2) drop the waits and retry on the input with a bounded rAF loop; (3) emit `componentOnReady` in the custom-elements build (every component, every consumer; not investigated). Proof needed: specs with `componentOnReady` stubbed `undefined` and present, no unhandled rejection from a failed `setFocus`, `Esc` from the search field returning to the text; browser checks in React and Vue via the pack apps (`Alt+F10` then `Enter` or `Space` focuses the search field, `Esc` returns to the text, standalone `setFocus()`, the Retry path). A guideline note is also worth adding: lazy-only APIs such as `componentOnReady` must not be used in component code.
+
+### Task 36: Retry does not recover from a failed emoji data import
+
+**Status:** closed, not reproducible (investigation 2026-12-03, no code change). Retry recovered every time the chunk was unblocked: Chromium, WebKit and Firefox (Playwright 1.64.1); the raw playground (dev and production lazy builds), the custom-elements build, Vite dev and build, and the real React and Vue example apps; failure modes abort, HTTP 500, HTTP 404 and a 200 with `text/plain`. The loader already clears a rejected entry (`cache.delete` since `71321ff6`) and Retry calls `import()` again. The phase A and T35 re-check observation had two causes: `playwright-cli requests` listed only the failed requests and not the retry, and the apps mount two pickers (a standalone one and the editor's), so only the picker whose Retry was clicked recovers. Two real cases do exist but neither applies to a plain network failure: (1) Chromium keeps a failed response in its HTTP cache when the server sends `Cache-Control: public, max-age=N` on the error (a CDN or static host can do this), and a retry then never reaches the server; (2) WebKit caches a failed module in its module map when a module statically imports the failed URL, which is not the case for the emoji chunk (a leaf). Decision: leave the code as it is and add one sentence to the editor and picker docs in the T15 polish: if the emoji data fails to load, Retry requests it again, and a page reload recovers if a cached error response persists. Candidate fixes rejected for now: a cache-busting query on the retry import (it needs a non-static specifier, which defeats Stencil chunking and consumer bundlers, and it was not tried in Stencil), fetching JSON instead of importing a module (asset-path plumbing, no tree-shaking), and an auto-retry. The note about WebKit not recovering in T5 and T9 does not reproduce with Playwright WebKit; Safari.app stays on the manual checklist. Previous status text: pending (investigate). Found by the T35 re-check. Route the English emoji chunk to a 500, open the picker, remove the route and press Retry: Retry is focused but makes no new request and the picker stays in the error state, in Chromium, WebKit and Firefox, in both example apps. A fresh `import()` of the same URL rejects with no network entry, which points to the browser's module-map caching of a failed dynamic import. T6 and T9 recorded a Chromium recovery on the raw playground, so first reproduce on the raw page (lazy loader build) to see whether the wrapper build is involved. Then decide between a cache-busting retry (for example appending a query string to the import) and documenting "reload to recover".
+
+### Task 37: Vue refs do not expose Stencil methods
+
+**Status:** pending (docs). Found by the T35 re-check. A `ref` on `BdsPopover` or `BdsEmojiPicker` in Vue gives the wrapper's component instance, so `ref.value.setFocus()` and `ref.value.openPopover()` throw "is not a function"; the consumer path is `ref.value.$el.setFocus()` or a query selector. The docs show no Vue method calls today. Add a callout to the editor MDX in the T15 polish pass unless the user wants a wrapper change.
+
+### Task 38: Focus after the link popover is closed by `disabled` or a `toolbar` change
+
+**Status:** done (commits ff1fa16a fix and e14b2821 specs, 53 new tests). Decision (user, 2026-12-03): option 2. When `link` or `emoji` is dropped from `toolbar` and the focus is inside that tool's popover, the editor is refocused (once, after two frames, only while editable); focus elsewhere is not stolen. `disabled` and `readOnly` keep the browser's behaviour (focus drops to `body`, as for a native input), because a disabled editor cannot hold focus. The browser check is part of the T16 pass. Not gated on the popover being open: a hidden popover cannot hold focus, so the case is unreachable in a browser. mock-doc hangs when the picker is removed while `bds-emoji-picker` is unregistered (also on `HEAD`), so the specs register it. Previous status text: pending (decision). Found by the T35 re-check. When the editor becomes disabled, or `link` is dropped from `toolbar`, while the link popover is open (T31, FM-TE-58), focus falls to `body` because the focused link field is removed. Decide whether focus should move to the editor (when it stays editable) or stay as it is.
+
+### Task 39: Firefox inserts a field twice on keyboard Enter in the Fields menu
+
+**Status:** fixed in the working tree (not yet committed; specs in progress). The `bds-toolbar.tsx` change adds a private `activateFocusedItem()` that clicks `document.activeElement` only when `this.resolveItems().includes(active)`. Verified with real key presses in Chromium, WebKit and Firefox: a standalone `bds-toolbar` with a plain `bds-dropdown` gives one `bdsChange` per Enter, the editor's Fields menu inserts one chip on Enter and on a mouse click, Enter and Space still activate a toolbar button, and arrows are unchanged; the control run with the old code gave two chips in Firefox only. Toolbar and editor specs pass (33 suites, 1,701 tests). Original analysis: root cause found 2026-12-03, fix proposed and not applied. A keydown on Enter fires two handlers: `bds-list-menu` clicks the item (correct, one `bdsChange`), and `bds-toolbar`'s `onActivate: () => document.activeElement.click()` clicks `document.activeElement` without checking that it is one of its own items. Firefox keeps focus on the list item until the popover hides, a few milliseconds later, so the toolbar clicks the item again (two clicks 4 ms apart, two chips); Chromium and WebKit have already moved focus to `body`, so the extra click is harmless. A mouse click never reaches `onActivate`. A standalone `bds-toolbar` with a plain `bds-dropdown` shows it too (`bdsChange` x2 in Firefox), so any consumer with a dropdown inside a toolbar is affected. Proposed fix in `bds-toolbar.tsx`: click `document.activeElement` only when `this.resolveItems().includes(active)` (verified temporarily: one insertion in all three browsers, toolbar specs green, then reverted). The same pattern is in `bds-button-group.tsx` line 128 (not affected today, items are buttons only; follow-up draft §10). Specs needed: a keydown on a non-item inside the toolbar does not click, a toolbar item still clicks, and a focus-pinning stub for the dropdown case (mock-doc cannot reproduce Firefox's late blur). Previous status text: pending (investigate, blocking). (investigate, blocking). Found by T16 phase B. In Firefox, pressing Enter on a Fields menu item inserts two chips; a mouse click inserts one, and Chromium and WebKit insert one for both. Likely a duplicated `bdsChange` or an Enter keydown plus click from the list item or `bds-dropdown`; check whether it is the editor's `handleFieldSelect` or the shared dropdown and list-menu (then it goes to the follow-up draft too).
+
+### Task 40: Firefox makes the picker's scroll area a Tab stop
+
+**Status:** fixed in the working tree (not yet committed): `tabindex="-1"` on the scroller in `bds-emoji-picker.tsx` `renderGrid`. Verified in Firefox, Chromium and WebKit with real key presses: Tab goes straight to the first cell, arrows scroll the focused cell into view (`scrollTop` 0 to 324 after 12 ArrowDowns), the wheel scrolls, Space and Enter each insert one emoji and return focus to the editor. Specs needed: the scroller has `tabindex="-1"` and nothing but the roving grid cell is tabbable in the picker. Previous status text: pending (fix, blocking for the picker's keyboard path). (fix, blocking for the picker's keyboard path). Found by T16 phase B. In Firefox the grid scroller (`.bds-emoji-picker__scroll`, `overflow:auto`) is keyboard-focusable: Tab from the search field lands on it, and arrows, Enter and Space do nothing there, so the grid cannot be reached or used from the keyboard. Chromium and WebKit are unaffected. Proposed fix: `tabindex="-1"` on the scroller, with a spec and a Firefox check.
+
+### Task 41: Caret after `Esc` from the picker, and spacing between two links
+
+**Status:** closed, no defect (2026-12-03). (1) The saved caret is restored exactly: `Esc` calls `focusEditorLater()` then ProseMirror's `view.focus()`, which re-applies its own selection, and four ways of placing the caret (Home, ArrowLeft, Meta+ArrowLeft, a mouse click) gave caret-after equal to caret-before in all three browsers. The T16 difference came from the test: on macOS Playwright's Chromium moves the caret to offset 0 on `Home`, while Firefox and WebKit do not move it. (2) No space between two inserted links is the v1 behaviour (plain text insertion with `replaceSelection`, byte-identical helper), so it is by design. Previous status text: pending (check). (check). (1) After `Esc` from the picker's search field, Chromium restored the caret at offset 0 while WebKit and Firefox restored it at the end; check what the saved caret was when the popover opened. (2) A second link inserted right after the first has no separating space ("...xhttps://..."); confirm whether it matches the v1 behaviour on the base before treating it as a defect.
+
+### Task 42: The first mouse open of the picker after page load often leaves focus on the Emoji button
+
+**Status:** closed 2026-12-03, no code change (decision, user: do nothing). Recorded in the follow-up draft as §16 (a delayed first focus, with options A and B as possible improvements). In 288 cold runs (production and dev builds, with and without the T35 behaviour, Chromium, WebKit and Firefox, two pages) focus always ended in the search field, `focus()` ran once and took, and the popover was already open and visible at that moment; extra stress (4x and 20x CPU throttle, 6 parallel processes, a 400 ms network delay) only delayed it. On first open the picker loads a waterfall of lazy chunks and the emoji data (about 200 KB) before it renders the search field, so focus stays on the Emoji button for about 50 to 300 ms locally (70 to 150 ms click to focus on a fast machine) and for seconds on a slow link; a check at a fixed delay of 100 to 200 ms reports "focus on the button". Nothing steals focus back (`bds-popover` restores it only on `Esc` or the header close). Pre-existing: T35 is behaviourally identical. Options: (A, investigator's recommendation) move focus into the picker host at once (`tabindex="-1"` on the host and `host.focus()` in `setupEmojiPicker`), then `setFocus` upgrades to the search field only if focus is still on the trigger or the host; (B) prefetch the data on `pointerenter` or `focusin` of the Emoji button; (C) rejected: waiting for the popover (it is already visible); (D) focus-on-open in `bds-popover` (follow-up draft). Original report:  Found by the T39/T40 investigation (2026-12-03), not caused by that change. In Chromium, the first mouse open after page load failed to focus the picker's search field in 4 of 6 cold runs (and with the T40 change stashed, 4 of 5); a fresh WebKit page failed in some runs; later opens on the same page, keyboard opens and Firefox were fine. The picker is loaded and the popover is open, so it looks like a timing race between the trigger click, the popover becoming visible and `setupEmojiPicker`'s one-shot `focusEmojiPicker` (focus before the popover is visible, or the `whenComponentReady` wait from T35 changing the timing). Measured on the dev build, so check a production build too. Related to T35 and T9 ("focus lands in the search field on open").
+
+## Wrap-up checklist
+
+Open items before the plan can be marked `done` and the PR opened (2026-12-03). The PR draft is `.claude/pr-description.md` (the v1 text is kept in `.claude/pr-description-EOA-18739.md`); its TODO lines need the outcomes below.
+
+1. T39: `bds-toolbar` fix applied in the tree (verify it, then specs and commit). T40: `tabindex="-1"` fix in the tree (specs and commit). T42: investigation running; decide fix or follow-up draft.
+2. T36: head-to-head QA of the two Retry protocols, with a Firefox re-check (D4); then fix the Retry sentence in the docs if needed.
+3. T15 polish: Storybook verification of the applied edits (Load errors text, Show code of Default, WithFields and CounterAndLimit, the Plain column in States, the labels table, Properties panels, anchors, the Vue snippet in a consumer app); the T38 line; the IME sentence (dead keys and mobile keyboards verified, Asian input methods not tested); drop or verify the toolbar `Home` and `End` claim; then one docs commit.
+4. Not run in T16: the readonly chip scenario, the caret after a chip at a line end in Firefox, picker-state contrast, toolbar `Home` and `End` with wrapping.
+5. Push the branch (the pre-push hook runs the full suite; repair recipe if `node_modules` breaks: `rm -rf node_modules/.pnpm/node_modules && pnpm install --frozen-lockfile --force`).
+6. Review aids: ADRs 0020 to 0023 and 0025 still Proposed; a `stencil-best-practices.md` note that lazy-only APIs (`componentOnReady`) must not be used in component code (follow-up draft §13); a knowledge pass (`sync-knowledge`) to promote the per-subagent notes.
+7. Close the plan: status `done` (or the follow-ups re-scoped, which they are: T27, T29, T30, T33, T34 live in `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md`), update `ai-work/plans/INDEX.md`, and stash the four scratch example files (`examples/react-testapp/src/App.tsx`, `examples/vue-testapp/src/App.vue` and the two `shorten.ts`).
+8. Manual test plan: `ai-work/qa/test-plans/EOA-21589-bds-text-editor-v2-test-plan.md` (30 cases, web component only: P1 about 55 minutes per browser, P2 about 25 to 30 minutes in Chromium; user-only cases TC-14, TC-26, TC-27 and the Windows part of TC-30). Each case has an anchor in `packages/boreal-web-components/src/index.html` (`#tc-NN`, with an index at the top of the page; the page is never committed). Build from the working tree, since T39 and T40 may be uncommitted when it is run.
+
+**T36 outcome (2026-12-03, QA head-to-head).** The earlier investigation's recovery result did not reproduce. In 40 runs per browser (7 failure injections, 2 removal methods, mouse and Enter, standalone and editor picker, probe first and last), Retry never recovered in Chromium, WebKit or Firefox: `loading` then `error` within about 36 ms, no new request for the chunk, and a native `import()` of the same URL rejected with no request. `?x=1` and the Spanish chunk load. A page reload is the only recovery found. Server headers (`Cache-Control` on the error, `Last-Modified`, Stencil's `no-cache`) made no difference, so the investigation's HTTP-cache and static-dependency explanations do not apply. The loader is correct (it clears the rejected entry and calls `import()` again); the browser keeps the failed module request. Docs wording proposed: "If the emoji fail to load, an alert shows the `loadError` text and a Retry button. Retry does not recover within the same page, because the browser keeps the failed request, so reload the page to load them." Code options: (a) none, document it (QA recommendation); (b) a fetch-based JSON loader that bypasses the module map (needs asset-path plumbing for the lazy and custom-elements builds); (c) a cache-busting dynamic specifier (defeats Stencil and bundler chunking). Retry is therefore a control that does not work after a network failure; decide whether to keep it (documented), relabel it, or take (b) in a follow-up.
+
+**T36 decision (user, 2026-12-03): option 1.** Keep the Retry button as it is and document that it does not recover within the same page (reload the page). A fetch-based JSON loader that bypasses the module map is logged as follow-up draft §17.
+
+**Status 2026-12-03 (after f3244b6a).** All v2 tasks are done or moved: T39, T40 and the docs polish are committed; T36 and T42 are closed with a decision; T27, T29, T30, T33 and T34 moved to the follow-up draft (§8 to §17 hold the later findings). Open before the PR: the manual test plan run (EOA-22218 holds the plan; the user runs the P1 and P2 sets and TC-14, TC-26, TC-27 and the Windows part of TC-30), the push, ADR review, the `componentOnReady` guideline note, the knowledge pass, `INDEX.md`, and stashing the four scratch example files. One note for the scratch files: `examples/vue-testapp/src/App.vue` calls `pickerPopover.value?.openPopover()` and `pickerElement.value?.setFocus()` directly on the template refs; they must use `.value.$el` (as the docs say).
+
+## Closure (2026-12-03)
+
+The plan is closed: every task is done, closed with a decision, dropped, deferred or moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` (§1 to §18; no Jira ticket yet, the ID goes into the draft when one exists). Confirmed by the user: T18 dropped and T19 deferred (2026-12-02); T27, T29, T30, T33 and T34 moved, T36 and T42 closed, and the test plan added to EOA-22218 (2026-12-03). Pushed to `origin` (`f3244b6a`); pull request 227 targets `develop`. Not part of this plan and still open: the manual test run on EOA-22218, the review of ADRs 0020 to 0023 and 0025 (still Proposed), the `componentOnReady` guideline note (follow-up draft §13), a `sync-knowledge` pass, and stashing the four scratch example files.

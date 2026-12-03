@@ -15,6 +15,8 @@ description: "mock-doc's dispatchEvent has no capture-before-target ordering —
 
 **Workaround for tests that only need the ancestor's capture-derived state:** dispatch on a plain DOM ancestor that has no listener of its own (`.closest()` still matches from there), then dispatch again on the real target to drive its own controller. That compensates for the gap; it does not recreate capture ordering.
 
+**Also ignored: `AbortSignal` (EOA-21589).** mock-doc ignores `{ signal }` in `addEventListener`. Listeners are not detached when the signal aborts, so a component that cleans up with `AbortController.abort()` keeps its listeners in specs. Assert that cleanup through a spy on the removal path, or detach explicitly in the spec. Real browsers do detach them.
+
 Related: `stencil-mock-doc-composed-path-populated-on-dispatch.md`, `stencil-mock-doc-no-activeelement-focus-tracking.md`.
 
 **Source:** EOA-19597 T15/T11 (`bds-search-bar` items-mode keyboard specs; the capture-vs-bubble behaviour was confirmed in Chrome and WebKit).

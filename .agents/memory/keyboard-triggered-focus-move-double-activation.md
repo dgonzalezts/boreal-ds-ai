@@ -15,6 +15,8 @@ popover
   .then(() => requestAnimationFrame(() => listMenu.focusInitialTarget()));
 ```
 
+**Firefox late-blur variant (EOA-21589, `bds-toolbar`):** `bds-toolbar`'s `onActivate` clicked `document.activeElement` on Enter/Space. In Firefox, focus stays on a dropdown list item for a few ms after the popover closes, so the dropdown was clicked twice (two chips). Chromium and WebKit had already moved focus to `body`. Fix (commit 23ab3429): click only if `resolveItems().includes(active)`, i.e. the active element is one of the toolbar's own items.
+
 **General takeaway**: any keyboard-activated handler that opens a related UI and then synchronously moves focus into it is at risk of this double-activation pattern. Defer the focus move to the next animation frame (or at minimum, the next microtask) rather than calling it inline in the same handler that responded to the triggering key event.
 
 **Source**: EOA-16000 `bds-table` v4 Storybook `WithColumnVisibilityDropdown` story keyboard-interaction fix.

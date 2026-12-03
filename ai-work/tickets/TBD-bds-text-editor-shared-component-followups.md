@@ -1,21 +1,21 @@
-# Follow-up ticket from EOA-18739 — shared-component defects and decisions
+# Follow-up ticket from EOA-18739 and EOA-21589 — shared-component defects and decisions
 
 **Ticket:** TBD (draft, not in Jira; rename this file with the ID once created)
-**Source plan:** `ai-work/plans/EOA-18739-bds-text-editor-v1.md` (tasks T12, T14, T15, T17, T18, T19, T20)
-**Suggested project:** EOA · type: Task · components: `bds-button`, `bds-popover`, `bds-dropdown`, `bds-button-group`, `bds-toolbar`, shared `useFormField`
+**Source plans:** `ai-work/plans/EOA-18739-bds-text-editor-v1.md` (tasks T12, T14, T15, T17, T18, T19, T20) and `ai-work/plans/EOA-21589-bds-text-editor-v2.md` (tasks T27, T29, T30, T33, T34)
+**Suggested project:** EOA · type: Task · components: `bds-button`, `bds-popover`, `bds-dropdown`, `bds-button-group`, `bds-toolbar`, `bds-search-bar`, `bds-text-field`, `bds-calendar-grid`, shared `useFormField`, `KeyboardController` and the `bds-focus-ring` mixin
 
-**Status (2026-11-24):** open — nothing in this file was fixed by the EOA-18739 merge (`55cb2f08` on `release/current`).
-**Overlaps:** §3 re-enables the link popover arrow in `bds-text-editor` once fixed (remove `LINK_POPOVER_OPTIONS`). §4 and §5 share the keyboard handling of `bds-button-group` and `bds-toolbar`; decide them together. §6 is why the editor builds its toolbar group per render (`group-${index}-${tools}` keys).
+**Status (2026-12-03):** open, kept local on purpose (no Jira ticket yet). Nothing in §1 to §4, §6 and §7 was fixed by the EOA-18739 merge (`55cb2f08` on `release/current`). §5 was fixed in EOA-21589 (`2cf1506d`). §8 to §13 were found while building v2.
+**Overlaps:** §6 and §10 are the same component (`bds-button-group`); decide them together with §4. §13 and §8 both touch the shared keyboard and focus utilities. §3 re-enables the link popover arrow in `bds-text-editor` once fixed (remove `LINK_POPOVER_OPTIONS`). §4 and §5 share the keyboard handling of `bds-button-group` and `bds-toolbar`; decide them together. §6 is why the editor builds its toolbar group per render (`group-${index}-${tools}` keys).
 
 ## Jira fields (copy when creating)
 
 - **Summary:** Shared components: fix defects found while building `bds-text-editor`
 - **Type:** Task (umbrella; split into sub-tasks or separate tickets when picked up)
-- **Links:** found during EOA-18739 (v1); related to EOA-21589 (v2)
+- **Links:** found during EOA-18739 (v1) and EOA-21589 (v2)
 
 ## Summary
 
-Pre-existing defects and open decisions in shared components, found while building and testing `bds-text-editor` v1. None is caused by the editor. Each item has its own acceptance criteria and can be picked up alone. §4 was planned for the next sprint (2026-11-20) and may be better as its own ticket.
+Pre-existing defects and open decisions in shared components, found while building and testing `bds-text-editor` (v1 and v2). None is caused by the editor. Each item has its own acceptance criteria and can be picked up alone. §4 was planned for the next sprint (2026-11-20) and may be better as its own ticket.
 
 ## 1. Localizable validation messages across form components (was v1 T12)
 
@@ -52,18 +52,17 @@ Pre-existing; reproduces on the EOA-20193 base (`4774509f`) in Chromium, WebKit 
 - **AC:** with a menu open, none of the four keys moves focus out of it, in all three browsers; a decision recorded for B.
 - Effort: medium. Priority: high (keyboard accessibility defect).
 
-## 5. `bds-toolbar` Tab-stop model (was v1 T20)
+## 5. `bds-toolbar` Tab-stop model (was v1 T20) — fixed in EOA-21589
 
-In `bds-toolbar`, every tool is its own Tab stop until the first arrow key is used; afterwards the toolbar is a single Tab stop at the tool last reached. The editor docs describe the real behaviour (`2e13b6d1`). A single Tab stop with roving tabindex from the start is the usual toolbar pattern.
+**Status:** fixed in `2cf1506d` and `c7e5c5ca` (EOA-21589 T32); verified in Chromium and WebKit, and in all 20 toolbar stories. Kept here for the record.
 
-- **AC:** intended model decided, fixed in the shared `bds-toolbar`, specs, and the editor docs updated if the behaviour changes.
-- Effort: small to medium. Priority: medium.
+Cause: `bds-toolbar` set its roving tabindex once in `componentDidLoad`, and its item filter dropped every item that inherited `visibility:hidden` from an unhydrated Stencil host (the editor, `bds-card-header`, `bds-collapse-header`, `bds-dialog`), so no item got a `tabindex`. The filter now ignores inherited hiding, and a `MutationObserver` re-syncs when items, `disabled`, `hidden`, `aria-hidden`, `style` or `class` change. The disabled-first-tool case (`bds-button` does not reflect `disabled`) was fixed in the toolbar and the editor; `bds-button-group` still has it (§10).
 
 ## 6. `bds-button-group` ignores children added after load (was v1 T19)
 
 Validation, prop propagation and roving setup run once in `componentDidLoad`. A `bds-button` or `bds-dropdown` appended later gets no `size`, `color` or `variant` from the group, is an extra Tab stop (no roving `tabindex`), and a late wrapped child gets no warning. The button-group MDX describes the prop limitation ("Group children").
 
-- **Proposed fix:** a `MutationObserver` or `slotchange` handler in `bds-button-group.tsx` that re-runs the three steps.
+- **Proposed fix:** a `MutationObserver` or `slotchange` handler in `bds-button-group.tsx` that re-runs the three steps. Same component as §10; do both in one change.
 - **AC:** a child appended after load receives the group props, joins the roving order and warns when wrapped; specs; the MDX limitation note removed.
 - Effort: small to medium. Priority: low.
 
@@ -73,3 +72,86 @@ Native `reportValidity()` and a blocked submit flag the editor but leave focus w
 
 - **AC:** decide whether the first invalid control takes focus; if yes, implement it in `useFormField` with specs for every form component that uses it, and a real `<form>` submit check in Chromium, WebKit and Firefox.
 - Effort: medium. Priority: medium (affects every form component).
+
+## 8. Forced-colours focus and hover indicators, library-wide (was v2 T27)
+
+`bds-focus-ring` is a `box-shadow`, which forced-colours mode removes, and nothing in the library has a `@media (forced-colors: active)` fallback. With `forcedColors: active` a focused control shows no ring and hover is invisible. Seen first on the emoji picker cells; the same applies to every component that uses the mixin. Fixing one component would diverge from the others, so the fix belongs in the shared mixin (for example an `outline` that forced-colours mode keeps).
+
+- **AC:** a decision on scope; the mixin keeps a visible focus and hover indicator in forced-colours mode; the components that use it are reviewed in Chromium with forced-colours emulation and in Windows high-contrast mode.
+- Effort: large (touches every focusable component). Priority: medium (accessibility, WCAG 2.4.7 and 1.4.11). Needs its own plan before work starts.
+
+## 9. `bds-search-bar` Escape handling (was v2 T29 and T30)
+
+Found by the EOA-21589 browser QA of the Escape change (`cdc704f5`, `4b4401ac`, `8d047151`). Both are pre-existing and need a decision.
+
+- **A. The first `Escape` is swallowed after the text is deleted by hand (T29).** After typing and deleting by hand, `typedText` is `''` (not `null`), so `clearsQuery` in `listenKeydown` is true, the first `Escape` is consumed although nothing clears, and an enclosing popover needs a second `Escape`. The plain bar behaves the same. Proposed fix: treat an empty `typedText` as nothing to clear.
+- **B. Inner events leak, and `Escape` arrives `defaultPrevented` (T30).** The inner list popover's `bdsOpen` and `bdsClose` bubble out of the search bar to an enclosing popover, so a consumer listening on the outer popover without checking `event.target` sees them. In items mode an `Escape` that bubbles has `defaultPrevented` true; the source is between the input and `bds-text-field`, not the bar's own handlers. A consumer that skips `Escape` when `defaultPrevented` would ignore it. Investigate the source before deciding.
+- **AC:** A: the first `Escape` after a manual delete reaches an enclosing popover, with a spec; B: decision recorded and, if changed, specs for the event boundary.
+- Effort: small (A) and medium (B). Priority: low to medium.
+
+## 10. `bds-button-group` keyboard selector treats a disabled button as enabled (was v2 T33)
+
+`bds-button-group.tsx` passes `items: 'bds-button:not([disabled]) button'` to `setLinearNavigation`. `bds-button` does not reflect `disabled` on its host, so a disabled button's inner `<button disabled>` still matches, and a disabled first button keeps the only `tabindex="0"`. This is the selector EOA-21589 removed from `bds-toolbar` and the editor (`c7e5c5ca`). Only standalone groups are affected, because a group inside a toolbar skips its own keyboard setup. Its keyboard spec builds the same selector in a helper, so it cannot see the defect (catalog row FM-TE-60).
+
+- **Proposed fix:** the same selector change (`button:not([disabled])`), with a spec on the real component.
+- **AC:** a group whose first button is disabled gives its first enabled button the `tabindex="0"`; arrow keys skip disabled buttons; spec.
+- Effort: small. Priority: low to medium. Do it with §6.
+
+## 11. `bds-text-field` input has no `color` rule (was v2 T34)
+
+The `<input class="bds-text-field__control">` has no `color` rule in the shared `form-field-control` mixin, so it renders the browser default `rgb(0,0,0)` in every theme, while the shell colour is `--boreal-text-default` (engage `rgb(39,42,47)`). The editor's text uses the token, so an editor and a text field side by side differ slightly. Found by the EOA-21589 T21 browser check.
+
+- **Proposed fix:** `color: inherit` in the shared control mixin, which affects every component that uses it. Needs a visual pass in all four themes.
+- **AC:** the input text colour equals the shell colour in all four themes for every component that uses the mixin; visual review.
+- Effort: small to medium. Priority: low.
+
+## 12. `bds-calendar-grid` roving tab stop does not follow focus (bug report 2026-12-01)
+
+The roving tab stop does not follow focus that is not a keyboard move or a parent re-render (a mouse click, or `focus()` from a script), so Tab and Shift+Tab return to the wrong cell. The cause is in the shared `KeyboardController`, which never syncs the roving tab. The emoji picker got a local fix (`8d047151`, an `onFocusin` handler on the grid), and the picker's version of the bug is closed.
+
+- **Reference:** `ai-work/qa/bug-reports/2026-12-01-bds-calendar-grid-bug-001.md` and catalog row FM-CG-22 (pending-decision).
+- **AC:** decide between fixing `KeyboardController` once and a per-component handler; the date picker follows focus with a spec and a browser check.
+- Effort: small to medium. Priority: low (P3).
+
+## 13. Guideline: lazy-only Stencil APIs in component code
+
+`componentOnReady` exists only in the lazy loader build, so code that calls it fails in the custom-elements build the React and Vue wrappers use (EOA-21589 T35, fixed in `0bcc5779` for the emoji picker, the only non-test caller). Specs cannot catch it because `newSpecPage` provides the method.
+
+- **AC:** a note in `ai-docs/guidelines/stencil-best-practices.md` that lazy-only APIs must not be used in component code, with the `whenComponentReady` helper as the portable pattern; check whether a lint rule or a build check can flag new uses.
+- Effort: small. Priority: low.
+
+## 14. `bds-dropdown` menu in Firefox: clipped focus ring and `:focus-visible` (found in EOA-21589 T16)
+
+In Firefox, in a scrolling Fields menu (14 items, after ArrowDown 13 times) the focused last item sits 6 px past the scroller edge and its 3px ring is cut off; the top edge is fine (4 px gap), and Chromium and WebKit are fine. Also in Firefox, `:focus-visible` is false on the first item reached with ArrowDown (true on later items). Both are in the shared `bds-dropdown` and `bds-list-menu`, not the editor.
+
+- **AC:** the ring is fully visible at the bottom of a scrolling list in all three browsers; `:focus-visible` is true for every item reached by the keyboard; browser checks in all three.
+- Effort: small to medium. Priority: medium (keyboard accessibility in Firefox).
+
+## 15. Field border and focus-ring contrast in the brand themes (found in EOA-21589 T16)
+
+Measured in Chromium on the editor (white background): the container border is 1.28:1 (engage), 1.28:1 (connect), 1.22:1 (protect) and 1.32:1 (proximus), and the focus ring is about 1.8:1 in engage (158,197,255) and 2.0:1 in proximus (152,180,255), against 3:1 for UI boundaries and focus indicators (WCAG 1.4.11 and 2.4.11). Connect (5.7:1) and protect (6:1) pass the ring. The tokens are shared by the form components, so the values probably apply to `bds-text-field` and the others too. Text contrast is fine (10.5 to 14.4:1).
+
+- **AC:** a decision with design on the border and ring tokens for engage and proximus (and the border for every theme); if changed, a contrast check across the form components and a visual review.
+- Effort: medium (token change, visual review). Priority: medium (accessibility claim). Related to §8 (forced colours and the focus ring mixin).
+
+## 16. First mouse open of the emoji picker focuses the search field late (found in EOA-21589 T42)
+
+On the first open after page load the picker loads a waterfall of lazy chunks and about 200 KB of emoji data before it renders the search field, so focus stays on the trigger for about 50 to 300 ms locally (70 to 150 ms click to focus on a fast machine) and for seconds on a slow link. Later opens are cached. Not a loss of focus: 288 cold runs ended with focus in the search field in Chromium, WebKit and Firefox, on production and dev builds. Decided not to change in EOA-21589 (2026-12-03).
+
+- **Possible improvements:** (A) move focus into the picker host at once (`tabindex="-1"` on the host and `host.focus()` in `setupEmojiPicker`), then upgrade to the search field only if focus is still on the trigger or the host, with a guard against stealing focus the user moved elsewhere; (B) prefetch the emoji data on `pointerenter` or `focusin` of the Emoji button; (D) focus-on-open in `bds-popover`, for every popover that holds a dialog.
+- **AC:** if taken up, focus is inside the popover within one frame of opening and on the search field once loaded, in all three browsers, with a throttled-CPU and a delayed-network check.
+- Effort: small to medium. Priority: low.
+
+## 17. Emoji picker: Retry does not recover after a failed data download (found in EOA-21589 T36)
+
+Retry cannot recover in the same page after the emoji data download fails, in Chromium, WebKit and Firefox: the loader clears the rejected entry and calls `import()` again, but the browser keeps the failed module request (no new request is made, and a native `import()` of the same URL rejects at once), whatever the error (abort, 500, 404, wrong content type) and the server headers. A page reload recovers it; `?x=1` on the URL loads. EOA-21589 keeps the Retry button and documents the reload. 40 runs per browser, QA head-to-head 2026-12-03.
+
+- **Option:** a fetch-based JSON loader that bypasses the module map (asset-path plumbing for the lazy and custom-elements builds, no tree-shaking of the data); a cache-busting dynamic specifier would defeat Stencil and bundler chunking.
+- **AC:** after a failed download and a restored network, Retry loads the picker in the same page in all three browsers, in the raw, React and Vue builds; specs for the loader's retry; no extra request on the success path.
+- Effort: medium. Priority: low (an uncommon failure; a reload works).
+
+## 18. Chromatic snapshots and mutation testing for the editor and the picker (dropped or deferred in EOA-21589)
+
+- **Chromatic in all four brand themes (was v2 T18, dropped 2026-12-02):** it cannot run locally. EOA-21589 replaced it with a manual four-theme check (test plan case TC-29). **AC:** snapshots of every editor state and the picker in engage, connect, protect and proximus, reviewed and accepted.
+- **Mutation testing (was v2 T19, deferred to v3 on 2026-12-02):** resource-heavy, and the unit coverage is already high (99.7% statements on `bds-text-editor.tsx`, 100% on `bds-toolbar.tsx`). Only temporary hand mutations were run (ten on the editor, six on the T38 change, five on the toolbar, plus the helper and `focusEmojiPicker` checks), and all of them failed at least one test. **AC:** Stryker on `serializer.ts`, `counter.ts`, `plugins/limit.ts`, `plugins/plain-paste.ts`, `emojiSearch.ts`, `bds-text-editor.tsx`, `bds-emoji-picker.tsx` and `bds-toolbar.tsx`, with a score of at least 90% per unit and the survivors closed in the existing specs.
+- Effort: medium (mutation), small (snapshots, once Chromatic is available). Priority: low.

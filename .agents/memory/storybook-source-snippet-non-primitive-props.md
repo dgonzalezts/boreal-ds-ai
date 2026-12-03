@@ -68,6 +68,10 @@ export const WithValue: BorealStory = {
 
 If the prop **does** reflect (`reflect: true`) **and** is primitive (string, number, boolean), the auto-generated snippet will be correct — no override needed.
 
+## Duplicated Show-code fields (EOA-21589)
+
+A `defaultSourceTransform` combined with a story-level `parameters.docs.source` duplicated the `fields` script in the Show code panel. Stories that set an explicit `/* HTML */` source keep one copy. Check the rendered panel after adding either. A duplicate MDX heading also breaks anchors; see `mdx-duplicate-heading-anchor-suffix.md`.
+
 ## Cross-Reference
 
 See `stencil-child-component-props-in-tests.md` for the test-side equivalent: JSX props on unregistered child components are set as JS properties, not HTML attributes.

@@ -351,3 +351,39 @@ Environment notes that shaped the specs:
 - **Contract status:** confirmed
 - **Covered by:** `bds-emoji-picker.basics.spec.ts` describe block "setFocus": `'focuses the search input after a retry succeeds'`, `'focuses the retry button again when the retry fails too'`
 - **Why it matters:** keyboard users; found by browser QA in Chromium. In WebKit the retry itself did not recover (the browser keeps a failed dynamic import), tracked for T16
+
+### FM-EP-29 | `setFocus()` in a build without `componentOnReady`
+
+- **ID:** FM-EP-29
+- **Category:** component-contract-bypass
+- **Risk:** in the custom-elements build the React and Vue wrappers use, host elements have no `componentOnReady`, so `setFocus()` threw `componentOnReady is not a function`; the editor's Emoji popover then opened without focus moving into the picker, and the rejection was unhandled
+- **Input that reveals it:** `setFocus()` on a picker whose host, `bds-tab-content`, `bds-search-bar`, `bds-text-field` and `bds-button` have no `componentOnReady`; the same with the error state and the Retry button
+- **Observed current behavior:** `setFocus` (`bds-emoji-picker.tsx:148-166`) waits through `whenComponentReady` (`helpers/componentReady.ts`) for the host, the Retry button, the search bar's `bds-tab-content`, the search bar and its `bds-text-field`. The helper returns at once for `null` or `undefined`, awaits `componentOnReady` when it is a function, and otherwise polls `requestAnimationFrame` for the `hydrated` class, checking before it waits so a hydrated element costs no frame. The spec environment never adds `hydrated`, so the specs add it by hand.
+- **Recommended contract:** `setFocus()` resolves and focuses the search input (or the Retry button in the error state) whether or not `componentOnReady` exists; with `componentOnReady` present it is awaited and no frame is polled; an already hydrated element costs zero frames; a `componentOnReady` that is not a function counts as missing; a rejection from `componentOnReady` propagates to the caller of the helper; repeated calls do not throw.
+- **Contract status:** confirmed
+- **Why it matters:** keyboard users of the editor's Emoji tool in the React and Vue wrappers; browser QA found it in the custom-elements build.
+- **Covered by:** `bds-emoji-picker.component-ready.spec.ts` (all tests: null and undefined resolve at once, `componentOnReady` awaited with the element as receiver, rejection propagates, non-function and undefined `componentOnReady` poll, hydrated element costs zero frames, resolves after N frames, resolves after 59 frames); `bds-emoji-picker.focus.spec.ts` describe blocks "when componentOnReady is available", "when componentOnReady does not exist (custom-elements build)" and "repeated calls": `'focuses the search input after the data has loaded'`, `'resolves instead of throwing'`, `'focuses the retry button when loading failed'`, `'resolves without focusing anything when there is no search field to focus'`, `'does not poll animation frames when every host is already hydrated'`, `'waits until the search bar is hydrated before focusing the input'`, `'does not throw when setFocus is called repeatedly in the custom-elements build'`, `'does not throw when a call overlaps a retry in the error state'`. Limits: the `retry?.` and `input?.` null branches (`bds-emoji-picker.tsx:156`, `:165`) cannot be reached, the error state always renders the button and a ready panel always renders the input.
+
+### FM-EP-30 | The wait for a host to hydrate is bounded
+
+- **ID:** FM-EP-30
+- **Category:** race-timing
+- **Risk:** an element that never gets the `hydrated` class (a child whose definition is never registered, or a build that does not add the class) would make `setFocus()` wait forever and keep a pending promise per call
+- **Input that reveals it:** an element with no `componentOnReady` and no `hydrated` class
+- **Observed current behavior:** `whenComponentReady` polls at most `COMPONENT_READY_MAX_FRAMES = 60` frames (`utils/constants.ts`), about one second at 60 Hz, and then resolves without rejecting, so `setFocus()` goes on and focuses whatever exists. The check runs before each wait, so the class appearing on the 59th frame ends the wait after 59 frames, and a class that appears after the 60th is not seen. Frames are not requested after the budget is spent.
+- **Recommended contract:** the wait never hangs and never rejects: it ends after exactly 60 frames at most; focus is still attempted afterwards; a throttled background tab (rAF paused) delays the wait but does not break it.
+- **Contract status:** confirmed
+- **Why it matters:** the editor does not await the picker's `setFocus()`, but a pending promise per open of the popover would leak for the life of the page.
+- **Covered by:** `bds-emoji-picker.component-ready.spec.ts`: `'resolves without rejecting after exactly the frame budget when the element never hydrates'`, `'requests no further frame once the budget is spent'`, `'does not resolve before the hydrated class appears'`, `'resolves after 59 frames when the element hydrates on the last polled frame of the budget'`; `bds-emoji-picker.focus.spec.ts::still focuses the search input when a child never hydrates` (the spec stubs a zero-delay frame, so the budget runs out in milliseconds)
+
+### FM-EP-31 | The scroll area is not a Tab stop (Firefox)
+
+- **ID:** FM-EP-31
+- **Category:** component-contract-bypass
+- **Risk:** Firefox makes an `overflow: auto` container keyboard-focusable, so Tab from the search field landed on `.bds-emoji-picker__scroll`, where arrows, Enter and Space do nothing; the grid could not be reached from the keyboard. Chromium and WebKit are unaffected
+- **Input that reveals it:** the category grid, the search-results grid, after switching category, after typing and clearing a query; the loading, error and no-results states
+- **Observed current behavior:** `renderGrid` (`bds-emoji-picker.tsx:277`) renders the scroller with `tabindex="-1"`; the loading and error states and the empty search result render no scroller
+- **Recommended contract:** the scroller carries `tabindex="-1"` in every grid it renders; outside the search field and the tabs, the only tab stop in the picker is the roving grid cell (one `tabindex="0"` button); the loading, error and empty states have no scroller
+- **Contract status:** confirmed (plan T40)
+- **Why it matters:** keyboard users of the picker in Firefox. mock-doc has no layout, so the specs model Firefox by treating the scroller as a tab stop unless it opts out with a negative `tabindex`
+- **Covered by:** `bds-emoji-picker.a11y.spec.ts` describe "scroll area": `'keeps the category grid scroller out of the tab order'`, `'keeps the search results scroller out of the tab order'`, `'keeps the scroller out of the tab order after switching category'`, `'keeps the scroller out of the tab order after a search that ends with a cleared query'`, `'renders no scroller while the data is loading'`, `'renders no scroller when loading failed'`, `'renders no scroller when a search has no results'`; describe "tab stops": `'leaves the first emoji as the only tab stop outside the search field and the tabs'`, `'keeps the emoji as the only tab stop after switching category'`, `'keeps the emoji as the only tab stop while showing search results'`, `'makes nothing tabbable beyond the search field and the tabs when a search has no results'`, `'detects a scroller that is not excluded from the tab order'`

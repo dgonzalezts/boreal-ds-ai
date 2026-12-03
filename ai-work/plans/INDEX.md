@@ -24,7 +24,6 @@
 | --- | --- |
 | [EOA-18870-ci-cd-pipeline-release-automation.md](./EOA-18870-ci-cd-pipeline-release-automation.md) | CI/CD Pipeline and Release Automation (work in progress) |
 | [EOA-18870-jenkins-develop-release-pipeline.md](./EOA-18870-jenkins-develop-release-pipeline.md) | Jenkins Release Pipeline on `develop`: Codebase Changes Implementation Plan |
-| [EOA-21589-bds-text-editor-v2.md](./EOA-21589-bds-text-editor-v2.md) | bds-text-editor v2 (emoji, Short URL, hardening) Implementation Plan |
 
 ## Done
 
@@ -58,6 +57,7 @@
 | [EOA-19597-bds-search-bar-virtual-suggestions.md](./EOA-19597-bds-search-bar-virtual-suggestions.md) | bds-search-bar — Real Windowed Suggestions via Shared `VirtualWindow` Implementation Plan |
 | [EOA-19635-dependency-maintenance-baseline.md](./EOA-19635-dependency-maintenance-baseline.md) | Dependency Maintenance Baseline Implementation Plan |
 | [EOA-20193-dependency-upgrades-followup.md](./EOA-20193-dependency-upgrades-followup.md) | Dependency Upgrades Follow-up Implementation Plan |
+| [EOA-21589-bds-text-editor-v2.md](./EOA-21589-bds-text-editor-v2.md) | bds-text-editor v2 (emoji, Short URL, hardening) Implementation Plan |
 | [EOA-8845-code-snippetformatter.md](./EOA-8845-code-snippetformatter.md) | Plan: Create `formatHtmlSource` Formatter |
 | [EOA-8845-plop-implementation-plan.md](./EOA-8845-plop-implementation-plan.md) | Plop.js Story Generator Implementation Plan |
 | [EOA-8845-shared-storybook-components.md](./EOA-8845-shared-storybook-components.md) | Implementation Plan: Shared Storybook Components for Boreal DS |

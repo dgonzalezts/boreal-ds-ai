@@ -1,141 +1,124 @@
 # PR Title
 
-feat(web-components): EOA-18739 add bds-text-editor component
+feat(web-components): EOA-21589 add emoji picker, short URL and keyboard support to bds-text-editor
 
 ---
 
 # PR Body
 
-> Draft PR. It targets `chore/EOA-20193_dependency-upgrades-followup_DG` and will be retargeted to `release/current` after EOA-20193 merges. Only the EOA-18739 commits are in this diff.
-
 ## Description
 
-Adds `bds-text-editor`, a form-associated plain-text composer for messages and templates. It has inline field chips, a Link tool, a hard character limit with a counter, a localizable `labels` object and an extensible toolbar slot. The value is plain text, with each field written as its token (for example `Hi {{1}}`), so it can be submitted with a native form and bound with `v-model`.
+Completes `bds-text-editor` after its first release (EOA-18739):
 
-The editing engine is raw ProseMirror, which owns only the editable area. Everything else (label, toolbar, footer, validation, form association) is composed from existing Boreal components.
+- **`bds-emoji-picker`**: a new, reusable panel with category tabs, search (English and Spanish, with or without accents) and a keyboard-navigable grid. It loads its data on first use and hides emoji the device cannot draw.
+- **Emoji tool** in the editor: opens the picker in a popover, inserts at the caret, respects the character limit.
+- **Short URL**: an optional `linkTransform` function lets the consumer shorten a link before it is inserted, with a loading state and an "Insert as is" fallback.
+- **Accessibility**: `Alt+F10` and `Esc` move focus between the text and the toolbar, a live region announces the remaining characters and the limit, and chips keep a visible border in forced-colours mode.
+- Smaller additions: `emoji-locale`, the `--bds-text-editor-max-height` custom property, and the Fields button variants checked against the design.
+
+The editor and the picker now live together under `forms/bds-text-editor/`, as `bds-date-picker` does with its calendar grid.
 
 ## Implementation Details
 
-- **Engine and value contract:** raw ProseMirror with a small schema (paragraphs, text and an atomic `field` node). The serializer and parser are plain TypeScript modules tested without a DOM. See ADRs 0020 to 0023 in `ai-docs/decisions/`.
-- **Fields:** each field has a token, a label and an optional declared `length` that counts towards `charCount`. Chips are atomic: one Backspace removes the whole chip.
-- **Limit and counter:** a hard limit enforced by a transaction filter, counted in graphemes through `Intl.Segmenter`, with a code-point fallback (Firefox below 125 and Safari below 14.1 count ZWJ emoji families and flags as several characters). Paste is reduced to plain text and truncated at the limit.
-- **Form association:** `formAssociatedMixin` and `useFormField`, with `required`, `charCount` and `customValidators` validation, `errorMessage` overriding the built-in messages, and reset to `defaultValue`.
-- **Toolbar:** `bds-toolbar` with `bds-button-group`, a Fields `bds-dropdown`, a Link `bds-popover` and a `toolbar` slot for consumer tools. `toolbar` lists tool ids in render order. A `fieldsButton` prop switches the Fields trigger between icon, text and icon with text.
-- **Localizable copy (ADR 0014):** one `labels` object with English defaults.
-- **Styling:** matches the Figma frames for Outline and Plain across default, hover, focus, active, disabled, readonly and error. Plain is specified for only 3 of the 24 frames, so the others follow the Plain rule.
-- **Shared change:** `bds-button-group` now accepts a `bds-dropdown` child (own commit, with specs).
-- **Build config:** `stencil.config.ts` declares `bds-text-editor` as its own lazy bundle (own commit), so Stencil's automatic grouping does not merge it with `bds-button`, `bds-dropdown`, `bds-popover` and the other components it uses.
+- **Picker:** `bds-search-bar`, `bds-tab-group` and a `role="grid"` table driven by `KeyboardController` (one tab stop). The emoji data is generated from `emojibase-data` by a script (`helpers/emojiManifest.ts`) and committed; the two locale files load through dynamic `import()`.
+- **Device support:** per emoji version, a canvas check hides emoji the device cannot draw, and the Flags group is dropped when regional flags render as letters. No user-agent sniffing.
+- **Editor:** the Emoji tool reuses the shared insert path. `linkTransform` runs after the URL is sanitised and the result is checked against the limit. `emojiLocale` and all new texts are `labels` keys (ADR 0014; ADR 0025 for strings with numbers).
+- **Wrapper builds:** the picker's focus code no longer relies on `componentOnReady`, which does not exist in the custom-elements build the React and Vue wrappers use. A bounded `hydrated` wait replaces it.
+- **Fixes in shared components found while building this** (each has specs):
+  - `bds-toolbar`: the roving tabindex was never set inside Stencil hosts that had not hydrated yet (`bds-text-editor`, `bds-card-header`, `bds-collapse-header`, `bds-dialog`), so every tool was its own Tab stop. It now re-syncs when items change, skips disabled buttons, and only clicks its own items on `Enter` (a dropdown inside a toolbar inserted twice in Firefox).
+  - `bds-search-bar`: `Esc` passes on when the bar has nothing to clear, so an enclosing popover closes.
+  - `bds-tab-content`: the first panel shows when tabs are set by property.
 
 ## Impact Analysis
 
-- New component. The only change to an existing component is the `bds-button-group` commit above, which stops warning for a `bds-dropdown` child and gives its trigger the joined styling. Existing buttons are unchanged.
-- Adds six `prosemirror-*` runtime dependencies to `@pxglobal/boreal-web-components`.
-- The Vue output target maps `bds-text-editor` to `v-model` through `valueChange`. React needs no change.
-- **Lockfile:** `pnpm-lock.yaml` was rewritten in pnpm 12.18's compact format by the dependency commit, so its diff is about 14,000 lines. The only content change is 10 new packages: the six `prosemirror-*` packages plus `orderedmap`, `prosemirror-transform`, `rope-sequence` and `w3c-keyname`. `package.json` in the web-components package also has cosmetic reordering and indentation fixes from the same command.
+- **New API:** `bds-emoji-picker` (`locale`, `labels`, `bdsEmojiSelect`, `setFocus()`); `bds-text-editor` gains `emojiLocale`, `linkTransform` and the label keys `insertEmoji`, `insertLinkAsIs`, `linkTransformError`, `limitReached`, `remainingCharactersSingular` and `remainingCharactersPlural`. `toolbar` already listed `emoji`; its default (`emoji,link`) now renders it.
+- **Behaviour changes in shared components:** the toolbar is one Tab stop (arrow keys move between tools) in every component that uses `bds-toolbar`; `bds-search-bar` no longer swallows `Esc` when idle.
+- **Moved files:** the editor's sources moved into `forms/bds-text-editor/bds-text-editor/`, so its deep `dist/types` path changed. No tag name or public API changed.
+- **Bundle size** (gzipped, compared with `release/current`): the editor chunk +2.5 kB; the picker 6.3 kB; the lazy emoji data 47.3 kB (English) and 40.3 kB (Spanish), loaded only when a picker mounts. ProseMirror appears only in the editor chunk, and all other chunks together changed by -0.2 kB.
+- **Wrappers:** `boreal-react` and `boreal-vue` regenerate automatically.
 
 ## Testing Conducted
 
 **Automated:**
 
-- [x] Unit tests for the core helpers (serializer, counter, plugins) and the component (basics, form, validation, events, toolbar, labels, a11y, insertion): 11 suites for the editor, 728 tests.
-- [x] Coverage of at least 80% on every new file (lines 100% on all helpers, `bds-text-editor.tsx` 100% lines and about 94% branches).
-- [x] A failure-mode catalog (`FM-TE-01` to `FM-TE-07`) with the contracts decided and covered.
-- [x] `pnpm lint` (0 errors), `pnpm test` (389 suites, 5,702 tests), `pnpm build` and `pnpm validate:all` pass.
+- [x] Full unit suite passes (407 suites, 6,638 tests at the last full run). `bds-text-editor.tsx` is at 99.7% statements, `bds-toolbar.tsx` at 100%, and the picker files at 99% or more.
+- [x] Failure-modes catalogs for the editor, the picker and `bds-toolbar` (`ai-work/testing/failure-modes/`, private scaffold remote only).
+- [x] Accessibility cases in the specs: roles, labels, keyboard, live-region rules, focus return.
+- [ ] Mutation testing: deferred (see Additional Remarks).
 
 **Manual:**
 
-- [x] Smoke QA in Chromium: required form submit and reset, chips, character limit with paste and bursts, Fields and Link tools, Enter and Esc in the link popover, real Tab order and `:focus-visible`.
-- [x] Form, limit, link and focus checks also pass in WebKit and Firefox (Playwright builds).
-- [x] Styling compared with the Figma frames at 100% in Chromium, WebKit and Firefox; computed-style comparison after the SCSS refactor shows no differences.
-- [x] `v-model` verified in both directions with `pnpm dev:pack:vue`.
-- [ ] Real IME and mobile keyboards, Safari itself, and VoiceOver or NVDA are not verified.
-
-## Bundle size and dependencies
-
-Six `prosemirror-*` packages are added as runtime dependencies of `@pxglobal/boreal-web-components`. They pull in four small transitive packages. All ten are MIT licensed, from the ProseMirror project, and have no dependencies outside the ProseMirror family. The engine choice and the alternatives considered (a rich-text framework, a from-scratch editable) are in ADR 0020 (`ai-docs/decisions/`).
-
-| Package | Version | Role |
-| --- | --- | --- |
-| `prosemirror-model`, `-state`, `-view` | ~1.25.13, ~1.4.4, ~1.42.9 | Schema, editor state and the editable view |
-| `prosemirror-history`, `-keymap`, `-commands` | ~1.5.1, ~1.2.3, ~1.7.2 | Undo and redo, key bindings, base editing commands |
-| `prosemirror-transform`, `orderedmap`, `rope-sequence`, `w3c-keyname` | transitive | Used by the six above |
-
-**Impact on the library** (measured on this branch against its base; sizes are minified gzip unless stated):
-
-- **Published package:** the JavaScript, type and manifest files in `dist` grow from 26.7 MB to 28.2 MB (+1.45 MB, +5.4%), and the `components-build` folder from 3.8 MB to 4.1 MB (+0.24 MB, +6.3%). The ten ProseMirror packages add about 2.5 MB unpacked to an install, because they are declared as dependencies like the other bundled libraries (`date-fns`, `@floating-ui/dom`, `dompurify`).
-- **Apps that use the React or Vue wrappers:** the team's October tree-shaking review found that the wrappers do not tree-shake today, so every app already pays for the whole library (about 223 to 230 KB). Until that is fixed, the editor adds about 72 to 75 KB to every React and Vue app, used or not (bundling every component entry with and without the editor gave +75 KB, about +7% in that measurement). The review's follow-ups 1 and 2 (keep `/*@__PURE__*/` in the wrapper output and add `sideEffects` to the packages) would make that cost apply only to apps that use the editor. They are outside this PR.
-- **Apps that import components directly or use the lazy loader:** nothing changes unless the editor is used. `bds-button` stays at 19.25 KB through direct import and 5.2 KB as a lazy entry, and `bds-date-picker` at 76.8 KB.
-- **When the editor is used:** ProseMirror alone is about 64 KB (208 KB raw), and `bds-text-editor` bundled on its own, with the Stencil runtime and the components it composes, is about 123 KB. The lazy entry is about 144 KB gzip (607 KB raw), larger because the published lazy entries are not minified.
-
-**Grouping effect:** Stencil's automatic grouping merged the editor with 12 components it shares dependencies with (`bds-button`, `bds-button-group`, `bds-checkbox`, `bds-divider`, `bds-dropdown`, `bds-list-menu`, `bds-list-menu-item`, `bds-popover`, `bds-text-field`, `bds-toolbar`, `bds-tooltip` and `bds-typography`) into one lazy entry, `bds-button_13`, of 860 KB raw and 197 KB gzip, so a page that used only a `bds-button` would download it instead of the 5.2 KB entry. This PR declares the editor as its own bundle in `stencil.config.ts` (`bundles: [{ components: ['bds-text-editor'] }]`), which keeps those components in their small entries and loads the editor only when used.
+- [x] Chromium, WebKit and Firefox with real key presses: the Emoji tool, the link flow, the Fields menu, chips, the picker grid, focus return, composition at the limit (Chromium).
+- [x] React and Vue through the pack apps: `value` and `v-model`, form submit and reset, the Emoji tool, `linkTransform` as a property, events once per action.
+- [x] VoiceOver for the limit announcements; the rest of the screen-reader, Safari and device checklist was run by the author.
+- [x] All four brand themes by hand: text contrast 10.5 to 14.4:1, tokens only.
+- [x] Firefox keyboard checks re-run after the last fixes (the Fields menu `Enter`, the picker grid): one chip per `Enter`, and the grid reachable from the keyboard.
 
 ## Related Changes
 
-- **boreal-docs:** story with controls and static examples (including a toolbar slot and an interactive form example) and MDX documentation.
-- **boreal-vue:** `v-model` mapping in the Vue output target.
-- **No changes to** `boreal-style-guidelines`; existing tokens are reused.
+- **boreal-docs:** the editor page and stories were rewritten (usage guidance, Short URL, keyboard map, announcements, React and Vue snippets, an "Emoji picker" section, plus a "Call methods from a ref" note for Vue). The usage section follows the "When to use it" pattern.
+- **No changes to** `boreal-style-guidelines`; tokens only.
+- ADRs 0020 to 0023 and 0025 are still marked Proposed until reviewed.
 
 ## Additional Remarks
 
-- **Design:** the field chip and the link popover are not in the Figma frame; design validated both looks. The text-only Fields trigger has no Figma design and is styled with the existing button and tokens.
-- **Docs:** the Do and Don't cards in the MDX come from the ADRs and the component, because the Notion guidance was not available. A reviewer who knows that guidance should read them. The MDX is not Prettier-clean, like two existing MDX files.
-- **Known limitations:**
-  - The `emoji` toolbar id is accepted and renders nothing yet.
-  - Built-in validation messages are English only and can be replaced with `errorMessage`.
-  - A runtime switch of `fieldsButton` back to `icon` can leave the trigger slightly wider because `bds-button` does not re-detect removed slot text.
-  - Slotted toolbar content removed after mount is not detected.
-  - The link popover hides its arrow; with the arrow on it points to the right of the Link button because `bds-popover` hardcodes its offset for start placements.
-- **Follow-ups not in this PR:** a `bds-button` accessible-name warning for text-only buttons whose text is slotted, the `bds-popover` arrow offset, `reportValidity()` not moving focus (shared `useFormField`), localizable validation messages across form components (needs an ADR for strings with numbers), the wrapper tree-shaking fixes from the team's October review (its own branch and PR).
-- **Next version:** the Emoji tool and picker, `linkTransform`, keyboard and announcement support, IME at the limit and full browser and screen reader QA.
-- **Merge message:** keep the PR title as the squash commit title.
+- **Not in this PR:** the Chromatic snapshots (they cannot run locally) and mutation testing (deferred; the unit coverage is high).
+- **Known limits (documented):** no remaining-characters announcement when the editor loads at 20 or fewer left; no `limitReached` for a truncated paste or a rejected emoji; Asian input methods at the limit are not tested (accent dead keys and mobile keyboards were); `Esc` in the text arrives with `defaultPrevented` true (ProseMirror).
+- **Known behaviour:** on the first mouse open the picker's search field takes focus once the lazy chunks and the data have loaded (about 50 to 300 ms locally); focus is never lost.
+- **Retry:** after a failed emoji download, Retry does not recover within the same page in any browser (the browser keeps the failed request); a reload does, and the docs say so. A fetch-based loader would fix it (follow-up).
+- **Follow-ups kept out of scope** (shared components, listed in `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md`): forced-colours focus ring library-wide, `bds-search-bar` `Esc` edge cases, `bds-button-group` disabled selector, `bds-text-field` input colour, the dropdown focus ring in Firefox, the border and focus-ring contrast in two themes (about 1.8:1 and 2.0:1 for the ring), and the Retry loader.
+- **Review aid:** the plan is `ai-work/plans/EOA-21589-bds-text-editor-v2.md` and the manual test plan is `ai-work/qa/test-plans/EOA-21589-bds-text-editor-v2-test-plan.md` (30 cases for the web component, each linked to the playground page); the emoji data files are generated, so review the generator, not the JSON.
+- **Target:** `develop`. The branch was cut from `release/current` (tip `2eeb04c7`); `develop` has three newer commits (EOA-18870 format baseline, `bds-voice-player`, textarea). A trial merge into `develop` has no conflicts and the diff is the same against both branches. The bundle sizes above were measured against `release/current`; the three extra commits do not touch the editor, the picker or `bds-toolbar`.
+- **Merge message:** use "Squash and merge" and keep the title above. Nothing is breaking.
 
 ## References
 
-Refs EOA-18739
-
----
+Refs EOA-21589
 
 ## Checklist
 
 ### General
 
 - [x] Follows conventional commit format: `feat(scope): TICKET-ID description`
-- [x] Ticket reference included (`Refs` EOA-18739)
-- [x] Code adheres to TypeScript strict mode, no `any` or implicit types
+- [x] Ticket reference included (`Refs` EOA-21589)
+- [x] Code adheres to TypeScript strict mode — no `any` or implicit types
 - [x] Self-reviewed code for quality, readability, and correctness
-- [x] All tests pass locally
+- [x] All tests pass locally (`.agents/scripts/with-node.sh pnpm test`)
 
-### Boreal DS: Component Standards
+### Boreal DS — Component Standards
 
-- [x] Design tokens used exclusively, no hard-coded colors, spacing, or radii
+- [x] Design tokens used exclusively — no hard-coded colors, spacing, or radii
 - [x] Component tag uses `bds-` prefix
 - [x] All props have explicit TypeScript types
-- [x] Events use bare `@Event()`
-- [x] SCSS follows the `@use` pattern
-- [x] Light DOM patterns documented
+- [x] Events use bare `@Event()` (no `bubbles`/`composed` unless required)
+- [x] SCSS follows `@use` pattern (no `@import`)
+- [x] Light DOM patterns documented if used
 
-### Boreal DS: Form Components
+### Boreal DS — Form Components
 
 - [x] Uses formAssociatedMixin for FACE boilerplate
 - [x] Implements IFormControl<T> interface
 - [x] Includes @Method() wrappers for checkValidity() and reportValidity()
+- [x] Focus delegation configured correctly
 - [x] Validation tested with built-in and custom validators
 
 ### Testing
 
-- [x] Unit test coverage of at least 80%
+- [x] Unit test coverage ≥ 80% statements
 - [x] Tests cover happy path, error cases, and edge cases
-- [ ] Accessibility verified with screen readers (accessibility tree and keyboard verified; VoiceOver and NVDA pending)
-- [ ] Manual testing completed in all supported browsers (Chromium, WebKit and Firefox done; Safari itself pending)
+- [x] Accessibility verified (keyboard navigation, screen readers)
+- [ ] Manual testing completed in all supported browsers (Safari.app run by the author; Firefox re-check pending)
 
 ### Documentation
 
 - [x] JSDoc added to all public APIs (props, events, methods)
 - [x] Storybook story created with usage examples
 - [x] Storybook MDX documentation added (usage, API, examples)
+- [ ] README updated if component API changed (not needed; no README covers the editor)
 
-### Performance and Compatibility
+### Performance & Compatibility
 
-- [x] No new console warnings or errors from the component
-- [x] Bundle size impact assessed (see Bundle size and dependencies)
+- [x] No new console warnings or errors (the 19 "No accessible name" toolbar warnings already existed)
+- [x] Bundle size impact assessed (acceptable increase)
+- [ ] Compatible across supported browsers (Chrome, Firefox, Safari, Edge) — Edge not tested
 - [x] No regression in existing functionality

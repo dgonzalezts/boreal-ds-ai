@@ -39,6 +39,7 @@ Before starting any task, read the team memory index at `.agents/memory/MEMORY.m
 - Follow `ai-docs/guidelines/storybook-patterns.md` for the two-type docs/story component rule and required MDX sections.
 - All code examples in MDX must be copy-paste ready and accurate.
 - The accessibility section in MDX must be actionable: keyboard navigation steps, ARIA roles, screen reader behaviour — not generic platitudes.
+- Load `writing-clearly-and-concisely` before writing or revising any prose (MDX text, story descriptions, argTypes descriptions, code-example comments) and apply it to every sentence. Review a page as a whole for reading order, redundancy and clarity, not only the lines you add.
 - Only document the component specified in the current task.
 
 ## Before marking any doc task complete

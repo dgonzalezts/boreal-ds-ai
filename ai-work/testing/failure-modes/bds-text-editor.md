@@ -691,6 +691,56 @@ Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-edit
 - **Why it matters:** Windows data sources and clipboards are the usual origin; the serializer and plugin specs cover parse and paste in isolation only
 - **Covered by:** `bds-text-editor.line-breaks.spec.ts` (all tests). A truncated paste is asserted only as "does not keep the text after the break" because the exact cut belongs to the paste plugin, not to this row
 
+### FM-TE-61 | A rejected `setFocus()` of the emoji picker is caught and logged
+
+- **ID:** FM-TE-61
+- **Category:** component-contract-bypass
+- **Risk:** the editor starts the picker's focus hand-off without awaiting it, so a rejection from `setFocus()` was an unhandled promise rejection (console error, and a failing test run or a crash in strict hosts); the opposite risk is swallowing it silently and hiding why focus did not move
+- **Input that reveals it:** the Emoji popover opens and the picker's `setFocus()` rejects, resolves, or returns `undefined`
+- **Observed current behavior:** `setupEmojiPicker` (`bds-text-editor.tsx` about line 986) runs `void this.focusEmojiPicker(element)`; `focusEmojiPicker` (about line 789) awaits `element.setFocus()` inside `try`/`catch` and logs `[BorealDS TextEditor]: Could not move focus into the emoji picker: <String(error)>` through the editor's `Logger.warn`, once per failing call. Nothing else happens: the picker stays rendered and the popover stays open. It is called once per created picker, not per re-render.
+- **Recommended contract:** a failing hand-off is a warning, never an exception: one warning per failing picker, with the error type and message; no warning when `setFocus()` resolves or returns `undefined`; no unhandled rejection; the popover is unaffected.
+- **Contract status:** confirmed
+- **Why it matters:** the failure is cosmetic for the user (focus stays on the tool button) but must be visible to the developer.
+- **Covered by:** `bds-text-editor.emoji-focus.spec.ts`: `'logs one warning through the editor logger with the reason'`, `'names the error type in the warning'`, `'keeps the picker rendered and the popover open'`, `'resolves focusEmojiPicker instead of rethrowing the rejection'`, `'leaves no unhandled rejection behind'`, `'warns once per picker that fails'`, `'does not warn again when the editor re-renders'`, `'logs nothing when setFocus resolves'`, `'logs nothing and does not throw when setFocus returns undefined'`, `'resolves focusEmojiPicker when setFocus returns undefined'`. Limit: the unhandled-rejection check listens on the Jest sandbox `process`, which may not receive the host's event; the `resolves` test on `focusEmojiPicker` is the reliable proof.
+
+## Focus when a toolbar change closes a tool popover (T38)
+
+### FM-TE-62 | Focus falls to `body` when a dropped tool closes the popover that held focus
+
+- **ID:** FM-TE-62
+- **Category:** race-timing
+- **Risk:** a keyboard or screen-reader user with focus inside the Link popover (URL field, Insert button) or the Emoji picker loses their place when the host drops that tool from `toolbar`: the popover closes and its content is removed, so the browser moves focus to `body` and the next Tab starts at the top of the page
+- **Input that reveals it:** open the Link (or Emoji) popover, move focus inside it, set `toolbar` to a value without that tool (`'emoji'`, `'link'`, `''`, a list with `fields` only, or both tools dropped at once)
+- **Observed current behavior:** `onToolbarChange` (`bds-text-editor.tsx` about line 339) computes `focusLost` before closing anything: the emoji tool is gone and `hasFocusWithin(this.emojiPopover)`, or the link tool is gone and `hasFocusWithin(this.linkPopover)`. It then closes the removed tools' popovers as before and calls `focusEditorLater()` once if `focusLost`, so the editor is focused after two animation frames (the same hand-off as Escape in the picker) and no `bdsBlur` is emitted. Dropping both tools at once requests one refocus, not two. `hasFocusWithin` is `popover != null && document.activeElement != null && popover.contains(document.activeElement)`
+- **Recommended contract:** as observed: focus that was inside a popover closed by a dropped tool returns to the editor; exactly one refocus per toolbar change
+- **Contract status:** confirmed (decided 2026-12-03, option 2 of T38)
+- **Why it matters:** same keyboard-trap class as FM-TE-19 and the Escape return path; losing focus to `body` is a WCAG 2.4.3 focus-order failure
+- **Covered by:** `bds-text-editor.toolbar.spec.ts`, describe "focus when the link tool is dropped from the toolbar": `'returns focus to the editor after two frames when the link tool is dropped while focus is inside its popover'`, `'requests exactly one refocus and clears it once the frames have passed'`, `'still closes the link popover once when it returns focus to the editor'`, `'emits no blur when it returns focus to the editor'`, `'returns focus to the editor when the toolbar becomes %j'`, `'attempts no editor focus when the link tool is dropped from a disabled editor'`, `'attempts no editor focus and does not throw when the link tool is dropped from a read-only editor'`; `bds-text-editor.emoji.spec.ts`, describe "focus when a tool is dropped from the toolbar": the same set for the emoji picker plus `'requests one refocus when both tools are dropped at once with focus inside the picker'` and `'requests one refocus when both tools are dropped at once with focus inside the link popover'`. Note: a read-only editor renders no toolbar, so its popover ref is already gone and no refocus is requested; only a disabled editor reaches the `isEditable` guard of `focusEditorLater`
+
+### FM-TE-63 | Focus is not stolen when it was elsewhere, or when the tool and its popover are kept
+
+- **ID:** FM-TE-63
+- **Category:** component-contract-bypass
+- **Risk:** the refocus fires for any toolbar change, pulling focus from another field the user is typing in (for example a host that rewrites `toolbar` while a sibling input has focus), or from a kept tool's popover
+- **Input that reveals it:** `toolbar` changes while `document.activeElement` is the body, the editor, an unrelated element, the tool button, or nothing; `toolbar` drops one tool while focus is inside the other tool's open popover; `toolbar` is reordered or gains a tool
+- **Observed current behavior:** `focusLost` is false unless the focused element is inside the popover of a tool that is no longer listed. The dropped tool's popover still closes (existing behaviour, FM-TE-58), the kept tool's popover is not closed, and `pendingRefocuses` stays 0, so the editor is not focused. Reordering or adding a tool closes nothing and requests no refocus
+- **Recommended contract:** as observed: a toolbar change only refocuses the editor when focus would otherwise be lost to the closing popover
+- **Contract status:** confirmed
+- **Why it matters:** stealing focus is as harmful as losing it; the guard is the whole point of checking `activeElement` rather than always refocusing
+- **Covered by:** `bds-text-editor.toolbar.spec.ts`: `'closes the link popover without taking focus when it is %s'` (body, editor, outside element, link tool button, no element), `'requests no refocus and leaves the popover open when the toolbar becomes %j and keeps the link tool'`, `'requests no refocus when the toolbar only gains a tool'`; `bds-text-editor.emoji.spec.ts`: `'closes the emoji popover without taking focus when it is %s'`, `'requests no refocus when both tools are dropped at once and focus is elsewhere'`, `'leaves the kept link popover untouched and requests no refocus when the emoji tool is dropped'`, `'leaves the kept emoji popover untouched and requests no refocus when the link tool is dropped'`, `'requests no refocus and keeps the picker open when the toolbar becomes %j and keeps the emoji tool'`, `'requests no refocus when the toolbar becomes %j and drops nothing'`
+
+### FM-TE-64 | `disabled`, `readOnly` and form-disabled deliberately leave focus alone
+
+- **ID:** FM-TE-64
+- **Category:** component-contract-bypass
+- **Risk:** a future change that adds the same refocus to `onEditableChange` would try to focus a control that is no longer editable (a no-op at best, a focus ring on a disabled editor at worst) and would differ from native controls
+- **Input that reveals it:** open the Link or Emoji popover with focus inside it, then set `disabled`, set `readOnly`, or call `formDisabledCallback(true)`
+- **Observed current behavior:** `onEditableChange` closes both popovers (FM-TE-55, FM-TE-56) and requests no refocus; focus stays wherever the browser puts it
+- **Recommended contract:** decided 2026-12-03: matches native controls, which also lose focus when they become disabled; no refocus on `disabled`, `readOnly` or form-disabled
+- **Contract status:** confirmed
+- **Why it matters:** regression guard for a decision that is easy to reverse by accident when the toolbar path is made consistent
+- **Covered by:** `bds-text-editor.toolbar.spec.ts`: `'closes the link popover without requesting a refocus when the editor becomes %s while focus is inside it'` (disabled, read-only, disabled by the form); `bds-text-editor.emoji.spec.ts`: `'closes the emoji popover without requesting a refocus when the editor becomes %s while focus is inside the picker'`
+
 ## Related component: bds-button-group
 
 ### FM-TE-60 | `bds-button-group` navigates with the selector that matched disabled buttons
