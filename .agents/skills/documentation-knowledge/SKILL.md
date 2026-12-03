@@ -16,6 +16,18 @@ Also read before writing docs:
 - `ai-docs/guidelines/storybook-patterns.md` — canonical story structure, argTypes rules, and the two-type docs/story component rule
 - `ai-docs/guidelines/jsdoc-template.md` — JSDoc on Stencil components: what to write, where, and what the CEM plugin generates automatically
 - `ai-docs/guidelines/plop-generator-learnings.md` — Plop.js story generator: critical issues, Handlebars template patterns, and common pitfalls
+- The `writing-clearly-and-concisely` skill — apply it to every sentence of prose you write (MDX text, story and `argTypes` descriptions). It covers wording only. Review the whole page as well: reading order, repeated explanations, and one term for one thing.
+
+---
+
+## Writing Claims You Can Stand Behind
+
+Docs are read as fact, so every behaviour claim needs evidence.
+
+- **Verify against the code.** Before you write what a component does, read the code path, run it in the browser, or reuse a reproduction from the playground (`packages/boreal-web-components/src/index.html`). If you cannot verify a claim, leave it out and list it in your report.
+- **Consumer text only.** No ticket IDs, version labels ("v1", "v2") or phrases such as "a later release" or "renders nothing yet". Write what the component does today.
+- **One term per thing.** Pick a name for each part (for example editing area, tool, chip) and use it on every page and in every `argTypes` description.
+- **Usage guidance.** Follow the "When to use it" row of `storybook-patterns.md`: bullet the use cases, add an optional "Avoid when:" list, and put a real pitfall in an inline `warning` Callout next to the feature it concerns. Do not build paired Do and Don't blocks.
 
 ---
 
@@ -155,6 +167,17 @@ Pattern: add a unique `id`, show complete markup, include a `<script>` block wit
 2. **Hoist it to a top-level `const` right before the story, never write it inline inside the nested `parameters` object.** Prettier indents embedded content to match its surrounding nesting depth — 5–6 levels deep inside `parameters.docs.source.code`, that indentation becomes literal leading whitespace baked into the string, rendering as visibly over-indented code in the actual Docs panel. At the top level (column 0), it formats flush-left as intended.
 
 Do not override when the prop reflects (`reflect: true`) and is primitive — the auto-generated snippet will be correct. Full rationale and a worked before/after: `ai-docs/guidelines/storybook-patterns.md` § "When `docs.source.code` is unavoidable — and how to keep it formatted".
+
+---
+
+## JavaScript-Only Properties
+
+A `@Prop()` that takes an array, object or function (`fields`, `labels`, a callback such as `linkTransform`) cannot be an HTML attribute.
+
+- Say so in its `argTypes` description: "JavaScript property only."
+- Give it no HTML attribute in the story template. Bind it with `.propName=${...}`, and use the source override above so the snippet shows the assignment.
+- Show how to set it from plain HTML, React and Vue in the MDX. Copy the framework snippets from a verified source (an existing page, or a run through the pack pipelines), not from memory.
+- Set it on a callback prop the same way. The prop table shows its type in `table.type.summary`, for example `(url: string) => Promise<string>`.
 
 ---
 

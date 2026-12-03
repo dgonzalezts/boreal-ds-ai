@@ -2,7 +2,7 @@
 
 Created 2026-11-19 with the component specs (EOA-18739 T8), audited against `bds-text-editor.tsx` at `14e14297`, not against the plan's list. The core helper specs (serializer, counter, plugins) predate this file and are not re-audited here.
 
-Spec files: `packages/boreal-web-components/src/components/forms/bds-text-editor/bds-text-editor/__test__/bds-text-editor.{basics,a11y,events,form,validation,toolbar,labels,insertion,emoji,emoji-reset,link-transform}.spec.ts`. Rows FM-TE-15 to FM-TE-26 (the Emoji tool) were added on 2026-12-01 after a cold audit of `bds-text-editor.tsx` (`handleEmoji*`, `renderEmojiTool`, `renderEmojiPopover`, `setupEmojiPicker`, `syncEmojiAnchor`, the `emojiOpen` resets in `onEditableChange` and `onToolbarChange`), not from the plan's list. Rows FM-TE-30 to FM-TE-38 (the `linkTransform` prop) were added on 2026-12-01 after a cold audit of the uncommitted `insertLink`, `submitLink`, `runLinkTransform`, `resetLinkTransform`, `handleLinkInsertAsIs` and `focusLinkField` code.
+Spec files: `packages/boreal-web-components/src/components/forms/bds-text-editor/bds-text-editor/__test__/bds-text-editor.{basics,a11y,events,form,validation,toolbar,labels,insertion,emoji,emoji-reset,link-transform,line-breaks}.spec.ts`. Rows FM-TE-15 to FM-TE-26 (the Emoji tool) were added on 2026-12-01 after a cold audit of `bds-text-editor.tsx` (`handleEmoji*`, `renderEmojiTool`, `renderEmojiPopover`, `setupEmojiPicker`, `syncEmojiAnchor`, the `emojiOpen` resets in `onEditableChange` and `onToolbarChange`), not from the plan's list. Rows FM-TE-30 to FM-TE-38 (the `linkTransform` prop) were added on 2026-12-01 after a cold audit of the uncommitted `insertLink`, `submitLink`, `runLinkTransform`, `resetLinkTransform`, `handleLinkInsertAsIs` and `focusLinkField` code. Rows FM-TE-39 to FM-TE-60 (T11 keyboard, return path and announcements, forced colours, T32 effect at editor level, T31 and the `\r\n` value paths) were added on 2026-12-02 after a cold audit of `handleToolbarShortcut`, `handleToolbarEscape`, `toolbarItems`, `hasExpandedTool`, `attachKeyboard`, `trackRemaining`, `announceLimitReached`, `closeLinkPopover` and `normalizeValue` at `2cf1506d` plus the uncommitted T31 change.
 
 ---
 
@@ -428,3 +428,279 @@ Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-edit
 - **Recommended contract:** (a) accept concurrent calls; (b) close the popover
 - **Contract status:** confirmed
 - **Why it matters:** (a) cost and side effects of consumer code; (b) consistency with the existing contract for a disabled editor. Only the confirmed part, that the transform is not called and nothing is inserted, has a test: `bds-text-editor.link-transform.spec.ts`: `'does not call the transform when the editor is disabled'` and `'closes the link popover when the editor is disabled at submit time'`
+
+## Toolbar keyboard access (T11)
+
+### FM-TE-39 | Alt+F10 from the editable focuses the first enabled toolbar control
+
+- **ID:** FM-TE-39
+- **Category:** component-contract-bypass
+- **Risk:** a keyboard user cannot reach the toolbar, or the shortcut moves focus while the editor cannot use it (disabled, read-only, no tools), or the browser's own Alt+F10 is swallowed for nothing
+- **Input that reveals it:** Alt+F10 keydown on the editable with the default toolbar; the same with `disabled`, `readOnly`, `toolbar=""`, a slotted tool that is `disabled`, F10 without Alt, Alt+F9, Ctrl+F10, and from the link URL input
+- **Observed current behavior:** `handleToolbarShortcut` (`bds-text-editor.tsx`) calls `rovingTabindex(items, 0)` and `preventDefault()` only when the target is inside the editable and `toolbarItems` is not empty; `toolbarItems` is empty when the editor is not editable or has no toolbar element; items inside `bds-list-menu`, `bds-popover` or `[hidden]` are dropped; the first item gets `tabindex="0"` and `focus()`, the others `-1`, even when another item held the tab stop
+- **Recommended contract:** as observed; when nothing can be focused the key is left alone
+- **Contract status:** confirmed
+- **Why it matters:** WCAG 2.1.1; the shortcut is the only keyboard route into the toolbar from the text
+- **Covered by:** `bds-text-editor.a11y.spec.ts`, describe "toolbar keyboard access" > "Alt+F10 from the editable" (all tests)
+
+### FM-TE-40 | A built-in tool disabled by the host is still treated as an enabled control
+
+- **ID:** FM-TE-40
+- **Category:** component-contract-bypass
+- **Risk:** at the character limit the Emoji tool is disabled and is the first control, yet it kept the toolbar's only `tabindex="0"`. Tab could not enter the toolbar, and Alt+F10 set `tabindex="0"` on a disabled native button so focus went nowhere
+- **Input that reveals it:** mount with `charCount: 2, value: 'ab'` and the default toolbar (Emoji first), real `bds-toolbar` and `bds-button`; press Alt+F10 on the editable; the same at `bds-toolbar` level with a disabled `bds-button` first
+- **Observed current behavior:** `bds-button` does not reflect `disabled`, so the old selector clause `bds-button:not([disabled]) button` matched the inner `<button disabled>`. Fixed on 2026-12-02: `TEXT_EDITOR_TOOLBAR_ITEM_SELECTOR` and `ITEM_SELECTOR` in `bds-toolbar.tsx` are now `button:not([disabled]), input:not([disabled]), a[href], [role="button"]`. Now the disabled control gets no `tabindex` and the first enabled control holds the only `0`. Remaining observation: when the limit is reached after load, the Emoji button keeps the `tabindex="0"` it already had (the sync only touches enabled items), so a disabled button still carries a stale `0` next to the enabled holder; browsers skip a disabled button, so there is one effective Tab stop
+- **Recommended contract:** the first enabled control gets focus and the tab stop (T11 acceptance criterion: "first enabled toolbar control"); a disabled control never receives the roving `tabindex`
+- **Contract status:** confirmed
+- **Why it matters:** the tool at the limit is exactly when the user most needs the other tools; the defect also affected `bds-toolbar` on its own
+- **Covered by:** `bds-text-editor.a11y.spec.ts`: `'gives the only tab stop to the first enabled tool when the Emoji tool is disabled by the character limit'`, `'focuses the first enabled tool when the Emoji tool is disabled by the character limit'`, `'focuses the first enabled tool when the character limit is reached after the editor loaded'`; `bds-toolbar.roving-tabindex.spec.ts`, describe "bds-button items" (disabled first, no tabindex on a disabled button, all enabled, all disabled, holder disabled later). Five of these fail against the old selector (checked by restoring it temporarily)
+
+### FM-TE-41 | Alt+F10 and Escape return from the toolbar to the editable
+
+- **ID:** FM-TE-41
+- **Category:** component-contract-bypass
+- **Risk:** keyboard focus is trapped in the toolbar, or moved into a disabled editor, or the key leaks to the page (an enclosing dialog closes on the same Escape)
+- **Input that reveals it:** Alt+F10 and Escape keydown on each toolbar control and on a slotted tool; the same with the editor disabled
+- **Observed current behavior:** both keys call `preventDefault()` and `stopPropagation()` and `returnToEditor()`, which calls `adapter.focus()` only when `isEditable`; the roving tab stop is not changed
+- **Recommended contract:** as observed (user decision 2026-12-01, option 3)
+- **Contract status:** confirmed
+- **Why it matters:** WCAG 2.1.2 (no keyboard trap); an enclosing `bds-modal` must not see the key
+- **Covered by:** `bds-text-editor.a11y.spec.ts`, describes "Alt+F10 from a toolbar control" and "Escape from a toolbar control" (the tests that return focus, prevent the default, stop the event and skip a disabled editor)
+
+### FM-TE-42 | Escape is left alone when it belongs to something else
+
+- **ID:** FM-TE-42
+- **Category:** equivalence
+- **Risk:** Escape returns focus to the text while the Fields menu or a tool popover is open, so the menu stays open, or the picker/link handlers run twice, or Escape inside the text is swallowed
+- **Input that reveals it:** Escape on a control while the Emoji, Link or Fields trigger has `aria-expanded="true"`; with `aria-expanded="false"`; with `aria-expanded="true"` on an element outside the toolbar; Escape in the editable; Escape in the emoji picker; Escape in the link URL input
+- **Observed current behavior:** `hasExpandedTool` looks for `[aria-expanded="true"]` anywhere inside the toolbar (any tool, not only the focused one) and then the host handler returns without touching the event; targets outside the toolbar (editable, picker, link form) are ignored by the host handler, so `handleEmojiKeyDown` and `handleLinkKeyDown` run alone: `closePopover` once, focus back after two frames, nothing synchronous
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** an open menu or popover must close first (T11 acceptance criterion); Escape in the text keeps its own meaning (upstream calls `preventDefault`, documented for T15)
+- **Covered by:** `bds-text-editor.a11y.spec.ts`: describe "Escape from a toolbar control" (`it.each` "leaves Escape alone while %s is expanded", "leaves Escape alone while the Fields menu trigger is expanded", "returns focus again once the expanded tool collapses", "ignores an expanded element outside the toolbar") and describe "Escape elsewhere in the editor". Escape inside the emoji picker is also covered by `bds-text-editor.emoji.spec.ts`, describe "Escape in the picker"
+
+### FM-TE-43 | The keyboard listener is attached in the capture phase and follows the connection
+
+- **ID:** FM-TE-43
+- **Category:** race-timing
+- **Risk:** a toolbar control or an enclosing component handles Escape or Alt+F10 first; the listener keeps firing on a removed editor or is missing or duplicated after the editor moves in the DOM
+- **Input that reveals it:** mount, remove, re-append; disable and enable
+- **Observed current behavior:** `attachKeyboard` calls `keyboard.attach(this.el, { capture: true })` from `componentDidLoad` and, after a reconnect, from `connectedCallback` only when the editable host exists and the adapter is gone; `disconnectedCallback` calls `keyboard.detach()`; a prop change does not attach again
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** the capture phase is what lets the host stop the key before a control or an enclosing dialog sees it
+- **Covered by:** `bds-text-editor.a11y.spec.ts`, describe "toolbar keyboard access" > "keyboard listener lifecycle". Not asserted by behaviour: Stencil's `mock-doc` ignores both the `capture` option (listeners fire in bubble order) and the `AbortSignal` (a removed listener keeps firing), so the tests spy on `KeyboardController.attach` and `detach` instead; the real capture and detach behaviour is covered by the manual test
+
+### FM-TE-44 | Emoji tool opens from the keyboard
+
+- **ID:** FM-TE-44
+- **Category:** equivalence
+- **Risk:** a keyboard user cannot open the picker, or Enter/Space toggle twice, or a disabled tool opens
+- **Input that reveals it:** Enter and Space keydown on the `bds-button` host and on its inner button (real `bds-button`); keyup; other keys; the limit reached; a disabled editor
+- **Observed current behavior:** `bds-button` emits `bdsClick` on Enter or Space keydown through its own `KeyboardController`, the editor's `handleEmojiToggle` toggles only the emoji popover; no toggle on keyup, other keys, `disabled` or the limit. The `bdsClick` is emitted in a microtask, so a spec must await before asserting
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** WCAG 2.1.1
+- **Covered by:** `bds-text-editor.emoji.spec.ts`, describe "opening from the keyboard". Focus returning after a pick or Escape was already covered by describes "picking an emoji" and "Escape in the picker"
+
+### FM-TE-45 | Roving tab stop at the editor level (the `bds-toolbar` fix)
+
+- **ID:** FM-TE-45
+- **Category:** race-timing
+- **Risk:** each tool is a separate Tab stop (or none is), because the toolbar resolved its items inside a host that had not hydrated and inherited `visibility:hidden`
+- **Input that reveals it:** mount with the real toolbar; stub `getComputedStyle` so every node inside the editor computes `visibility:hidden`
+- **Observed current behavior:** exactly one control has `tabindex="0"` and the other `-1`, also under the inherited-hidden stub; against the toolbar before commit 2cf1506d the same mount leaves both controls without a `tabindex` (checked by swapping the old source in temporarily)
+- **Recommended contract:** exactly one `tabindex="0"` after load
+- **Contract status:** confirmed
+- **Why it matters:** WCAG 2.4.3; one Tab stop per toolbar
+- **Covered by:** `bds-text-editor.a11y.spec.ts`: `'leaves exactly one toolbar control with tabindex 0'`, `'keeps exactly one tab stop while the host is not hydrated and its visibility is inherited as hidden'`. Not coverable at the editor level: the re-sync when a tool is added later (`mock-doc` has no `MutationObserver`); `bds-toolbar.roving-tabindex.spec.ts` covers it
+
+## Live region (T11)
+
+### FM-TE-46 | Live region markup
+
+- **ID:** FM-TE-46
+- **Category:** null-empty
+- **Risk:** announcements are not spoken (`aria-live` missing or `assertive`), are read in pieces (`aria-atomic` missing), or are visible
+- **Input that reveals it:** mount in each state (default, with footer, disabled, read-only)
+- **Observed current behavior:** a `div.bds-text-editor__sr-only` with `aria-live="polite"` and `aria-atomic="true"` is the last child of the host, after the footer, always rendered and empty at rest
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** assistive technology only reports changes inside a region that already exists
+- **Covered by:** `bds-text-editor.a11y.spec.ts`, describe "live region" > "markup"
+
+### FM-TE-47 | Remaining-characters announcement: threshold, wording, once
+
+- **ID:** FM-TE-47
+- **Category:** boundary
+- **Risk:** the message is spoken on every key, never, at 21 instead of 20, with the wrong plural, or twice
+- **Input that reveals it:** `charCount: 40`; typing to 19, 20, 35, 39 and 40 characters in one edit; typing 40 characters one at a time; `charCount` 0
+- **Observed current behavior:** `trackRemaining(true)` announces `${remaining} ${word}` when `remaining <= 20`, the editor is armed, `remaining >= 0` and the text is not empty; the singular word is used for exactly 1 and the plural for 0 and every other number; after the announcement the editor is disarmed, so typing through the threshold gives exactly one announcement; no limit gives none
+- **Recommended contract:** as observed (ADR 0025)
+- **Contract status:** confirmed
+- **Why it matters:** per-keystroke announcements are noise; the wording is localised through two keys
+- **Covered by:** `bds-text-editor.a11y.spec.ts`, describe "live region" > "remaining characters" (threshold, jump, singular, zero, "announces the threshold once while typing one character at a time up to the limit", the two no-limit tests, `insertText`). Not tested on its own: the `currentCharCount > 0` guard, because no sequence of edits reaches it (disarming makes `remaining <= 20` with an armed editor impossible at zero characters)
+
+### FM-TE-48 | The announcement clears and re-arms
+
+- **ID:** FM-TE-48
+- **Category:** race-timing
+- **Risk:** a stale message stays in the region and is read again; the threshold is announced only once per session
+- **Input that reveals it:** cross the threshold, then edit once more; delete back above 20 remaining and cross again; stay at or below 20
+- **Observed current behavior:** every accepted edit (`handleDocChange(false)`) first empties `announcement`, then `trackRemaining(true)` may set a new one; going back above 20 remaining re-arms; staying at or below 20 does not announce again
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** a region that is never emptied cannot announce the same text again
+- **Covered by:** `bds-text-editor.a11y.spec.ts`: `'clears the announcement on the next accepted edit'`, `'clears the announcement when the next accepted edit deletes text'`, `'announces again after the count went back above 20 remaining and crossed again'`, `'does not announce again when the count stays at or below 20 remaining'`
+
+### FM-TE-49 | Nothing is announced for changes the user did not make
+
+- **ID:** FM-TE-49
+- **Category:** equivalence
+- **Risk:** a screen reader announces a count on page load, on a model update or on a form reset, which is noise the user did not cause
+- **Input that reveals it:** mount at or below 20 remaining; set `value`, lower `charCount`, set `fields` (a chip counts as its declared length), `formResetCallback`, `formStateRestoreCallback`, each crossing the threshold
+- **Observed current behavior:** `onValueChange`, `onFieldsChange`, `onLimitOptionsChange` and `componentWillLoad` call `trackRemaining(false)`, which updates the armed flag and never announces; `handleDocChange(true)` (external transaction) does the same
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** only user edits are announced (T11 acceptance criterion)
+- **Covered by:** `bds-text-editor.a11y.spec.ts`, describe "live region" > "changes that come from outside the editor"
+
+### FM-TE-50 | The limit-reached announcement
+
+- **ID:** FM-TE-50
+- **Category:** boundary
+- **Risk:** a blind user keeps typing into a full editor with no feedback, or hears the message on every blocked key, or hears it when no limit exists
+- **Input that reveals it:** `charCount: 5`, value `abcde`, type `f`; type a four-character chunk over a three-character text; a deletion at the limit; repeated rejected inputs; an accepted edit between two rejections; `announceLimitReached` with `charCount` 0
+- **Observed current behavior:** the limit plugin's `onLimitBlocked` sets `announcement` to `labels.limitReached` when a transaction is rejected and `charCount > 0`; a second rejected input sets the same string again, which does not re-render the region (checked with a render spy); the next accepted edit clears it, so a later rejection announces again; deletions are never rejected
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** the only non-visual signal that input is being dropped
+- **Covered by:** `bds-text-editor.a11y.spec.ts`, describe "live region" > "limit reached" (all tests)
+
+### FM-TE-51 | The remaining-characters announcement is silent for an editor that starts at or below 20 remaining
+
+- **ID:** FM-TE-51
+- **Category:** race-timing
+- **Risk:** an editor that loads with 30 of 40 characters, or whose `value` is set from outside to 35, never announces "5 characters left" while the user types towards the limit; the user hears nothing until `limitReached` at the limit
+- **Input that reveals it:** `charCount: 40`, `value` of 30 characters, then type; or set `el.value` to 35 characters, then type
+- **Observed current behavior:** `trackRemaining(false)` disarms the editor when the load or the external change is already at or below 20 remaining, and only going back above 20 re-arms it, so the first typed characters announce nothing
+- **Recommended contract:** decided: keep as is (2026-12-02); document in the editor MDX. The threshold is announced only when the user crosses it (option a); option (b), announcing on the first edit after a load or external change at or below 20 remaining, was not taken
+- **Contract status:** decided: keep as is (2026-12-02); document in the editor MDX
+- **Why it matters:** edit forms that load saved drafts near the limit are the common case; the user asked only for "no announcement on load or external changes", which both options respect
+- **Covered by:** none; the behaviour is documented, not pinned by a test
+
+### FM-TE-52 | Limit feedback for inputs that do not go through the editing keys
+
+- **ID:** FM-TE-52
+- **Category:** component-contract-bypass
+- **Risk:** a paste that is cut at the limit, an emoji pick that does not fit, `insertText` and `insertField` calls that return `false`, and a link that is too long end silently for a non-visual user (the link shows a visible error, the others nothing)
+- **Input that reveals it:** paste more text than the space left; pick an emoji at the limit; call `insertText` with text that does not fit
+- **Observed current behavior:** `announceLimitReached` runs only from the limit plugin's `filterTransaction` rejection; `buildPasteTransaction` truncates and dispatches an accepted transaction, and `insert()` returns `false` before dispatching, so none of these announce (known gap recorded in the T11 status)
+- **Recommended contract:** decided: keep as is (2026-12-02); document in the editor MDX. These paths stay silent (option a); announcing a truncated paste or a rejected emoji pick (option b) was not taken
+- **Contract status:** decided: keep as is (2026-12-02); document in the editor MDX
+- **Why it matters:** the paste case is the likeliest way to hit the limit with large text
+- **Covered by:** none; the behaviour is documented, not pinned by a test
+
+### FM-TE-53 | Announcement texts are localisable
+
+- **ID:** FM-TE-53
+- **Category:** equivalence
+- **Risk:** English text for non-English consumers, a partial override that blanks the other keys, a plural built from the wrong key
+- **Input that reveals it:** `labels` with all three keys (Spanish), with one key, with none, set after mount, cleared
+- **Observed current behavior:** `mergedLabels` merges the overrides over `DEFAULT_TEXT_EDITOR_LABELS` at announcement time; `formatRemaining` picks the singular key for exactly 1 and the plural key otherwise; an announcement already shown is not rewritten when `labels` changes
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** ADR 0025
+- **Covered by:** `bds-text-editor.labels.spec.ts`, describe "announcements" (all tests)
+
+## Forced colours (T11)
+
+### FM-TE-54 | Chips keep a visible border under forced colours
+
+- **ID:** FM-TE-54
+- **Category:** boundary
+- **Risk:** under Windows High Contrast the chip border disappears, so a chip cannot be told from the text
+- **Input that reveals it:** `@media (forced-colors: active)` on a document with a chip, selected and not selected
+- **Observed current behavior:** `bds-text-editor.scss` sets `border: 1px solid CanvasText` on the chip and `border-color: Highlight` plus an outline on `.ProseMirror-selectednode` inside the forced-colours block (added in commit 10d2cc7f)
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** WCAG 1.4.11
+- **Covered by:** none in specs, on purpose. A spec runs without any stylesheet and without a forced-colours media state, so only a text match on the SCSS file would be possible, which tests the source text and not the rendering. The check stays in the manual test (DevTools forced-colours emulation, T11) and T16/T18
+
+## Link popover when the editor stops being editable (T31)
+
+### FM-TE-55 | The open link popover closes and its state is discarded
+
+- **ID:** FM-TE-55
+- **Category:** component-contract-bypass
+- **Risk:** the URL form stays open and usable on a disabled or read-only editor (found by the T10 browser QA), or a URL and an error typed before reappear when the editor is enabled again
+- **Input that reveals it:** open the link popover (`bdsOpen`), type a URL, trigger an error, then set `disabled`, `readOnly` or the form disabled state
+- **Observed current behavior:** `onEditableChange` calls `closeLinkPopover()`, which resets the transform state, and only when the popover is open clears `linkUrl` and `linkError` and calls `closePopover()` on the link popover once; the emoji popover is not touched; no focus request is made; a popover that was never opened or that the user already closed is not closed again; `linkOpen` is set by `bdsOpen` and cleared by `bdsClose`; becoming editable again does not close anything; a second disable without a new open does not close again; a reopened popover closes again
+- **Recommended contract:** as observed (the plan's T31 proposal)
+- **Contract status:** confirmed
+- **Why it matters:** parity with the emoji popover (T9, FM-TE-29)
+- **Covered by:** `bds-text-editor.toolbar.spec.ts`, describe "link popover when the editor stops being editable" (the `it.each` over disabled, read-only and form-disabled, and the editable-again, twice, reopened tests)
+
+### FM-TE-56 | A pending or failed transform when the editor stops being editable
+
+- **ID:** FM-TE-56
+- **Category:** race-timing
+- **Risk:** a transform that resolves after the editor was disabled inserts text into it, or an "Insert as is" fallback from before survives and can be used after re-enabling
+- **Input that reveals it:** pending transform then `disabled` or `readOnly`, then resolve or reject; failed transform with the fallback button shown, then `disabled`, then enable
+- **Observed current behavior:** `closeLinkPopover` always runs `resetLinkTransform`, which clears `linkFallbackUrl` and `linkTransformFailed` and, when pending, increments `linkRequest` and clears `linkPending`; the late result is ignored by the `request !== this.linkRequest` guard, so nothing is inserted and `closePopover` is not called again; the fallback button is gone after re-enabling
+- **Recommended contract:** as observed
+- **Contract status:** confirmed
+- **Why it matters:** the editor must never change while it is not editable
+- **Covered by:** `bds-text-editor.link-transform.spec.ts`, describe "the editor stops being editable" (all tests); the older "stale results" `it.each` for disabled and read-only keeps covering the no-open case
+
+### FM-TE-57 | A submit that settles after the editor became disabled closes the popover a second time
+
+- **ID:** FM-TE-57
+- **Category:** race-timing
+- **Risk:** none visible: `closePopover` on a closed `bds-popover` is a no-op. A spec that fires `bdsOpen` before the sanitise call sees two `closePopover` calls where a spec that does not fire it sees one
+- **Input that reveals it:** `bdsOpen`, type a URL, click Insert with a deferred sanitiser, disable the editor, release the sanitiser
+- **Observed current behavior:** the first call comes from `closeLinkPopover` (the popover is open); the second from `insertLink`, which closes the popover when the editor is not editable
+- **Recommended contract:** as observed, because the second close is idempotent and `insertLink` is also the path of the submit-while-disabled contract (FM-TE-38 part b). The test asserts the two calls deliberately (task instruction)
+- **Contract status:** confirmed
+- **Why it matters:** a future change that removes one of the closes must update the test knowingly; `linkOpen` is not reset by the second close because the real `bdsClose` event does that
+- **Covered by:** `bds-text-editor.toolbar.spec.ts`: `'closes the popover when the editor is disabled and again when the pending submit settles'`
+
+### FM-TE-58 | Dropping the link tool while its popover is open or a transform is pending
+
+- **ID:** FM-TE-58
+- **Category:** race-timing
+- **Risk:** removing `link` from `toolbar` while the popover was open or a transform was pending left `linkOpen`, `linkUrl` and the pending transform alive, so the late result was inserted into the text although the popover was gone and the old URL reappeared when the tool came back
+- **Input that reveals it:** open the link popover, submit with a deferred transform, set `toolbar = 'emoji'`, resolve the transform, then set `toolbar = 'emoji,link'`
+- **Observed current behavior:** fixed on 2026-12-02: `onToolbarChange` calls `closeLinkPopover()` when `link` is no longer listed (the emoji tool already worked this way). It resets the transform state (`linkRequest` +1, pending, failure and fallback cleared), and when the popover was open clears `linkUrl` and `linkError` and calls `closePopover()` once. The late result or rejection inserts nothing and shows no failure; a popover that was never opened or already closed is not closed; a toolbar that keeps `link` (any order, any other tools) changes nothing, the pending transform still inserts its result; dropping `link` again after reopening closes again
+- **Recommended contract:** as observed (treat dropping the link tool like the editor becoming non-editable, FM-TE-55 and FM-TE-56)
+- **Contract status:** confirmed
+- **Why it matters:** a text insertion the user can no longer see or cancel; same class as FM-TE-19
+- **Covered by:** `bds-text-editor.toolbar.spec.ts`, describe "link popover when the link tool is dropped from the toolbar" (all tests) and `'does not close the popover again when the editor stops being editable after the link tool was dropped'`; `bds-text-editor.link-transform.spec.ts`, describe "the link tool is dropped from the toolbar" (all tests). Removing the new line from `onToolbarChange` fails 14 of them
+
+## Line breaks (v1 gap)
+
+### FM-TE-59 | `\r\n` is normalised on every value path at component level
+
+- **ID:** FM-TE-59
+- **Category:** equivalence
+- **Risk:** a value with Windows line breaks produces two paragraph breaks per line, an empty paragraph between lines, a `\r` in the submitted value, or a longer character count
+- **Input that reveals it:** `\r\n` (and a lone `\r`) in the `value` prop at mount, a later `value` change, `defaultValue`, form reset, form state restore, `insertText` and a paste event
+- **Observed current behavior:** `normalizeLineBreaks` (`/\r\n?/g` to `\n`) runs in `componentWillLoad`, `onValueChange` (which rewrites the prop and re-enters the watcher, so `valueChange` fires once with the normalised value), `formResetCallback`, and in `parse` for the insertion and paste builders; every path gives one paragraph per line and the serialised `value` contains `\n` only; each break counts as one character towards `charCount`
+- **Recommended contract:** as observed (a lone `\r` is a line break too, as in the serializer)
+- **Contract status:** confirmed
+- **Why it matters:** Windows data sources and clipboards are the usual origin; the serializer and plugin specs cover parse and paste in isolation only
+- **Covered by:** `bds-text-editor.line-breaks.spec.ts` (all tests). A truncated paste is asserted only as "does not keep the text after the break" because the exact cut belongs to the paste plugin, not to this row
+
+## Related component: bds-button-group
+
+### FM-TE-60 | `bds-button-group` navigates with the selector that matched disabled buttons
+
+- **ID:** FM-TE-60
+- **Category:** component-contract-bypass
+- **Risk:** inside a `bds-button-group` (role `toolbar`, not nested in another toolbar) arrow-key navigation can land on, or start from, a `bds-button` whose inner `<button>` is disabled, because the group still uses `bds-button:not([disabled]) button`, the selector FM-TE-40 removed from `bds-toolbar` and the editor. `bds-button` does not reflect `disabled`, so the host never has the attribute
+- **Input that reveals it:** `bds-button-group` with a disabled `bds-button` among enabled ones; arrow keys, Home and End
+- **Observed current behavior:** `_setupKeyboard` in `actions/bds-button-group/bds-button-group.tsx` (about line 125) passes `items: 'bds-button:not([disabled]) button'` to `setLinearNavigation`; `bds-button-group-keyboard.spec.ts` builds the same selector in its own helper, so it cannot see the difference. Not changed and not tested (out of scope of this task)
+- **Recommended contract:** pending. Options: (a) use `button:not([disabled])`, as `bds-toolbar` now does; (b) keep it and treat a disabled button as a stop that navigation skips by another rule
+- **Contract status:** pending-decision
+- **Why it matters:** the editor's own button groups (`bds-button-group` with `variant="plain"`) sit inside `bds-toolbar`, so the group's keyboard setup is skipped there (`closest('[role="toolbar"]')`); the defect shows only for standalone groups
+- **Covered by:** none; no test is written until ruled

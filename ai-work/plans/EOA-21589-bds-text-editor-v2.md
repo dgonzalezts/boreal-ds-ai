@@ -76,18 +76,18 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T8 Picker unit tests | done |
 | T9 Editor Emoji tool | done, committed (520b14c4, 5d2f2ca1); parity and recheck in T16 |
 | T10 Editor Short URL (`linkTransform`) | done, committed (4ee4380a, 05e30ffe); parity in T16; consumer docs in T15 |
-| T11 Editor accessibility extras (unblocked: ADR 0025 accepted) | pending |
-| T12 IME composition at the limit | pending |
-| T13 Editor unit tests for v2 additions | pending (emoji and short url specs done early in T9 and T10) |
-| T14 JSDoc audit (both components) | pending |
+| T11 Editor accessibility extras (unblocked: ADR 0025 accepted) | done (commit 10d2cc7f); Safari.app and React/Vue parity in T16 |
+| T12 IME composition at the limit | re-scoped into T16 (decision 2026-12-02, verify only) |
+| T13 Editor unit tests for v2 additions | done (commit 4a5adc74); composition specs depend on T16 |
+| T14 JSDoc audit (both components) | done (commit 21efe5e9) |
 | T15 Complete stories and MDX (both components) | pending |
 | T16 Full QA: browsers, React/Vue parity, screen readers | pending |
 | T17 Bundle verification | pending |
 | T18 Chromatic in all four brand themes | pending |
 | T19 Consolidated mutation testing (v1 and v2 units) | pending |
-| T20 Editor `--bds-text-editor-max-height` custom property | pending |
-| T21 Editor typed-text colour aligned with `bds-text-field` | pending |
-| T22 Editor text-only Fields button look | pending |
+| T20 Editor `--bds-text-editor-max-height` custom property | done (commit ec1b6490) |
+| T21 Editor typed-text colour aligned with `bds-text-field` | done (commit 3735b26f; decision 2026-12-02: keep) |
+| T22 Editor text-only Fields button look | done, no change needed |
 | T23 Relocate the editor and picker into one `bds-text-editor` family folder | done |
 | T24 `bds-tab-content` initial active state from the tab's properties | done |
 | T25 `bds-search-bar` consumes Escape only when it has something to do (before T9) | done (commits cdc704f5, 4b4401ac, 8d047151, ca645d18) |
@@ -96,7 +96,10 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T28 Picker fixes from the unit-test audit (blank labels, tab stop reset, empty picker) | in progress (tab stop browser-verified; two browser tests left) |
 | T29 `bds-search-bar` first Escape swallowed after the text is deleted by hand | pending (decision) |
 | T30 `bds-search-bar` inner popover events bubble out; Escape `defaultPrevented` in items mode | pending (decision) |
-| T31 Link popover stays open when the editor is disabled or read-only | pending (decision) |
+| T31 Link popover stays open when the editor is disabled or read-only | done (commit 5e75f1e0) |
+| T34 `bds-text-field` input has no `color` rule and renders black (T21 finding) | pending (decision) |
+| T33 `bds-button-group` keyboard selector treats a disabled button as enabled (FM-TE-60) | pending (decision) |
+| T32 `bds-toolbar` roving tabindex missing inside Stencil hosts (editor, card, collapse, dialog) | done (commit 2cf1506d) |
 
 ---
 
@@ -364,7 +367,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 11: Editor accessibility extras
 
-**Status:** pending
+**Status:** done (2026-12-01), commit 10d2cc7f. Implemented with `onLimitBlocked` added to `helpers/plugins/limit.ts` and two spec fixtures updated. Manual test passed: Chromium and Playwright WebKit (QA subagent) and VoiceOver (user). Design: one capture-phase `KeyboardController` on the host; `Esc` from a toolbar control returns to the text unless an `[aria-expanded="true"]` element exists in the toolbar. Not covered: a truncated paste does not announce `limitReached`; `insertText` and `insertField` return `false` silently. Not verified: Safari.app, a Spanish singular in WebKit, `bds-modal` as the parent; React and Vue parity moves to T16. Observations: ProseMirror calls `preventDefault` on `Esc` in the text (upstream; the event still bubbles; document in T15); 19 "No accessible name found" warnings from the toolbar's `bds-button` hosts, probably older than T11 (check against the base in T16).
 **Executor:** @frontend-subagent, @qa-subagent (manual test)
 **Files:** `bds-text-editor.tsx`, `bds-text-editor.scss` (modify)
 
@@ -390,18 +393,17 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 12: IME composition at the limit
 
-**Status:** pending
-**Executor:** @qa-subagent (verification), @frontend-subagent (fix if needed)
+**Status:** re-scoped into T16 (decision, user, 2026-12-02). No separate implementation task. Reason: the product has no multilingual requirement, the company's languages are non-Asian and RTL is out of scope, so CJK composition is an edge case. The realistic cases are dead keys (accents on Spanish and French layouts) and mobile keyboard composition at the limit, which T16 verifies. CJK is best-effort and untested; T15 states this.
+**Executor:** @qa-subagent (verification inside T16), @frontend-subagent (fix only if the check fails)
 **Files:** `helpers/plugins/limit.ts` (modify only if needed)
 
-**Acceptance criteria:**
+**Acceptance criteria (carried into T16):**
 
-- Compose Japanese and Chinese input (Chromium CDP `Input.imeSetComposition`, plus a real OS input method in Safari by hand) at the limit, in Chromium, Firefox and WebKit.
-- If rejecting mid-composition breaks the composition, change the limit plugin: allow composition transactions, then trim to the limit at `compositionend` with an `external` transaction.
-- Record the result in this task's status line.
-
-**Manual test _(required — not waveable)_:**
-- [ ] Given 2 characters left, when a 4-character Japanese word is composed, then composition completes and the text ends at the limit. Pass: no stuck composition, and the count equals the limit.
+- Chromium: CDP `Input.imeSetComposition` at 2 characters left, with a multi-character composition and its commit.
+- macOS Chrome and Safari: at 1 and at 0 characters left, type "é" with Option+E then E.
+- Mobile (only when a real device is available): type a word that crosses the limit.
+- Pass: no stuck or duplicated composition text, no text lost beyond what the limit blocks, and the value never ends above `charCount`. The `tooLong` validator is the safety net.
+- If a check fails, log a new task and fix as follows: allow composition transactions, then trim to the limit at `compositionend` with an `external` transaction.
 
 **Commit:** `fix(web-components): EOA-21589 keep ime composition working at the text editor limit` (only if changed)
 
@@ -415,7 +417,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 - **`toolbar` (done in T9 and T10, see the files above):** the emoji tool renders when listed, inserts at the cursor, closes and refocuses, and is disabled at the limit. `linkTransform` success, pending loading, rejection with "Insert as is", and too-long after the transform.
 - **`a11y`:** `Alt+F10` target; live-region messages at the threshold and the limit, announced once; new `labels` keys `limitReached` and remaining-characters override correctly (`insertEmoji`, `linkTransformError` and `insertLinkAsIs` are done).
-- **`plugins`:** composition handling per T12's outcome.
+- **`plugins`:** composition handling only if T16's check leads to a change.
 - **v1 gap (carried over):** `\r\n` is normalised on every value path at component level. Cover the `value` prop at mount, a later `value` change, `defaultValue`, form reset, `insertText` and paste, each asserting one paragraph break per `\r\n` and the serialised `value` containing `\n` only. The serializer and plugin specs already cover parse and paste in isolation; the component-level paths have no spec.
 - **Keyboard:** (the Escape and refocus paths of the Emoji tool are done) the Emoji button opens with `Enter` or `Space`; focus returns to the editor after a pick or `Esc`; the return path from the toolbar (T11).
 - **Failure-modes catalog:** extend `ai-work/testing/failure-modes/bds-text-editor.md` for what remains (announcements, composition, keyboard, return path); the emoji tool and `linkTransform` rows exist.
@@ -427,7 +429,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 14: JSDoc audit (both components)
 
-**Status:** pending
+**Status:** done (commit 21efe5e9). Only the two component `.tsx` files changed. Per-key JSDoc on the `types/` interfaces was tried and reverted (user decision, 2026-12-02: option 3); the label keys are listed in the `labels` prop description. Left for T15: the live-region announcement rules, the `linkTransform` contract details (overlapping calls, no cancellation, what discards a pending result), the keyboard maps, the `Esc` `defaultPrevented` note, FM-TE-51 and FM-TE-52 (keep as is, document), and which events `insertText` and `insertField` trigger.
 **Executor:** @frontend-subagent
 **Files:** `bds-text-editor.tsx`, `bds-emoji-picker.tsx` (modify)
 
@@ -446,7 +448,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 **Status:** pending
 **Executor:** @documentation-subagent
-**Files:** `apps/boreal-docs/src/stories/forms/bds-text-editor/*` (modify), `apps/boreal-docs/src/stories/forms/bds-emoji-picker/*` (create)
+**Files:** `apps/boreal-docs/src/stories/forms/bds-text-editor/*` (modify). Decision (user, 2026-12-02): the picker has no docs folder of its own; its stories and its MDX section live under `bds-text-editor` (title `Forms/Text Editor`), as `bds-date-picker` does for `bds-calendar-grid`. Phase 1 proposal accepted with its recommendations for D1 to D8; the usage guidelines use option 1 ("When to use it" and "Avoid when", with inline warning callouts). The documentation subagent loads the `writing-clearly-and-concisely` skill.
 
 **Acceptance criteria:**
 
@@ -458,9 +460,10 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
   - It is a JS property only (no attribute), so React and Vue set it as a property; show both snippets. Document the `linkTransformError` and `insertLinkAsIs` labels.
   - The playground and story use a fake `https://sho.rt/x` that does not resolve; say so.
 - **Editor MDX:** the full sections from the design (usage, how to use, value format, counter rules, keyboard map including `Alt+F10`, React and Vue snippets).
-- **Picker:** a story and MDX for standalone use in a `bds-popover`, `bdsEmojiSelect`, locale, and a contributor note on regenerating the datasets.
+- **Picker:** stories in the editor's stories file and an "Emoji picker" section in the editor MDX, for standalone use in a `bds-popover`, `bdsEmojiSelect`, locale, labels (per-story `argTypes` override because `labels` collides with the editor's), and a short contributor note on regenerating the datasets.
 - **Picker keyboard map:** arrow keys move cell by cell, `Home`/`End` go to the start and end of the row, `Ctrl+Home`/`Ctrl+End` to the first and last emoji, `Enter` and `Space` pick, the tab bar arrows switch category with `Home`/`End` jumping to the first and last tab, `Esc` and `Tab` as decided in the editor's popover, and the search field's Clear button as a tab stop before the grid.
 - **Regenerating the emoji data (contributor note in the picker MDX):** the datasets are generated by hand. After bumping `emojibase-data`, run `pnpm exec tsx src/components/forms/bds-text-editor/bds-emoji-picker/helpers/emojiManifest.ts` from `packages/boreal-web-components`, check the output is committed unformatted (the folder is in `.prettierignore`), and record the new gzipped sizes. New emoji are missing until this is done. Also document that the picker hides emoji the device cannot render, with the limits (a two-form check by emoji version, hidden when canvas reads are blocked is avoided by a control emoji).
+- **Editor MDX note:** composition (IME) at the character limit is verified for accent dead keys and mobile keyboards; Asian-language input methods are not tested.
 - Every claim is checked against the code.
 
 **Manual test _(required — not waveable)_:** Run `pnpm dev:docs`. Pass: renders without console errors, and the snippets are correct.
@@ -487,6 +490,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
   - A real OS or mobile IME and Safari.app (the IME part is T12).
   - React and Vue wrappers in a browser through the pack pipelines.
 - Defects are logged as new tasks.
+- **Carried over from T12 (re-scoped):** the composition-at-the-limit checks listed in T12 (CDP composition in Chromium, dead keys on macOS Chrome and Safari, a mobile device if available).
 - **Carried over from T9:** a Chromium recheck of the three T9 fixes (the editor disabled while the emoji popover is open leaves no empty popover; focus lands in the picker's search field after a successful Retry; the inner popover events `bdsClickIn`, `bdsClickOut` and `bdsVisibilityUpdate` never reach the editor host), the WebKit Retry that does not recover after a failed dynamic import (check in Safari.app too), and the React and Vue parity of the Emoji tool.
 
 **Manual test (required):**
@@ -544,7 +548,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 20: Editor `--bds-text-editor-max-height` custom property
 
-**Status:** pending
+**Status:** done (commit ec1b6490). Browser-verified: 212px by default with 30 lines, 120px with `--bds-text-editor-max-height: 120px`, both scroll.
 **Executor:** @frontend-subagent
 **Files:** `bds-text-editor.scss` (modify)
 
@@ -562,7 +566,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 21: Editor typed-text colour aligned with `bds-text-field`
 
-**Status:** pending
+**Status:** done (commit 3735b26f). Decision (user, 2026-12-02): keep. The editor's text and caret use `--boreal-text-default`, equal to the `bds-text-field` shell in all four themes. Finding: the `bds-text-field` `<input>` has no `color` rule and computes `rgb(0,0,0)` in every theme, so the actual typed text differs from the editor's (engage `rgb(39,42,47)`); logged as T34.
 **Executor:** @frontend-subagent
 **Files:** `bds-text-editor.scss` (modify)
 
@@ -579,7 +583,7 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 22: Editor text-only Fields button look
 
-**Status:** pending
+**Status:** done, no change needed. `renderFieldsTool` already matches: `icon` is icon then chevron, `text` is "Fields" then chevron without the icon, `icon-text` is icon, text, chevron, with a 4px `bds-button` gap in all three (engage, computed layout).
 **Executor:** @frontend-subagent, @qa-subagent (manual test)
 **Files:** `bds-text-editor.tsx`, `bds-text-editor.scss` (modify only if the look differs)
 
@@ -698,4 +702,32 @@ Playground: T5's scenarios plus a picker inside a `bds-popover`.
 
 ### Task 31: Link popover stays open when the editor is disabled or read-only
 
-**Status:** pending (needs the user's decision). Found by the T10 browser QA (Chromium, 2026-12-01). With the link popover open, setting `disabled` on the editor leaves the popover open (`aria-hidden="false"`, URL field visible). It also happens with no transform, so it comes from the v1 link flow; the emoji popover got the same fix in T9 (`closeEmojiPicker()`). Proposed fix: close the link popover in `onEditableChange` when it is open, with a spec and a catalog row. Scope is one small method and its tests.
+**Status:** done (user approved 2026-12-02; commit 5e75f1e0, with the same fix applied when `link` is dropped from `toolbar`, FM-TE-58). Browser-verified in Chromium. Original report: Found by the T10 browser QA (Chromium, 2026-12-01). With the link popover open, setting `disabled` on the editor leaves the popover open (`aria-hidden="false"`, URL field visible). It also happens with no transform, so it comes from the v1 link flow; the emoji popover got the same fix in T9 (`closeEmojiPicker()`). Proposed fix: close the link popover in `onEditableChange` when it is open, with a spec and a catalog row. Scope is one small method and its tests.
+
+### Task 32: `bds-toolbar` roving tabindex missing inside Stencil hosts
+
+**Status:** done (commit 2cf1506d, 91 toolbar tests, 100% coverage of `bds-toolbar.tsx`; manual test passed in Chromium, tabindex also in WebKit; 20 Storybook stories unchanged). The observer also watches `style` and `class` so an item revealed by CSS joins the set (found by QA). Known gap: an item with its own `visibility:hidden` inside an inherited-hidden toolbar is kept. Decision (user, 2026-12-02): fix it in `bds-toolbar`, not in the editor. Root cause (QA-confirmed, partially): `bds-toolbar` resolves its items once in `componentDidLoad`, and its item filter drops any item whose ancestors compute `visibility:hidden`. Inside a Stencil host that has not hydrated yet (`bds-text-editor`, `bds-card-header`, `bds-collapse-header`, `bds-dialog` header), the inherited `hidden` filters out every item, so no item gets a `tabindex` and each tool is a separate Tab stop. Storybook toolbars sit in plain `div`s, so the filter passes and they work. A toolbar revealed after load also never re-initialises. Pre-existing from v1 (filter added in 590c86f0, EOA-14928). Playground reproduction: the "bds-toolbar: single Tab stop" section in `index.html` (not committed).
+**Executor:** @frontend-subagent (fix), @testing-subagent (specs), @qa-subagent (manual test)
+**Files:** `src/components/layouts/bds-toolbar/bds-toolbar/bds-toolbar.tsx` and its specs (modify)
+
+**Acceptance criteria:**
+
+- Items hidden only by an inherited `visibility:hidden` from an unhydrated ancestor are not filtered out; items that are genuinely hidden (`display:none` or hidden on themselves) still are.
+- The roving tabindex is re-synchronised when the toolbar's items change or appear later (slot or DOM changes, a toolbar revealed after load, a `toolbar` or `fields` change in the editor), keeping exactly one `tabindex="0"` and never moving focus.
+- Specs cover the hidden-parent case and the re-sync.
+
+**Manual test _(required — not waveable)_:**
+- [x] Given the playground section, then the Tab order is Before, Insert emoji, editable, After and each toolbar has exactly one tabindex 0. Pass: Chromium.
+- [x] Given `bds-card-header`, `bds-collapse-header` and `bds-dialog` headers, then each toolbar is one Tab stop. Pass: Chromium.
+- [x] Given the 20 Storybook toolbar stories, then they are unchanged. Pass: same tabindex and Tab order as before the fix.
+- [x] Given "Add tool" in the playground, then the new tool joins the roving set. Pass: one tabindex 0.
+
+**Commit:** `fix(web-components): EOA-21589 keep bds-toolbar roving tabindex inside unhydrated hosts`
+
+### Task 33: `bds-button-group` keyboard selector treats a disabled button as enabled
+
+**Status:** pending (needs the user's decision). Found by the T13 audit (catalog row FM-TE-60). `bds-button-group.tsx` passes `items: 'bds-button:not([disabled]) button'` to `setLinearNavigation`. `bds-button` does not reflect `disabled` on its host, so a disabled button's inner `<button disabled>` still matches. This is the selector T32 removed from `bds-toolbar` and the editor (commit c7e5c5ca). Only standalone groups are affected, because a group inside a toolbar skips its own keyboard setup. Proposed fix: the same selector change, with a spec (its keyboard spec builds the same selector in a helper, so it cannot see the defect).
+
+### Task 34: `bds-text-field` input has no `color` rule
+
+**Status:** pending (needs the user's decision). Found by the T21 browser check. The `<input class="bds-text-field__control">` has no `color` rule in the shared `form-field-control` mixin, so it renders the browser default `rgb(0,0,0)` in every theme, while the shell colour is `--boreal-text-default`. Proposed fix: `color: inherit` in the shared control mixin, which affects every component that uses it and needs its own review and visual pass (Chromatic).

@@ -1214,11 +1214,11 @@ High-level, navigable documentation for non-technical teams complements Storyboo
 | Section                     | Content                                                                  |
 | --------------------------- | -------------------------------------------------------------------------- |
 | **Overview**                | 2–3 sentence description and primary purpose                             |
-| **When to Use**             | ✅ / ❌ scenarios, pointing to alternative components for the ❌ cases    |
+| **When to Use**             | Use cases and an "Avoid when" list, pointing to the alternative components |
 | **Design Rationale**        | Why the component exists; UX principles; accessibility considerations    |
 | **Live Preview**            | Embedded Storybook iframe                                                 |
 | **Variants**                | Purpose, usage, and example label for each variant                       |
-| **Usage Guidelines**        | Do's and don'ts                                                           |
+| **Usage Guidelines**        | Guidance beside the feature it concerns; an inline warning for each real pitfall |
 | **Accessibility**           | Keyboard navigation, screen reader behavior, focus management, WCAG level |
 | **Technical Documentation** | Link to the full Storybook API page + quick props/events/slots reference |
 | **Related Components**      | Cross-references                                                          |
