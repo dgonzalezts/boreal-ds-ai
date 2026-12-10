@@ -245,6 +245,39 @@ The dedicated "JSDoc audit" task (Task Granularity step 5/13) additionally re-re
 - **"Why" belongs in the plan, not the doc.** Rationale, edge-case handling, and cross-references to other props' behavior are exactly the kind of detail `feedback_no_why_comments_tightened.md` (team memory) already excludes from source — JSDoc is not an exception to that just because it's a doc comment instead of a `//` comment.
 - **Applies at scaffold time, not just audit time.** Since `required-jsdoc` fires at declaration, don't defer this rule to the audit task's acceptance criteria alone — the scaffold/implementation task that first declares the member is where the violation is actually introduced.
 
+## Modern Web Guidance Gate (Mandatory)
+
+Implementers do not run the `modern-web-guidance` skill themselves; the planner does it once, at plan time, so each task carries only a short result instead of loading the skill per task.
+
+### Applying the gate
+
+Run this once per plan, after the ticket brief and before authoring tasks, if any task introduces or changes HTML/CSS/DOM/client-side JS behavior (popovers, dialogs, focus or keyboard handling, scroll or animation, forms, positioning, accessibility patterns). Skip it for tasks that are types-only, tests-only, docs-only, build/CI, or pure token or copy changes, and set the plan header's `Modern Web Guidance Gate` line to `not applicable`; otherwise set it to `applied`.
+
+1. List the distinct platform capabilities the plan needs, one per search.
+2. For each, check `ai-docs/guidelines/modern-web-patterns.md`. Use a matching entry as is unless it is stale per that file's rules.
+3. For topics with no usable entry, load the `modern-web-guidance` skill and run `search` then `retrieve` (2–5 word capability queries, no framework or component names).
+4. Filter every retrieved guide against the Browser Support floor in `apps/boreal-docs/src/stories/welcome.mdx`. Where the guide's Baseline default exceeds the floor, record the guide's fallback, or "surface to human" if none exists. Do not silently adopt it.
+5. Append or refresh an entry in `ai-docs/guidelines/modern-web-patterns.md` for every guide retrieved.
+6. Reference the result from each affected task (below).
+
+### Task shape
+
+Place this block in the affected implementation task, above the acceptance criteria:
+
+```markdown
+**Modern web guidance:**
+
+- Pattern: <capability> — guide `<id>` (digest entry: "<heading>")
+- Floor decision: <Baseline widely available | use fallback: <name> | surface to human>
+```
+
+### Rules that make the gate actually bite
+
+- **Reference, don't paste.** The task names the guide ID and digest heading; it never copies the guide body, which keeps task prompts small.
+- **The floor wins over the guide.** The guide assumes Baseline widely available; this project's documented floor is stricter. A guide that needs a feature outside the floor requires an explicit fallback or human decision recorded in the task.
+- **Project rules win over guide examples.** Adaptations such as the `as any` casts the skill suggests are not allowed here (no `any`); the task states the typed alternative.
+- **Do not run `legacy-scan`.** It is for modernization audits, not plan-time guidance.
+
 ## Plan Document Header
 
 **Every plan MUST start with this header:**
@@ -268,6 +301,8 @@ created: YYYY-MM-DD # date this plan was written
 **Architecture:** [2-3 sentences about approach]
 
 **Tech Stack:** [Key technologies/libraries]
+
+**Modern Web Guidance Gate:** [not applicable | applied — see "Modern web guidance" blocks in affected tasks]
 
 ---
 
@@ -334,6 +369,8 @@ Implementation and its unit tests are always **separate tasks** — matching `Ta
 - `exact/path/to/existing.ts` (modify)
 
 _(If this task produces SCSS/CSS or otherwise changes rendered appearance, insert the Figma research pass block here — see Figma Research Gate for Styling Tasks.)_
+
+_(If this task introduces or changes HTML/CSS/DOM/client-side JS behavior covered by the Modern Web Guidance Gate, insert the Modern web guidance block here.)_
 
 **Acceptance criteria:**
 
@@ -455,6 +492,7 @@ If a mutant survivor reveals a genuine gap in an earlier task's test coverage, c
 - Every styling task carries a Figma research pass enumerating region × interaction state × modifier state, authored at plan time — never left for the implementer to discover reactively
 - Every integration task (one that modifies existing behavior with real callers) carries an integration research pass covering call sites, API-boundary cases, and default/empty-state decisions, authored at plan time — `executing-plans`' live grounding check is a safety net for drift, not a substitute for this
 - Every task declaring a new `@Prop`/`@Event`/`@Method` carries the JSDoc brevity/content acceptance-criteria bullet — 1–2 sentences, consumer-facing only, never internal wiring — applied at the scaffold/implementation task itself, not deferred to the later JSDoc-audit task
+- Every plan that introduces or changes web-platform behavior runs the Modern Web Guidance Gate once at plan time; affected tasks reference guide IDs and digest entries in `ai-docs/guidelines/modern-web-patterns.md`, filtered against the Browser Support floor — never pasted guide bodies
 - Pixel values written into plan prose are unconfirmed by default; mark them so and require a re-pull
 - DRY, YAGNI, TDD, frequent commits per task
 

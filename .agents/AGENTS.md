@@ -25,6 +25,7 @@ Read the index before starting any component or infrastructure task: `.agents/me
 - **No secrets**: never read, write, or modify `*.env` / `.env.*` files without explicit user permission.
 - **Component tokens**: use `var(--boreal-*)` exclusively — no hard-coded colours, spacing, or radii.
 - **Component prefix**: all web component tags use the `bds-[name]` prefix.
+- **Browser Support**: Chrome/Edge ≥ 79, Firefox ≥ 67, Safari ≥ 14 (no iOS Safari), as documented in `apps/boreal-docs/src/stories/welcome.mdx`. Do not use any HTML/CSS/JS feature outside that floor unless it is feature-detected with a graceful fallback; if no reasonable fallback exists, surface it to the human instead of shipping it. Never add polyfills or external dependencies for this. `modern-web-guidance` output is subject to this floor, not its Baseline-widely-available default.
 
 ---
 
