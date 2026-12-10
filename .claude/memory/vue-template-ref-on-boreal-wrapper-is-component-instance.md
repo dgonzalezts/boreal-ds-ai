@@ -1,0 +1,1 @@
+../../.agents/memory/vue-template-ref-on-boreal-wrapper-is-component-instance.md

@@ -1,0 +1,1 @@
+../../.agents/memory/stencil-parent-hydrated-after-child-visibility-hidden.md

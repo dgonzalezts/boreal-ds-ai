@@ -1,0 +1,1 @@
+../../.agents/memory/browser-qa-playwright-caret-click-and-host-quirks.md

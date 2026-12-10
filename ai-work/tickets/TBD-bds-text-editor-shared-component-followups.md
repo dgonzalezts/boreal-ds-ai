@@ -4,7 +4,7 @@
 **Source plans:** `ai-work/plans/EOA-18739-bds-text-editor-v1.md` (tasks T12, T14, T15, T17, T18, T19, T20) and `ai-work/plans/EOA-21589-bds-text-editor-v2.md` (tasks T27, T29, T30, T33, T34)
 **Suggested project:** EOA · type: Task · components: `bds-button`, `bds-popover`, `bds-dropdown`, `bds-button-group`, `bds-toolbar`, `bds-search-bar`, `bds-text-field`, `bds-calendar-grid`, shared `useFormField`, `KeyboardController` and the `bds-focus-ring` mixin
 
-**Status (2026-12-03):** open, kept local on purpose (no Jira ticket yet). Nothing in §1 to §4, §6 and §7 was fixed by the EOA-18739 merge (`55cb2f08` on `release/current`). §5 was fixed in EOA-21589 (`2cf1506d`). §8 to §13 were found while building v2.
+**Status (2026-12-03):** open, kept local on purpose (no Jira ticket yet). Nothing in §1 to §4, §6 and §7 was fixed by the EOA-18739 merge (`55cb2f08` on `release/current`). §5 was fixed in EOA-21589 (`2cf1506d`). §8 to §13 were found while building v2. §19 was found in the v3 spike (2026-12-04) and waits on `aria-pressed` forwarding in `bds-button`.
 **Overlaps:** §6 and §10 are the same component (`bds-button-group`); decide them together with §4. §13 and §8 both touch the shared keyboard and focus utilities. §3 re-enables the link popover arrow in `bds-text-editor` once fixed (remove `LINK_POPOVER_OPTIONS`). §4 and §5 share the keyboard handling of `bds-button-group` and `bds-toolbar`; decide them together. §6 is why the editor builds its toolbar group per render (`group-${index}-${tools}` keys).
 
 ## Jira fields (copy when creating)
@@ -150,8 +150,20 @@ Retry cannot recover in the same page after the emoji data download fails, in Ch
 - **AC:** after a failed download and a restored network, Retry loads the picker in the same page in all three browsers, in the raw, React and Vue builds; specs for the loader's retry; no extra request on the success path.
 - Effort: medium. Priority: low (an uncommon failure; a reload works).
 
-## 18. Chromatic snapshots and mutation testing for the editor and the picker (dropped or deferred in EOA-21589)
+## 18. Chromatic snapshots and mutation testing for the editor and the picker (closed here on 2026-12-04)
+
+**Status (2026-12-04):** nothing left in this draft. Mutation testing moved to the v3 ticket `ai-work/tickets/TBD-bds-text-editor-v3.md`. The Chromatic snapshots were dropped (decision, user): they have to run in the CI/CD pipeline, which is not available for this work. The text below is kept as the record.
+
+**Re-scoped (2026-12-09, user):** v3 phase 1 (EOA-22368, task T21) runs Stryker on the five helper units only. `bds-text-editor.tsx`, `bds-emoji-picker.tsx` and `bds-toolbar.tsx` are dropped from mutation testing: a run on `bds-text-editor.tsx` alone was 1,149 mutants, several hours, and it swapped the 18 GB machine (measured 2026-12-07). Baseline scores: `counter.ts` 86.96%, `limit.ts` 100%, `plain-paste.ts` 91.23%, `serializer.ts` 96.1% (`ai-work/qa/mutation-reports/mutation-bds-text-editor-EOA-22368-baseline.md`).
 
 - **Chromatic in all four brand themes (was v2 T18, dropped 2026-12-02):** it cannot run locally. EOA-21589 replaced it with a manual four-theme check (test plan case TC-29). **AC:** snapshots of every editor state and the picker in engage, connect, protect and proximus, reviewed and accepted.
 - **Mutation testing (was v2 T19, deferred to v3 on 2026-12-02):** resource-heavy, and the unit coverage is already high (99.7% statements on `bds-text-editor.tsx`, 100% on `bds-toolbar.tsx`). Only temporary hand mutations were run (ten on the editor, six on the T38 change, five on the toolbar, plus the helper and `focusEmojiPicker` checks), and all of them failed at least one test. **AC:** Stryker on `serializer.ts`, `counter.ts`, `plugins/limit.ts`, `plugins/plain-paste.ts`, `emojiSearch.ts`, `bds-text-editor.tsx`, `bds-emoji-picker.tsx` and `bds-toolbar.tsx`, with a score of at least 90% per unit and the survivors closed in the existing specs.
 - Effort: medium (mutation), small (snapshots, once Chromatic is available). Priority: low.
+
+## 19. `bds-toolbar` text-formatting stories: unnamed buttons with no pressed state (found in the v3 spike, 2026-12-04)
+
+The "Text formatting toolbar" (`TextFormattingBar`) and "Rich content editor toolbar" (`RichContentEditorToolbar`) stories in `apps/boreal-docs/src/stories/layouts/bds-toolbar/bds-toolbar.stories.ts` set `aria-label` and `aria-pressed` on the `bds-button` host, but `bds-button` passes only its `label` prop to the inner `<button>`. In the published Storybook (checked 2026-12-04) the Bold button's inner `<button>` has no `aria-label`, no `aria-pressed` and no text, and the "No accessible name found" warning fires 10 times on the page. The "pressed" Align left button (`color="primary"`) looks like the others. The divider is a local `div` with a hard-coded fallback colour instead of `bds-divider`, and the story's JSDoc lists a font-size spin input and a night-mode toggle that the markup does not render.
+
+- **Depends on:** `bds-button` forwarding host `aria-pressed` to its inner button, planned for phase 1 of `bds-text-editor` v3 (`ai-work/tickets/TBD-bds-text-editor-v3.md`; decided 2026-12-04). Once it ships, the stories' existing `aria-pressed` works as written; `bds-button` gets no pressed variant, so the visible state stays the story's own styling.
+- **AC:** both stories name icon buttons with `label`, and `aria-pressed` reaches the inner button; no "No accessible name found" warning on the page; the pressed buttons look pressed (story-local style, or drop the misleading `color="primary"`); dividers use `bds-divider`; the JSDoc matches the markup.
+- Effort: small. Priority: low (docs only; pick up after the forwarding ships).

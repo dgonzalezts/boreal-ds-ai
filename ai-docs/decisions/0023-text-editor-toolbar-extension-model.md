@@ -1,7 +1,8 @@
 # ADR 0023 — Toolbar extension model for bds-text-editor
 
 **Date:** 2026-11-17
-**Status:** Proposed (EOA-18739)
+**Status:** Accepted (EOA-18739, 2026-12-04; checked against the code shipped in EOA-18739 and EOA-21589)
+**Amended by:** ADR 0026 (2026-12-04): built-in tools declare the formats they are allowed in (ids not allowed in the current format are ignored with a warning); new ids `bold`, `italic`, `strikethrough`, `code`; tools with an on/off state set `aria-pressed` on their `bds-button`; a per-format default `toolbar`. The three-layer model is unchanged.
 
 ---
 
@@ -79,3 +80,15 @@ Adopt **Option C**.
 - **The engine can change** (for example, a major ProseMirror upgrade) without breaking consumers, because nothing engine-specific is public.
 - **Growth goes through the design system:** a capability that slotted tools cannot express with the existing methods (for example, wrapping the selection) needs a new method or a built-in tool. This trade-off is intended.
 - **Reusable pattern:** this layering (declarative built-ins, data hooks, a slot, narrow imperative methods) is the recommended pattern for future composite components with toolbars.
+
+---
+
+## Implementation check (2026-12-04)
+
+Checked against `feat/EOA-21589-bds-text-editor-v2`. The decision holds:
+
+- **Built-in tools:** `toolbar` defaults to `'emoji,link'`; `emoji`, `link`, `fields` and `|` render in the order listed; Fields hides itself when `fields` is empty. The `emoji` tool, accepted but empty in v1, shipped in v2 (EOA-21589) with no change to the default.
+- **Unknown ids:** ignored, with a warning through the shared `Logger`, which calls `console.warn` in every build, not only in development.
+- **Hooks:** `fields`, `linkTransform` (shipped in v2) and `labels`, as decided. Two presentation props were added that are not behaviour hooks: `fieldsButton` (how the Fields button looks) and `emojiLocale` (the picker's data and category names).
+- **Slot and methods:** `slot="toolbar"` renders after the built-in tools and is hidden while the editor is read-only. `insertText`, `insertField` and `setFocus` exist as decided, and both insert methods return `false` when nothing is inserted.
+- **Encapsulation:** no ProseMirror object reaches the public API (see ADR 0020's check).

@@ -3,7 +3,8 @@
 **Severity:** Low
 **Priority:** P3
 **Type:** Accessibility
-**Status:** Open
+**Status:** Fixed
+**Fixed in:** commit "fix(web-components): EOA-22368 give each bds-tooltip a unique content id" (2026-12-09)
 **Component(s):** `bds-tooltip` (consumed by `bds-typography` info tooltips and other components)
 **Found during:** EOA-21149 manual QA of `bds-textarea` (TC-ACC-002)
 **Introduced by:** Pre-existing in `bds-tooltip`; not introduced by the `bds-textarea` PR
@@ -88,3 +89,14 @@ Tests still needed: mount two tooltips and assert their ids differ and each trig
 - Related: `2026-11-30-bds-typography-bug-001.md` also removes a bogus `aria-describedby` from the typography info span.
 - Related older report: `EOA-10062-bds-tooltip-bug-001.md` (tooltip anchoring).
 - Regression: No (pre-existing).
+- Found again on 2026-12-09 during manual QA of the `bds-text-editor` mark tools: each editor adds four tooltip-bearing buttons, so every `aria-describedby` resolved to the first tooltip on the page.
+
+---
+
+## Resolution
+
+Applied the suggested fix in `bds-tooltip.tsx`: a readonly per-instance `_contentId = createId('bds-tooltip-content')`, used as the content element `id` and in the trigger's `aria-describedby`. The id is created once per instance, so it is stable across re-renders. Nothing in the component or the anchored mixin removes `aria-describedby`, so no teardown change was needed.
+
+Tests in `bds-tooltip-keyboard.spec.ts`: the existing assertion now compares the trigger reference with the rendered id; two new specs mount two tooltips (ids differ, each trigger references its own) and re-render one (id and reference unchanged). The uniqueness spec was confirmed to fail with the id hardcoded back.
+
+Verification: `bds-tooltip` folder 5 suites / 59 tests; consumers (`bds-typography`, `bds-textarea`, `bds-text-editor` with emoji-picker, `bds-table`, `bds-button` and their sub-components) 70 suites / 2,332 tests, no assertion changes. No other reference to the literal id exists in `packages/` or `apps/` (the remaining `tooltip-content` hits are the `part` name and CSS classes). Not yet re-verified in a browser; check Chromium and WebKit with the reproduction steps above.

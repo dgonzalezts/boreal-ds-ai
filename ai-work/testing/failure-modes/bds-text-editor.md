@@ -271,9 +271,10 @@ Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-edit
 - **Risk:** the tool is disabled by the limit, but a popover that is already open stays open, and the pick that follows is rejected
 - **Input that reveals it:** open the popover, then fill the text to `charCount` from the app (`el.value = ...`) or lower `charCount`
 - **Observed current behavior:** nothing closes the popover when the button becomes disabled; the next pick fails to fit and then closes the popover and refocuses (FM-TE-22)
-- **Recommended contract:** pending. Options: (a) leave the popover open and let the pick close it (today); (b) close it as soon as no room is left
-- **Contract status:** pending-decision
-- **Why it matters:** the user can see a pick do nothing; no test is written until ruled
+- **Recommended contract:** (a) leave the popover open; the pick that does not fit is rejected, then closes the popover and refocuses the editor (FM-TE-22). Option (b), closing it as soon as no room is left, was rejected
+- **Contract status:** confirmed (decision, user, 2026-12-04)
+- **Why it matters:** the user can see a pick do nothing; the rejected pick still closes the popover and returns focus
+- **Covered by:** none yet; the spec is in the scope of the v3 ticket (`ai-work/tickets/TBD-bds-text-editor-v3.md`)
 
 ### FM-TE-26 | A pick event with a missing detail
 
@@ -282,9 +283,10 @@ Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-edit
 - **Risk:** `handleEmojiSelect` reads `event.detail.emoji` before any guard; a `bdsEmojiSelect` without a `detail` throws a `TypeError` and leaves the popover open
 - **Input that reveals it:** `new CustomEvent('bdsEmojiSelect', { bubbles: true })` on the picker (a stand-in for a future picker or a consumer replacing it)
 - **Observed current behavior:** throws before `closePopover`; a detail whose `emoji` is `undefined` is rejected by `insertPlainText` and the popover closes
-- **Recommended contract:** pending. Options: (a) as today, the real picker always sends a detail; (b) guard the detail, treat it as a rejected insert, close and refocus
-- **Contract status:** pending-decision
-- **Why it matters:** only reachable with a non-conforming picker; no test is written until ruled
+- **Recommended contract:** (a) as today: no guard. The editor renders its own `bds-emoji-picker`, which always sends a detail, and consumers cannot replace it. Option (b), guarding the detail, was rejected. Revisit if the editor ever accepts a consumer-supplied picker
+- **Contract status:** confirmed (decision, user, 2026-12-04)
+- **Why it matters:** only reachable with a non-conforming picker, which the editor does not allow today
+- **Covered by:** none; no spec, because the input cannot occur with the picker the editor renders
 
 ### FM-TE-27 | Both tool popovers open at once
 
@@ -751,6 +753,6 @@ Environment notes that shaped `bds-text-editor.emoji.spec.ts` and `bds-text-edit
 - **Input that reveals it:** `bds-button-group` with a disabled `bds-button` among enabled ones; arrow keys, Home and End
 - **Observed current behavior:** `_setupKeyboard` in `actions/bds-button-group/bds-button-group.tsx` (about line 125) passes `items: 'bds-button:not([disabled]) button'` to `setLinearNavigation`; `bds-button-group-keyboard.spec.ts` builds the same selector in its own helper, so it cannot see the difference. Not changed and not tested (out of scope of this task)
 - **Recommended contract:** pending. Options: (a) use `button:not([disabled])`, as `bds-toolbar` now does; (b) keep it and treat a disabled button as a stop that navigation skips by another rule
-- **Contract status:** pending-decision
+- **Contract status:** pending-decision. The decision and the fix are tracked in `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` §10, outside the editor's scope (2026-12-04)
 - **Why it matters:** the editor's own button groups (`bds-button-group` with `variant="plain"`) sit inside `bds-toolbar`, so the group's keyboard setup is skipped there (`closest('[role="toolbar"]')`); the defect shows only for standalone groups
 - **Covered by:** none; no test is written until ruled

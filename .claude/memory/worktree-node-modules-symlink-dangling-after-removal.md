@@ -1,0 +1,1 @@
+../../.agents/memory/worktree-node-modules-symlink-dangling-after-removal.md

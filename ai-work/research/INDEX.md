@@ -25,6 +25,7 @@
 
 | File | Date | Ticket | Component | Title |
 | ---- | ---- | ------ | --------- | ----- |
+| [2026-12-04-bds-text-editor-v3-spike.md](./2026-12-04-bds-text-editor-v3-spike.md) | 2026-12-04 | — | `bds-text-editor` | bds-text-editor v3 — rich HTML editor spike |
 | [2026-11-13-EOA-20193-stencil-vitest-migration-spike.md](./2026-11-13-EOA-20193-stencil-vitest-migration-spike.md) | 2026-11-13 | EOA-20193 | `boreal-web-components (test infrastructure)` | Spike: moving the web-components specs from Stencil's Jest runner to `@stencil/vitest` |
 | [2026-10-27-EOA-19635-renovate-bitbucket-evaluation.md](./2026-10-27-EOA-19635-renovate-bitbucket-evaluation.md) | 2026-10-27 | EOA-19635 | — | Renovate on Bitbucket Server: evaluation (EOA-20024) |
 | [2026-10-27-EOA-19635-major-updates.md](./2026-10-27-EOA-19635-major-updates.md) | 2026-10-27 | EOA-19635 | — | EOA-19635 — Major updates planning |

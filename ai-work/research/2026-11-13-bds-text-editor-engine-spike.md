@@ -6,6 +6,8 @@ status: promoted
 
 # bds-text-editor — editing engine spike
 
+> **Version numbers changed after this spike (note added 2026-12-04).** This spike calls the rich HTML editor "v2". The plan later split the plain-text composer into v1 (EOA-18739) and v2 (EOA-21589, emoji and Short URL), so the rich editor is now **v3** (`ai-work/tickets/TBD-bds-text-editor-v3.md`). Read every "v2" below that refers to rich text, marks or HTML as v3. The text is otherwise kept as written.
+
 ## Goal
 
 Decide how `bds-text-editor` gets its editing engine: CKEditor 5 (license available), another third-party engine, or a from-scratch implementation. The answer must cover the real-application scenarios in Figma, sit inside the Boreal anatomy (label, toolbar of `ButtonGroups` + `Divider` + `Slot`, content, helper text, char counter), and work in web components, React and Vue.

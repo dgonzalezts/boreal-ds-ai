@@ -60,3 +60,19 @@ before a PR is merged. There is no blanket exemption.
 Rationale: reaching 100% on `bds-grid` required adding boundary-condition tests that also
 caught a real string-concatenation bug in offset arithmetic. The process proved that the
 bar produces genuine quality improvements, not just coverage theatre.
+
+---
+
+## Exception: large Stencil components with big spec suites (2026-12-09)
+
+Component files whose spec suite takes a run into hours are excluded from mutation testing. Their helper and pure modules are still tested at the 90% bar.
+
+First applied to `bds-text-editor` (EOA-22368): `bds-text-editor.tsx`, `bds-emoji-picker.tsx` and `bds-toolbar.tsx` are excluded, after the measurements below.
+
+- `bds-text-editor.tsx`: 1,149 mutants, 974 tests in the initial run, Stryker's estimate about 2.5 h at `concurrency: 2`.
+- Each worker reached 7–13% of an 18 GB machine within minutes; the machine swapped about 2.8 GB, and the mutation rate fell from about 10 a minute to under 2, with timeouts rising.
+- The helper units of the same editor took 3 to 11 minutes each.
+
+Rationale: the cost repeated across v1, v2 and v3 without a run ever completing, so deferring again was a drop in practice that left an unmet criterion in the ticket. Pure modules carry the logic most mutation testing catches (parsing, counting, limits), and they stay cheap.
+
+How to apply: when planning mutation testing for a component, measure one helper unit first. If the component file would take hours, keep it out of scope and say so in the ticket's acceptance criteria. Do not leave it as an open deferral. To run one anyway, use `incremental: true` and stop it only with `/bin/kill -INT` on the `stryker` process, which saves a partial incremental report, so the run can resume across idle periods.

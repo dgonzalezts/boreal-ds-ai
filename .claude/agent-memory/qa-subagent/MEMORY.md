@@ -1,1 +1,4 @@
 - [tab-content initial active needs name attribute](tab-content-initial-active-needs-name-attribute.md) — JSX-built bds-tab-group shows blank first panel; bds-search-bar swallows Escape
+- [text-editor-toolbar-divider-syntax](text-editor-toolbar-divider-syntax.md) — `bds-text-editor` divider is a standalone `|` entry; `emoji,link|fields` is an unknown token
+- Playwright CLI: `click <x,y>` is not supported. Use `mousemove x y`, `mousedown`, `mouseup`. Coordinates come from `getBoundingClientRect()` after `scrollIntoView`. Use a shell function for the session flag, because zsh does not word-split a variable like `P="playwright-cli -s=x"`.
+- Dev server: after editing `src/index.html`, kill the port-3333 process and restart `pnpm dev:components`. Wait with `curl --retry 60 --retry-delay 5 --retry-connrefused http://localhost:3333/`.

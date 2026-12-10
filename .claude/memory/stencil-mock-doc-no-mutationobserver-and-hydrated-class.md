@@ -1,0 +1,1 @@
+../../.agents/memory/stencil-mock-doc-no-mutationobserver-and-hydrated-class.md

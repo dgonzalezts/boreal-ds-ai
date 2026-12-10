@@ -1,0 +1,1 @@
+../../.agents/memory/jira-mcp-markdown-rendering-hazards.md

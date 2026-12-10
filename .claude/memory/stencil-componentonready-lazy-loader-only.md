@@ -1,0 +1,1 @@
+../../.agents/memory/stencil-componentonready-lazy-loader-only.md

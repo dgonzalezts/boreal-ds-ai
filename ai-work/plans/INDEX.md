@@ -22,6 +22,7 @@
 
 | File | Description |
 | --- | --- |
+| [EOA-22368-bds-text-editor-v3-phase-1.md](./EOA-22368-bds-text-editor-v3-phase-1.md) | bds-text-editor v3 phase 1 (add-on tools, output formats, WhatsApp) Implementation Plan |
 | [EOA-18870-ci-cd-pipeline-release-automation.md](./EOA-18870-ci-cd-pipeline-release-automation.md) | CI/CD Pipeline and Release Automation (work in progress) |
 | [EOA-18870-jenkins-develop-release-pipeline.md](./EOA-18870-jenkins-develop-release-pipeline.md) | Jenkins Release Pipeline on `develop`: Codebase Changes Implementation Plan |
 

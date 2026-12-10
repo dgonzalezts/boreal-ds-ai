@@ -1,7 +1,8 @@
 # ADR 0021 — bds-text-editor value contract and field tokens
 
 **Date:** 2026-11-17
-**Status:** Proposed (EOA-18739)
+**Status:** Accepted (EOA-18739, 2026-12-04; checked against the code shipped in EOA-18739 and EOA-21589)
+**Amended by:** ADR 0026 (2026-12-04): the `format` prop. This contract is the `text` format, unchanged and still the default; `whatsapp` adds formatting markers to the same plain-text value; `html` is defined in a later amendment to ADR 0026.
 
 ---
 
@@ -89,3 +90,14 @@ ProseMirror is the engine (ADR 0020), so the content is a schema-defined documen
 - **Literal token text:** a user who types a configured token by hand gets a chip once the value is next parsed (on mount, when the value is set, or when `fields` changes). This is accepted: the stored value is identical either way.
 - **v3 and beyond:** the HTML mode must keep this contract unchanged for plain-text consumers, so HTML becomes an opt-in format.
 - **Migration from CKEditor 4:** if those values contain the same tokens, they load as-is. If they contain HTML, apps must strip it before setting `value` (until v3).
+
+---
+
+## Implementation check (2026-12-04)
+
+Checked against `feat/EOA-21589-bds-text-editor-v2`. The decision holds, with two details:
+
+- **Line breaks:** `helpers/serializer.ts` normalises both `\r\n` and a lone `\r` to `\n`, slightly wider than the decision states.
+- **Duplicate tokens:** the first definition wins, as decided, but the warning goes through the shared `Logger`, which calls `console.warn` in every build, not only in development.
+
+Confirmed as decided: the plain-string `value`, `ITextEditorField = { token, label, length? }`, longest-token-first parsing, chips for removed fields turning back into text (the `fields` watcher re-parses `value`), the atomic chip with the `fieldPrefix` label, and chip colours from the same `extended-onyx` tokens as `bds-tag`.

@@ -1,7 +1,8 @@
 # ADR 0022 — Character counting and limits in bds-text-editor
 
 **Date:** 2026-11-17
-**Status:** Proposed (EOA-18739)
+**Status:** Accepted (EOA-18739, 2026-12-04; checked against the code shipped in EOA-18739 and EOA-21589)
+**Amended by:** ADR 0026 (2026-12-04): in the `whatsapp` format the count is the serialised value, so each formatting marker counts as one character, plus field weights as here. The `text` format is unchanged.
 
 ---
 
@@ -85,3 +86,16 @@ A later need is also known: SMS segment counting ("24/1000 equals 1 Msg.").
 - **Follow-up for `bds-text-field`:** log a separate ticket to decide whether it adopts grapheme counting (which would require replacing native `maxLength` with its own limit logic).
 - **Approximate counts:** field weights are estimates, so the count is approximate whenever fields are present. Product copy (helper text) should say so where it matters, as the real applications already do.
 - **Testing:** counting is pure and table-tested (emoji sequences, flags, families, accented characters, field weights). It is part of the mutation-testing gate.
+
+---
+
+## Implementation check (2026-12-04)
+
+Checked against `feat/EOA-21589-bds-text-editor-v2`. The decision holds:
+
+- **Count:** `helpers/counter.ts` counts graphemes with `Intl.Segmenter`, adds each field's `length` (or its token's grapheme count) and 1 per paragraph break. Where `Intl.Segmenter` is missing it falls back to code points (`Array.from`), which the decision does not mention.
+- **Limit and enforcement:** `charCount <= 0` means no limit; the limit plugin rejects user changes past it and skips app-set values; paste is cut at whole graphemes; `insertText` and `insertField` return `false` when nothing fits. An app-set value over the limit reports `tooLong`.
+- **Strategy shape:** the count is the pure `CharacterCounter` function passed to the plugins as `count`, so an SMS strategy can replace it.
+- **IME composition (EOA-21589 T12, re-scoped into T16):** the trim-at-`compositionend` fallback was not needed. In Chromium (driven through CDP) a composition that does not fit is refused whole with no stuck composition, and one that fits is accepted. WebKit and Firefox were approximated with `insertText`. The real-device checks were marked done by the user without recorded results.
+- **Localised announcements:** the "N characters left" strings shipped under ADR 0025 (Accepted).
+- **Mutation gate:** not yet run. Deferred to v3 (`ai-work/tickets/TBD-bds-text-editor-v3.md`).

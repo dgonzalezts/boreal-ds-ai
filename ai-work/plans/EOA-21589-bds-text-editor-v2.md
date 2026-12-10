@@ -87,8 +87,8 @@ Paths are relative to `packages/boreal-web-components/` unless they start with `
 | T41 Caret after `Esc` from the picker (Chromium offset 0, WebKit and Firefox at the end) and the missing space between two inserted links | closed, no defect (2026-12-03) |
 | T42 The first mouse open of the picker after page load often leaves focus on the Emoji button | closed 2026-12-03, no change (decision: do nothing); focus moves late, not lost |
 | T17 Bundle verification | done (2026-12-02) |
-| T18 Chromatic in all four brand themes | dropped (decision 2026-12-02: cannot run locally); follow-up draft §18 |
-| T19 Consolidated mutation testing (v1 and v2 units) | deferred to v3 (decision 2026-12-02: resource-heavy, unit coverage already high); follow-up draft §18 |
+| T18 Chromatic in all four brand themes | dropped (decision 2026-12-02: cannot run locally); not carried forward (decision 2026-12-04: snapshots need the CI/CD pipeline) |
+| T19 Consolidated mutation testing (v1 and v2 units) | deferred to v3 (decision 2026-12-02: resource-heavy, unit coverage already high); in the scope of `ai-work/tickets/TBD-bds-text-editor-v3.md` (2026-12-04) |
 | T20 Editor `--bds-text-editor-max-height` custom property | done (commit ec1b6490) |
 | T21 Editor typed-text colour aligned with `bds-text-field` | done (commit 3735b26f; decision 2026-12-02: keep) |
 | T22 Editor text-only Fields button look | done, no change needed |
@@ -537,7 +537,7 @@ Open for T17's decision: the gzipped `emoji-en` and `emoji-es` chunks (47 kB and
 
 ### Task 18: Chromatic in all four brand themes
 
-**Status:** dropped (decision, user, 2026-12-02). Chromatic cannot be run locally. The four-theme check of the editor and the picker moves to a manual pass in T16.
+**Status:** dropped (decision, user, 2026-12-02). Chromatic cannot be run locally. The four-theme check of the editor and the picker moves to a manual pass in T16. Not carried forward to the follow-up draft or v3 (decision, user, 2026-12-04): Chromatic snapshots have to run in the CI/CD pipeline, which is not available for this work.
 **Executor:** @documentation-subagent (story theme variants), @qa-subagent (review)
 **Files:** story files from T15 (modify, if theme variants are needed)
 
@@ -552,7 +552,7 @@ Open for T17's decision: the gzipped `emoji-en` and `emoji-es` chunks (47 kB and
 
 ### Task 19: Consolidated mutation testing (v1 and v2 units)
 
-**Status:** deferred to v3 (decision, user, 2026-12-02). It is resource-heavy and the unit coverage is already high (about 99.7% statements on `bds-text-editor.tsx`, 100% on `bds-toolbar.tsx`, 100% on most picker files). Its target scores (>= 90% per unit) are not met or measured in v2.
+**Status:** deferred to v3 (decision, user, 2026-12-02). It is resource-heavy and the unit coverage is already high (about 99.7% statements on `bds-text-editor.tsx`, 100% on `bds-toolbar.tsx`, 100% on most picker files). Its target scores (>= 90% per unit) are not met or measured in v2. Owned by the v3 ticket `ai-work/tickets/TBD-bds-text-editor-v3.md` since 2026-12-04 (moved there from follow-up draft §18).
 **Executor:** @testing-subagent
 **Files:** one local Stryker config per unit (never pushed); existing spec files when a survivor needs a test
 
@@ -807,4 +807,4 @@ Open items before the plan can be marked `done` and the PR opened (2026-12-03). 
 
 ## Closure (2026-12-03)
 
-The plan is closed: every task is done, closed with a decision, dropped, deferred or moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` (§1 to §18; no Jira ticket yet, the ID goes into the draft when one exists). Confirmed by the user: T18 dropped and T19 deferred (2026-12-02); T27, T29, T30, T33 and T34 moved, T36 and T42 closed, and the test plan added to EOA-22218 (2026-12-03). Pushed to `origin` (`f3244b6a`); pull request 227 targets `develop`. Not part of this plan and still open: the manual test run on EOA-22218, the review of ADRs 0020 to 0023 and 0025 (still Proposed), the `componentOnReady` guideline note (follow-up draft §13), a `sync-knowledge` pass, and stashing the four scratch example files.
+The plan is closed: every task is done, closed with a decision, dropped, deferred or moved to the local follow-up draft `ai-work/tickets/TBD-bds-text-editor-shared-component-followups.md` (§1 to §18; no Jira ticket yet, the ID goes into the draft when one exists). Confirmed by the user: T18 dropped and T19 deferred (2026-12-02); T27, T29, T30, T33 and T34 moved, T36 and T42 closed, and the test plan added to EOA-22218 (2026-12-03). Pushed to `origin` (`f3244b6a`); pull request 227 targets `develop`. Not part of this plan and still open: the manual test run on EOA-22218, the review of ADRs 0020 to 0023 (accepted on 2026-12-04 after a check against the code; 0025 was already accepted), the `componentOnReady` guideline note (follow-up draft §13), a `sync-knowledge` pass, and stashing the four scratch example files.
