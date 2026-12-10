@@ -34,6 +34,7 @@ targets=(
   CLAUDE.md
   AGENTS.md
   opencode.json
+  skills-lock.json
 )
 
 for d in "${targets[@]}"; do

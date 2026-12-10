@@ -66,7 +66,7 @@ fi
 
 exclude_file="$git_common_dir/info/exclude"
 mkdir -p "$(dirname "$exclude_file")"
-scaffold_dirs=(".agents/" "ai-docs/" "ai-work/" ".claude/" ".cursor/" ".github/" ".opencode/" "AGENTS.md" "/opencode.json")
+scaffold_dirs=(".agents/" "ai-docs/" "ai-work/" ".claude/" ".cursor/" ".github/" ".opencode/" "AGENTS.md" "/opencode.json" "/skills-lock.json")
 for dir in "${scaffold_dirs[@]}"; do
   if grep -qF "$dir" "$exclude_file" 2>/dev/null; then
     printf "[repo]    %s already in .git/info/exclude — skipping\n" "$dir"
@@ -86,6 +86,10 @@ else
   git -C "$root" fetch ai
   git -C "$root" checkout ai/main -- .agents ai-docs ai-work .claude .cursor .github .opencode AGENTS.md opencode.json
   git -C "$root" rm --cached -r .agents ai-docs ai-work .claude .cursor .github .opencode AGENTS.md opencode.json
+  if git -C "$root" cat-file -e ai/main:skills-lock.json 2>/dev/null; then
+    git -C "$root" checkout ai/main -- skills-lock.json
+    git -C "$root" rm --cached skills-lock.json
+  fi
   printf "[worktree] Restore complete\n"
 fi
 

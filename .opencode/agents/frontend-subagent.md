@@ -48,6 +48,20 @@ Before starting any task, read the team memory index at `.agents/memory/MEMORY.m
 - Any class member added, removed, or renamed requires a full-class re-check against `ai-docs/guidelines/stencil-best-practices.md` → "Component Class Member Ordering" before finishing — not just confirming the new member's own section looks right in isolation. Walk the whole file top-to-bottom against the 15-section table, and re-verify alphabetical order within every section the change touched (lifecycle methods excepted, which stay in execution order). A member placed "next to where it's used" for local readability is exactly the failure this catches — it can look correct next to its neighbor and still be wrong against the documented global order.
 - Only implement what is in the current task. Do not refactor surrounding code or add features outside scope.
 
+## Modern Web Guidance
+
+Plan tasks carry a "Modern web guidance" block (guide ID, digest heading, floor decision) authored at plan time. Follow it as written; do not re-run the CLI for topics a plan task already covers.
+
+For ad-hoc work outside a plan — or a plan task with no such block — that introduces a new CSS, DOM, or interaction pattern (popovers, dialogs, focus or keyboard handling, scroll or animation, forms, positioning), do this once, before writing code:
+
+1. Read `ai-docs/guidelines/modern-web-patterns.md` and use a matching entry.
+2. If no entry matches, run one `search` and one `retrieve` with `npx -y modern-web-guidance@latest` (query format and flags: `.claude/skills/modern-web-guidance/SKILL.md`; it needs network access). Do not preload or re-read the whole skill otherwise.
+3. Filter the result against the Browser Support floor in `welcome.mdx` (see Cross-Browser Safety below). The floor overrides the guide's Baseline default; anything beyond it is surfaced to the human, never silently adopted.
+4. Where the guide's examples conflict with project rules (e.g. `as any` casts), the project rules win.
+5. Mention any new pattern retrieved in your response so it can be added to the digest.
+
+Skip this for copy, token swaps, renames, and edits that reuse an existing pattern in the same component.
+
 ## Cross-Browser Safety (Safari)
 
 `apps/boreal-docs/src/stories/welcome.mdx` § "Browser Support" is a documented, versioned commitment to consumers (currently Chrome/Edge ≥ 79, Firefox ≥ 67, Safari ≥ 14 — no iOS Safari, since there is no testing path, automated or manual, currently available for it). Every new prop, behavior, or animation must be evaluated against all of these targets before considering a task complete, not just whatever renders correctly in the default local dev browser.

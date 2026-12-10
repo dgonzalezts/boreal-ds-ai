@@ -37,6 +37,8 @@ created: 2026-12-04
 
 **Design gate (no Figma):** no Figma designs exist or will be requested for v3. Styling tasks replace the Figma pull with a **reference pass** over existing Boreal selected states and get approved in Storybook (design doc, F8).
 
+**Modern Web Guidance Gate:** applied (2026-12-10, after T12; T14 carries the block, T13 searched and found no guide) — entries in `ai-docs/guidelines/modern-web-patterns.md`. Tasks T2–T12 predate the gate and are not revisited.
+
 **Wrapper parity:** the editor is an established component, so tasks that add consumer-visible behaviour re-check React and Vue in T19 (consolidated, pack pipelines). T19 also re-runs a regression pass on the core tools.
 
 ---
@@ -98,6 +100,7 @@ Paths are relative to `packages/boreal-web-components/src/components/forms/bds-t
 | T22 Failure-modes catalog and plan wrap-up | pending |
 | T23 Unique `aria-describedby` ids in `bds-tooltip` | done (committed) |
 | T24 Re-announce repeated limit refusals | pending (follow-up) |
+| T25 Keep disabled toolbar buttons keyboard-reachable | deferred (own ticket) |
 
 ---
 
@@ -471,6 +474,11 @@ Run `pnpm dev:components` and validate:
 - [ ] Truncation: today a paste is cut to the space left at whole graphemes. In `whatsapp` the pasted text is cut to the space left first (markers included), then parsed; a marker whose pair was cut off stays literal. No other rule.
 - [ ] HTML on the clipboard: only the plain-text flavour is read, as today.
 
+**Modern web guidance:**
+
+- Pattern: paste plain text — no guide found (searched twice, 2026-12-10; digest entry: "paste plain text clipboard")
+- Floor decision: not applicable; no platform guidance to apply
+
 **Acceptance criteria:**
 
 - Every row above is reflected here or noted "no gap found".
@@ -497,6 +505,11 @@ Run `pnpm dev:components` and validate:
 - [ ] `bds-button` plain variant: default, hover, focus-visible, active and disabled rules, so the pressed rules override every pseudo-class the base declares (`.agents/memory` rule on modifiers).
 - [ ] Combinations: pressed + hover, pressed + focus-visible, pressed + disabled.
 - [ ] Forced-colours mode: the pressed state stays visible (v2 used a visible border for chips).
+
+**Modern web guidance:**
+
+- Pattern: toggle button pressed state — guide `toolbar` (digest entry: "toggle button pressed state"); forced-colours styling — guide `color` (digest entry: "forced colors mode styles"); focus ring — guide `natural-interactions` (digest entry: "focus visible ring")
+- Floor decision: Baseline widely available for `[aria-pressed='true']` selectors and `:focus-visible`. The pressed state needs a border or outline cue in addition to the tint if its background contrast with the toolbar is below 3:1 (WCAG 1.4.11); verify this for the recommended light tint in all four themes, since a light tint is the likeliest to fall short. The `@media (forced-colors: active)` block (system colours `ButtonText`, `Highlight`) is progressive enhancement; the guide gives no support data, so confirm its floor status before relying on it. Not adopted (exceeds floor or conflicts with existing behaviour): `focusgroup`, `interestfor`/`popover="hint"`, and `aria-disabled` in place of `disabled`.
 
 **Acceptance criteria:**
 
@@ -668,6 +681,13 @@ Every `bds-tooltip` renders `id="tooltip-content"`, so with many tooltips on a p
 **Executor:** @frontend-subagent
 
 A second refusal at the limit does not change the live-region text, so assistive technology is not told again, and the "limit reached" text can remain after the limit is no longer reached. Existing behaviour of the limit announcement path (not introduced by T12). Check against ADR 0022 and decide whether it belongs in this phase or in a bug ticket.
+
+### Task 25: Keep disabled toolbar buttons keyboard-reachable
+
+**Status:** deferred (found 2026-12-10 by the Modern Web Guidance Gate on T14; to be re-scoped into its own ticket with the user before T22 marks this plan done)
+**Executor:** @frontend-subagent
+
+The `toolbar` guide recommends `aria-disabled="true"` instead of the native `disabled` attribute, so a disabled control stays focusable and reachable by arrow keys and users can discover it. `bds-button` uses native `disabled`, so a disabled mark tool drops out of keyboard reach. Not changed in this phase: it alters `bds-button` for every consumer and needs its own wrapper-parity and regression pass. Decide whether to change `bds-button` or only the editor toolbar's tools, and record the decision in the new ticket. Source: digest entry "toggle button pressed state" in `ai-docs/guidelines/modern-web-patterns.md`. Ticket draft: [`ai-work/tickets/TBD-bds-button-disabled-keyboard-reachable.md`](../tickets/TBD-bds-button-disabled-keyboard-reachable.md) (not in Jira yet; rename with the ID once created).
 
 ### Task 22: Failure-modes catalog and plan wrap-up
 
