@@ -6,7 +6,7 @@ status: promoted
 
 # bds-text-editor — editing engine spike
 
-> **Version numbers changed after this spike (note added 2026-12-04).** This spike calls the rich HTML editor "v2". The plan later split the plain-text composer into v1 (EOA-18739) and v2 (EOA-21589, emoji and Short URL), so the rich editor is now **v3** (`ai-work/tickets/TBD-bds-text-editor-v3.md`). Read every "v2" below that refers to rich text, marks or HTML as v3. The text is otherwise kept as written.
+> **Version numbers changed after this spike (note added 2026-12-04).** This spike calls the rich HTML editor "v2". The plan later split the plain-text composer into v1 (EOA-18739) and v2 (EOA-21589, emoji and Short URL), so the rich editor is now **v3** (`ai-work/tickets/TBD-bds-text-editor-v3-phases-2-3.md`). Read every "v2" below that refers to rich text, marks or HTML as v3. The text is otherwise kept as written.
 
 ## Goal
 

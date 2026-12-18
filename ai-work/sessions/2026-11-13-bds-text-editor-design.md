@@ -94,7 +94,7 @@ All five sections were reviewed and confirmed by the user on 2026-11-13. The evi
 |---|---|---|---|
 | v1 (4 days, review-ready) | EOA-18739 | `ai-work/plans/EOA-18739-bds-text-editor-v1.md` | Composer core: plain text, Fields, Link, counter and limit, form association, all Figma states, core accessibility, Vue `v-model`, basic docs, coverage ≥ 80% |
 | v2 (2 weeks) | TBD | `ai-work/plans/TBD-bds-text-editor-v2.md` | `bds-emoji-picker` and the Emoji tool, `linkTransform`, `Alt+F10`, announcements, forced colours, IME check, full QA matrix, four-theme Chromatic, bundle check, mutation testing ≥ 90% |
-| v3 (later, proposal) | TBD — draft `ai-work/tickets/TBD-bds-text-editor-v3.md` | none until scope is confirmed and a research spike concludes | Rich HTML editor |
+| v3 (later, proposal) | TBD — drafts `ai-work/tickets/EOA-22368-bds-text-editor-v3-phase-1.md` and `ai-work/tickets/TBD-bds-text-editor-v3-phases-2-3.md` | none until scope is confirmed and a research spike concludes | Rich HTML editor |
 
 In v1, `emoji` is already a valid `toolbar` id and the default stays `'emoji,link'`; v1 renders nothing for it, so v2 changes no default.
 

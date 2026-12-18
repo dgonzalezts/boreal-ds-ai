@@ -98,4 +98,4 @@ Checked against `feat/EOA-21589-bds-text-editor-v2`. The decision holds:
 - **Strategy shape:** the count is the pure `CharacterCounter` function passed to the plugins as `count`, so an SMS strategy can replace it.
 - **IME composition (EOA-21589 T12, re-scoped into T16):** the trim-at-`compositionend` fallback was not needed. In Chromium (driven through CDP) a composition that does not fit is refused whole with no stuck composition, and one that fits is accepted. WebKit and Firefox were approximated with `insertText`. The real-device checks were marked done by the user without recorded results.
 - **Localised announcements:** the "N characters left" strings shipped under ADR 0025 (Accepted).
-- **Mutation gate:** not yet run. Deferred to v3 (`ai-work/tickets/TBD-bds-text-editor-v3.md`).
+- **Mutation gate:** not yet run. Deferred to v3 (`ai-work/tickets/EOA-22368-bds-text-editor-v3-phase-1.md`).

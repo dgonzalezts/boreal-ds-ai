@@ -140,4 +140,4 @@ Checked against `feat/EOA-21589-bds-text-editor-v2`. The decision holds:
 - **Encapsulation:** only files under `forms/bds-text-editor/bds-text-editor/` import ProseMirror, and only `helpers/editor-adapter.ts` creates an `EditorView`. No prop, event or method in `components.d.ts` carries a ProseMirror type. The internal helper types in `types/types.ts` (`CharacterCounter`, the adapter and plugin options) do name ProseMirror types and ship in the published `.d.ts`, but no public member uses them.
 - **Bundle (EOA-21589 T17):** ProseMirror appears only in the editor's chunks, and no other component's chunk grew. The whole `bds-text-editor.entry.js` chunk is about 147 kB gzipped. That figure includes the editor and everything Stencil bundles with it, so it is not comparable with the 60 kB measured for ProseMirror alone.
 - **Testing:** the specs run the real `EditorView` in `newSpecPage`; no fake adapter was needed, so no separate ADR was written.
-- **Mutation gate:** not yet run. Deferred to v3 (`ai-work/tickets/TBD-bds-text-editor-v3.md`).
+- **Mutation gate:** not yet run. Deferred to v3 (`ai-work/tickets/EOA-22368-bds-text-editor-v3-phase-1.md`).

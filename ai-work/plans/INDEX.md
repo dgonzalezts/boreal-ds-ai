@@ -22,7 +22,6 @@
 
 | File | Description |
 | --- | --- |
-| [EOA-22368-bds-text-editor-v3-phase-1.md](./EOA-22368-bds-text-editor-v3-phase-1.md) | bds-text-editor v3 phase 1 (add-on tools, output formats, WhatsApp) Implementation Plan |
 | [EOA-18870-ci-cd-pipeline-release-automation.md](./EOA-18870-ci-cd-pipeline-release-automation.md) | CI/CD Pipeline and Release Automation (work in progress) |
 | [EOA-18870-jenkins-develop-release-pipeline.md](./EOA-18870-jenkins-develop-release-pipeline.md) | Jenkins Release Pipeline on `develop`: Codebase Changes Implementation Plan |
 
@@ -30,6 +29,8 @@
 
 | File | Description |
 | --- | --- |
+| [EOA-22749-bds-text-editor-v3-phase-2.md](EOA-22749-bds-text-editor-v3-phase-2.md) | bds-text-editor v3 phase 2: `html` format, cleaning, text-styling tools, Source view |
+| [EOA-22368-bds-text-editor-v3-phase-1.md](./EOA-22368-bds-text-editor-v3-phase-1.md) | bds-text-editor v3 phase 1 (add-on tools, output formats, WhatsApp) Implementation Plan |
 | [AI-001-ai-scaffold-restructure.md](./AI-001-ai-scaffold-restructure.md) | AI Scaffold Restructure Implementation Plan |
 | [AI-001-bds-button-accessibility-docs.md](./AI-001-bds-button-accessibility-docs.md) | bds-button Accessibility & Documentation Improvements |
 | [AI-002-ai-scaffold-knowledge-consolidation.md](./AI-002-ai-scaffold-knowledge-consolidation.md) | AI Scaffold — Knowledge Base Consolidation |

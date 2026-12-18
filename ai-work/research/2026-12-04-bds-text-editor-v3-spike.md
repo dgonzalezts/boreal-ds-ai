@@ -8,7 +8,7 @@ status: concluded
 
 ## Goal
 
-Decide how `bds-text-editor` grows from a plain-text composer into a rich HTML editor that can replace the CKEditor 4 "HTML Editor" screens, without making the component unmanageable. Ticket draft: `ai-work/tickets/TBD-bds-text-editor-v3.md`.
+Decide how `bds-text-editor` grows from a plain-text composer into a rich HTML editor that can replace the CKEditor 4 "HTML Editor" screens, without making the component unmanageable. Ticket drafts: `ai-work/tickets/EOA-22368-bds-text-editor-v3-phase-1.md` and `ai-work/tickets/TBD-bds-text-editor-v3-phases-2-3.md`.
 
 The spike answers four questions:
 
@@ -264,6 +264,8 @@ Small against the 147 kB editor chunk, and all of it lands in lazily loaded tool
 
 - The alpha slider and alpha input always show. Email clients do not all support `rgba()` (Outlook desktop does not), so the tools should write opaque hex. Either add a prop to hide alpha in `bds-color-controls` and `bds-color-format`, or ignore alpha and write hex. To decide in the phase 2 plan.
 - "Suggested colors" is a hard-coded English label, so the colour popover cannot be localised through `labels` without a prop on `bds-color-controls`.
+
+**Phase 1 bundle check (2026-12-11).** Production build against the branch base: the `bds-text-editor` entry chunk went from 147,114 to 156,006 bytes gzipped (+8,892, +6.04%; raw 622,475 to 664,269). The format mechanism, the add-on contract and the four mark tools account for 99.4% of it, with no new dependency and no ProseMirror code outside the editor chunk. `bds-button` grew by 967 bytes gzipped (9,909 raw) from the `aria-pressed` and `aria-disabled` styles.
 
 ### Toggle state without a `pressed` prop (decided 2026-12-04)
 

@@ -6,7 +6,7 @@ status: validated
 
 # bds-text-editor v3 — validated design
 
-Sections 1 to 4 were reviewed and confirmed by the user on 2026-12-04, as were the phase re-cut and the icon decisions. Evidence, options and measurements are in `ai-work/research/2026-12-04-bds-text-editor-v3-spike.md` (findings F1 to F9). Ticket draft: `ai-work/tickets/TBD-bds-text-editor-v3.md`. The v1 design is `ai-work/sessions/2026-11-13-bds-text-editor-design.md`. Mock-ups for review: Part 8 of https://claude.ai/artifact/1DgCn7PhGQZvTyixsViR6p.
+Sections 1 to 4 were reviewed and confirmed by the user on 2026-12-04, as were the phase re-cut and the icon decisions. Evidence, options and measurements are in `ai-work/research/2026-12-04-bds-text-editor-v3-spike.md` (findings F1 to F9). Ticket drafts: `ai-work/tickets/EOA-22368-bds-text-editor-v3-phase-1.md` and `ai-work/tickets/TBD-bds-text-editor-v3-phases-2-3.md`. The v1 design is `ai-work/sessions/2026-11-13-bds-text-editor-design.md`. Mock-ups for review: Part 8 of https://claude.ai/artifact/1DgCn7PhGQZvTyixsViR6p.
 
 ## Decisions
 
@@ -102,6 +102,8 @@ Sections 1 to 4 were reviewed and confirmed by the user on 2026-12-04, as were t
 | 3 | about 2 weeks | Image; Table; Lists menu; link as anchor with "Remove link"; Undo and Redo buttons. |
 
 Phase 4 (Find, Replace, Maximize) was dropped. Maximize appears in two of the three HTML screens, so product can ask for it back. No phase replaces a whole HTML screen until Image and Table exist.
+
+Phase 1 results, decisions taken during the work and the follow-ups are recorded in `ai-work/plans/EOA-22368-bds-text-editor-v3-phase-1.md`.
 
 ## Phase 1 decisions (confirmed 2026-12-04)
 

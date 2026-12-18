@@ -2,3 +2,12 @@
 - [text-editor-toolbar-divider-syntax](text-editor-toolbar-divider-syntax.md) — `bds-text-editor` divider is a standalone `|` entry; `emoji,link|fields` is an unknown token
 - Playwright CLI: `click <x,y>` is not supported. Use `mousemove x y`, `mousedown`, `mouseup`. Coordinates come from `getBoundingClientRect()` after `scrollIntoView`. Use a shell function for the session flag, because zsh does not word-split a variable like `P="playwright-cli -s=x"`.
 - Dev server: after editing `src/index.html`, kill the port-3333 process and restart `pnpm dev:components`. Wait with `curl --retry 60 --retry-delay 5 --retry-connrefused http://localhost:3333/`.
+
+- [bds-text-editor value-menu QA harness notes](bds-text-editor-value-menu-qa-harness-notes.md) — off-screen list-item clicks, async trigger reads, WebKit click-then-Tab enters own toolbar
+- [bds-text-editor alignment shortcuts QA notes](bds-text-editor-alignment-shortcuts-qa-notes.md) — mark shortcuts need a mark tool in toolbar (s10-1 has none); lowercase-key synthetic technique
+- [bds-color-picker QA harness notes](bds-color-picker-qa-harness-notes.md) — value normalises to #000000FF; readout logs bubbled alpha events; roving-tabindex swatches; racy scrollIntoView
+- [playwright-cli scripted scenarios](playwright-cli-scripted-scenarios.md) — run a whole QA case in one `run-code` call; zsh variable and sed pitfalls that silently produce empty output
+- [bds-text-editor driving](bds-text-editor-playwright-driving.md) — light-DOM ProseMirror selectors, `:popover-open` scoping, DOM-selection recipe; WebKit Tab skips natives without tabindex (Safari setting, not a defect)
+- [playwright-cli bds selectors](playwright-cli-bds-selectors.md) — selectors and eval patterns for bds-list-menu items and light-DOM bds-text-editor (role=menuitem, single-quoted style attribute)
+- [bds-text-editor html cross-engine harness](bds-text-editor-phase2-html-cross-engine-harness.md) — per-case contexts, commit navigation for pending chunks, Firefox paste, purify chunk name, Insert field label, emoji limit fixture
+- [bds-text-editor wrapper QA harness](bds-text-editor-wrapper-qa-harness-notes.md) — React and Vue packs: scratch harness outside the repo, sanitizer route by content marker, popover label and link quirks, pack teardown leftovers

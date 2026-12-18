@@ -796,6 +796,13 @@ The real `exports` map in [`packages/boreal-web-components/package.json`](../../
 import { defineCustomElements } from "@pxglobal/boreal-web-components/loader";
 ```
 
+### 3.4 Single Source of Truth and Extension
+
+- **Define a fact once.** A node, tool or option name, or a list such as heading levels, lives in one `const` object (the `types/enum.ts` pattern); everything else reads it. No bare string where a constant exists. The exception is `@Prop()` defaults, which stay literals (§1.4).
+- **Tables over parallel branches.** When the same set of names drives a render, a lookup and a command, derive them from one list of entries so adding one thing is one entry, not edits in several files.
+- **Guard the derivation.** Where one list drives another, type it so a missed update fails the build (`satisfies`, template-literal key types).
+- **Extract on the second copy.** The second time a pattern of about 15 lines or more is written, extract it first, as its own commit. Do it in files the task already touches; for any other file, log a task and ask before editing.
+
 ---
 
 ## 4. TESTING STANDARDS

@@ -63,3 +63,12 @@ Curated, project-approved results from the `modern-web-guidance` skill. Every en
 - **Floor status:** not applicable.
 - **Fallback / decision:** no platform guidance applies; the paste work is ProseMirror transactions plus the format parser. Do not search again for this topic.
 - **Boreal notes:** none.
+
+### sanitize untrusted html
+
+- **Guide ID(s):** `sanitize-untrusted-html`
+- **Retrieved:** 2026-12-11 (skill version `2026_12_03-43a3eefc`)
+- **Pattern:** Clean untrusted HTML with an allow-list (elements and attributes) before it reaches the DOM, and clean it again on the server when the content is rendered elsewhere. Move parsed nodes into place instead of serialising and re-parsing with `innerHTML` (mutation XSS). With DOMPurify, set `ALLOW_ARIA_ATTR: false` and `ALLOW_DATA_ATTR: false`, which it otherwise keeps even with `ALLOWED_ATTR`.
+- **Floor status:** exceeds floor for the native Sanitizer API (`setHTML`, `Document.parseHTML`): Chrome and Edge 146, Firefox 148, no Safari.
+- **Fallback / decision:** DOMPurify only, already a dependency and loaded with `import()` (decided 2026-12-11, `bds-text-editor` HTML format). No native-first path: two sanitisers would clean differently (the native default also strips `style`), and the floor needs DOMPurify everywhere anyway.
+- **Boreal notes:** reuse `src/utils/dom/sanitizer/html/` (`getHtmlSanitizer`); its shared `SANITIZER_CONFIG` is for `bds-toast` and must not be widened for other callers.

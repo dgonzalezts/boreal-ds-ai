@@ -119,6 +119,7 @@ Use this checklist during planning and include a short "utility discovery" note 
 - Reuse decision: choose one candidate to integrate, or explicitly state that no suitable utility exists.
 - Gap handling: when partially fitting, define what must be extended in the shared utility before component wiring.
 - Anti-duplication check: confirm no parallel component-local implementation is planned for the same behavior.
+- Second-copy check: if a later task in this plan would repeat this pattern (`ai-docs/guidelines/development-standards.md` §3.4), plan the extraction as its own task or commit first and name it in those tasks.
 - Test impact: specify which unit tests verify behavior through the shared utility integration path.
 - Migration note (if temporary fallback is used): capture when and how temporary local logic will be removed.
 
