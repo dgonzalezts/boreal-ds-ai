@@ -135,7 +135,7 @@ def _run_script(script: Path, args: List[str]) -> Optional[Dict]:
 # ---------------------------------------------------------------------------
 
 class ReviewReportGenerator:
-    def __init__(self, repo_path: str, base_ref: str = "release/current", verbose: bool = False):
+    def __init__(self, repo_path: str, base_ref: str = "develop", verbose: bool = False):
         self.repo_path = Path(repo_path)
         self.base_ref = base_ref
         self.verbose = verbose
@@ -336,7 +336,7 @@ class ReviewReportGenerator:
 def main():
     parser = argparse.ArgumentParser(description="Boreal DS Review Report Generator")
     parser.add_argument("repo_path", nargs="?", default=".", help="Path to the git repository root")
-    parser.add_argument("--base", default="release/current", help="Base branch/ref to diff against (default: release/current)")
+    parser.add_argument("--base", default="develop", help="Base branch/ref to diff against (default: develop)")
     parser.add_argument("--verbose", "-v", action="store_true", help="Verbose mode")
     parser.add_argument("--no-save", action="store_true", help="Skip saving to ai-work/reviews/")
     parser.add_argument("--output", "-o", help="Override output file path (implies save)")

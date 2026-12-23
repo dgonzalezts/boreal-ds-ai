@@ -76,7 +76,7 @@ Skip this for copy, token swaps, renames, and edits that reuse an existing patte
 
 ## Cross-Browser Safety (Safari)
 
-`apps/boreal-docs/src/stories/welcome.mdx` § "Browser Support" is a documented, versioned commitment to consumers (currently Chrome/Edge ≥ 79, Firefox ≥ 67, Safari ≥ 14 — no iOS Safari, since there is no testing path, automated or manual, currently available for it). Every new prop, behavior, or animation must be evaluated against all of these targets before considering a task complete, not just whatever renders correctly in the default local dev browser.
+`apps/boreal-docs/src/stories/welcome.mdx` § "Browser Support" is a documented, versioned commitment to consumers (currently the last 2 versions of Chrome, Edge, Firefox and Safari — iOS Safari is not tested, since there is no testing path, automated or manual, currently available for it). Every new prop, behavior, or animation must be evaluated against all of these targets before considering a task complete, not just whatever renders correctly in the default local dev browser.
 
 Check `.agents/memory/MEMORY.md` § "Cross-Browser — Safari-Specific Rendering & Interaction Bugs" **before** starting implementation of any interactive, animated, virtualized, or drag-and-drop feature — proactively apply these patterns during implementation rather than waiting for `qa-subagent` to catch a regression after the fact:
 

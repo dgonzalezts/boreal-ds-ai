@@ -305,8 +305,8 @@ Two distinct, verified failure modes when signaling processes from the Bash tool
 | `agent-shell-zsh-no-wordsplit-and-silent-grep-pipelines.md` | In an agent zsh shell an unquoted multi-word variable is not split (`for x in $VAR` runs once, `env $cfg cmd` fails) and `grep` pipelines can silently print nothing; use arrays, `${=VAR}`, Python or quoted globs when counting. |
 | `pnpm-lockfile-missed-in-commit-and-validate-all-restores-manifests.md` | A commit can miss `pnpm-lock.yaml` and `validate:all` does not notice (and restores manifests to HEAD on exit); after each commit check `git show HEAD:pnpm-lock.yaml`, then `pnpm install --frozen-lockfile`; `pnpm update` rewrites ranges; pin the `latest-N` pnpm, not a lagging `latest`. |
 | `stale-generated-components-dts-after-rebase.md` | After a rebase over changed props the gitignored `src/components.d.ts` is stale and the first `pnpm build` fails with `Property 'x' does not exist on type 'Omit<...>'`; delete it and rebuild. |
-| `git-rebase-onto-after-squash-merged-base-pr.md` | Continue a stacked branch after its base PR was squash-merged with `git rebase --onto origin/release/current <old base tip> <branch>` (branch name as 3rd argument, else DETACHED HEAD) and `--force-with-lease=<branch>:<old-tip-sha>`. |
-| `pr-target-branch-is-develop.md` | PRs target `develop` (DevOps decision 2026-11-25), not `release/current`; `CONTRIBUTING.md` and `origin/HEAD` are stale. Verify with the Bitbucket push message and `git merge-tree` against `origin/develop`. |
+| `git-rebase-onto-after-squash-merged-base-pr.md` | Continue a stacked branch after its base PR was squash-merged with `git rebase --onto origin/develop <old base tip> <branch>` (branch name as 3rd argument, else DETACHED HEAD) and `--force-with-lease=<branch>:<old-tip-sha>`. |
+| `pr-target-branch-is-develop.md` | PRs target `develop` (DevOps decision 2026-11-25), not `release/current`; `origin/HEAD` is `main`. Verify with the Bitbucket push message and `git merge-tree` against `origin/develop`. |
 
 ### Tooling — Issue Tracker (Jira MCP)
 

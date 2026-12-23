@@ -11,7 +11,7 @@ A branch stacked on a PR branch cannot simply be merged or rebased after the bas
 Replay only the commits made after the old base tip:
 
 ```bash
-git rebase --onto origin/release/current <base-branch-tip-before-the-squash> <branch>
+git rebase --onto origin/develop <base-branch-tip-before-the-squash> <branch>
 git push --force-with-lease=<branch>:<old-tip-sha>
 ```
 
@@ -21,4 +21,4 @@ git push --force-with-lease=<branch>:<old-tip-sha>
 
 ## How to verify
 
-`git log --oneline origin/release/current..<branch>` lists only the branch's own commits; `git status` shows a branch, not a detached HEAD.
+`git log --oneline origin/develop..<branch>` lists only the branch's own commits; `git status` shows a branch, not a detached HEAD.

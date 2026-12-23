@@ -41,7 +41,7 @@ Boreal DS is a multi-brand design system monorepo for Proximus Group (brands: Pr
 
 **Release**
 
-- Releases run from `release/current` only, via `pnpm release:*` scripts (Engineering Lead responsibility).
+- Releases run from `develop` through the Jenkins release job, started by a `pnpm release:tag` tag (release lead responsibility). Nobody publishes from a laptop. The job is not implemented yet. See `RELEASING.md`.
 - Always run with `--dry-run` first. Never publish `boreal-docs` or `react-testapp`.
 - Before writing any package version into a plan or command, fetch the current version from `https://registry.npmjs.org/<package>/latest`.
 
@@ -62,4 +62,4 @@ Detailed patterns, runbooks, and domain knowledge are available as agent skills 
 | New component SDLC               | `create-component` → `writing-plans` → `executing-plans` | `ai-docs/guidelines/stencil-best-practices.md`        |
 | PR descriptions                  | `create-pr`                                              | —                                                     |
 
-**Definition of Done** — every change must satisfy all criteria in `ai-docs/guidelines/code-review-checklist.md` before merging to `release/current`.
+**Definition of Done** — every change must satisfy all criteria in `ai-docs/guidelines/code-review-checklist.md` before merging to `develop`.

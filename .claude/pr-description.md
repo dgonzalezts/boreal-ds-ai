@@ -31,8 +31,8 @@ The HTML value holds only the formatting the enabled tools allow. Loaded, pasted
 
 **Automated:**
 
-- [x] Editor suite: 69 suites, 5,879 tests pass. After merging `develop`, the editor, colour picker and sanitizer suites together: 99 suites, 6,183 tests pass.
-- [x] Coverage over `bds-text-editor`: statements 97.38%, branches 90.96%, functions 96.85%, lines 98.21%.
+- [x] Full unit suite: 478 suites, 11,365 tests pass, with no console output from any spec. The production build finishes with no errors or warnings.
+- [x] Coverage over the `bds-text-editor` component folder: statements 98.31%, branches 93.12%, functions 98.30%, lines 98.97%.
 - [x] CKEditor 4 corpus: 28 recorded fixtures keep their formatting and are stable on the second pass.
 - [x] Attack payloads in a real browser (svg, math, noscript, `javascript:` urls, iframe srcdoc, table-based) executed nothing.
 
@@ -53,6 +53,7 @@ The HTML value holds only the formatting the enabled tools allow. Loaded, pasted
 
 - Accepted gaps, logged for follow-up: external drop into `text` and `whatsapp` editors is not matched to fields and not cut to the limit (an over-limit drop is refused whole); a hover tooltip stays open after Escape (FM-TE-82, `bds-tooltip`); the bare `<tr><td>` case above.
 - Out of this PR: hardening of `bds-toast` custom-content sanitising and the published wrapper types that fail with `skipLibCheck: false` have their own tickets.
+- Review follow-up: the editor's repeated constants now live in `utils/constants.ts`, the HTML escaping is one shared helper, the specs print no console output, and the drag event test helper in `utils/testing` takes extra properties. No component behavior changes beyond escaping non-breaking spaces when plain text is pasted as HTML.
 - `packages/boreal-web-components/src/index.html` is in this PR for code review only: the 30 `tc-NN` manual QA sections. It is dev-only and is deleted just before merging.
 - Merge: set the squash message to keep the title above.
 

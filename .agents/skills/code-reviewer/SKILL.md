@@ -191,7 +191,7 @@ Orchestrates the two scripts below, renders a Markdown checklist report, and sav
 python3 .claude/skills/code-reviewer/scripts/review_report_generator.py .
 
 # Diff against a branch other than main
-python3 .claude/skills/code-reviewer/scripts/review_report_generator.py . --base release/current
+python3 .claude/skills/code-reviewer/scripts/review_report_generator.py . --base develop
 
 # Save to a custom path instead
 python3 .claude/skills/code-reviewer/scripts/review_report_generator.py . --output path/to/report.md
@@ -206,7 +206,7 @@ Inspects `git diff <base>...HEAD` to detect which packages are touched, which ch
 
 ```bash
 python3 .claude/skills/code-reviewer/scripts/pr_analyzer.py .
-python3 .claude/skills/code-reviewer/scripts/pr_analyzer.py . --base release/current --verbose
+python3 .claude/skills/code-reviewer/scripts/pr_analyzer.py . --base develop --verbose
 ```
 
 ### `code_quality_checker.py` — Static analysis

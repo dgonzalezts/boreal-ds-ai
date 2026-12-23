@@ -74,6 +74,8 @@ Verified on 2026-11-25 in a clean worktree of `origin/develop` (`2eeb04c7`):
 | release-it's npm preflight (`npm whoami`) fails against CodeArtifact | T6, confirmed in the T19 rehearsal |
 | The cutover leaves open PRs and local branches pointing at `release/current` | T20 retargets and announces the rebase recipe |
 | `ai-docs/`, `.agents/`, `.claude/` and `ai-work/` are git-excluded, so the documentation, agent and memory updates (T11, T12) reach no PR | They are applied locally in the main checkout; the user decides how the team's copies are updated |
+| The Jenkins validation job fails on the agent: runs 5 and 6 on PR-224 had Jest workers killed with SIGKILL (7 of 424 suites, then 10 of 441); every test that ran passed | T19a: worker cap, diagnostics for the agent's memory limit, one run to read the result |
+| No copy of the repository, no Jenkins job variant and probably no CodeArtifact test repository, so the first real release is also the first publish test (versions are immutable) | T19c: local rehearsals, a preflight in the release job, a tried recovery for a publish without a tag, an alert request, and an explicit decision by the user and the release leads |
 
 ---
 
@@ -92,6 +94,7 @@ Verified on 2026-11-25 in a clean worktree of `origin/develop` (`2eeb04c7`):
 | `.agents/skills/code-reviewer/{SKILL.md,scripts/pr_analyzer.py,scripts/review_report_generator.py}`, `.agents/copilot-instructions.md`, `.agents/agents/release-subagent.md`, `.agents/memory/{MEMORY.md,git-rebase-onto-after-squash-merged-base-pr.md}`, `.claude/pr-description.md` | Modify (T12; git-excluded, local only) |
 | `.node-version`, `.nvmrc`, `README.md` (line 29), the CI and CD diagrams, `RELEASING.md` | Modify: the pin moves to 26.13.1 (T13) |
 | `@types/node` in six `package.json` files, `pnpm-lock.yaml`, `ai-docs/templates/dependency-maintenance-ticket.md` | Modify: align with Node 26 and update the hold register (T13b) |
+| `Jenkinsfile-validate`, `Jenkinsfile-release` (added by DevOps in `b10e199d` and `08d38674`), `packages/boreal-web-components/stencil.config.ts` | Modify (T19a to T19c) |
 | `ai-work/meetings/2026-11-25-devops-develop-branch-and-codeartifact-pipeline.md`, `ai-work/plans/EOA-18870-ci-cd-pipeline-release-automation.md`, `ai-work/plans/INDEX.md` | Modify (T1, T21) |
 
 ---
@@ -124,7 +127,12 @@ Verified on 2026-11-25 in a clean worktree of `origin/develop` (`2eeb04c7`):
 | T16 `[skip ci]` marker in the release commit message | done in the repository (`21e30638`, committed, not pushed); the Jenkins skip is verified in the T19 rehearsal |
 | T17 Repository side of the Storybook deployment (the Jenkins stage stays pending) | done in the repository (`4148c8a1`, committed, not pushed); the Jenkins stage is verified in T19 |
 | T18 First-release readiness check on `develop` | pending |
-| T19 Jenkins handoff and acceptance with DevOps | pending |
+| T19 Jenkins handoff and acceptance with DevOps | in progress (started 2026-12-18; split into T19a to T19e below) |
+| T19a Validate job runs green on the agent | pending |
+| T19b Validate job aligned with the handoff | pending (after T19a) |
+| T19c Release job readiness without a test repository | pending (after the cutover PR and the DevOps answers) |
+| T19d Weekly checks job | pending (DevOps) |
+| T19e Reconcile the Corepack statements with the observed Node 26 install | pending (needs the user's decision) |
 | T20 Cutover: Bitbucket, branches and announcement | pending |
 | T21 Close-out | pending |
 
@@ -975,9 +983,9 @@ Non-visual task. Validate with the dry runs.
 
 ### Task 19: Jenkins handoff and acceptance with DevOps
 
-**Status:** pending (owners: DevOps and the user; the main thread prepares and reads the results)
-**Executor:** main thread (no executor)
-**Files:** none
+**Status:** in progress (started 2026-12-18; owners: DevOps and the user; the main thread prepares and reads the results). The Jenkinsfiles now exist on the foundation branch, so the work is split into T19a to T19e below; the criteria in this block stay as the acceptance list
+**Executor:** main thread (no executor); the sub-tasks name their own
+**Files:** see T19a to T19c
 
 **Acceptance criteria:**
 
@@ -997,7 +1005,140 @@ Non-visual task. Validate with the Jenkins runs.
 - [ ] Given a test PR, when the validation job runs, then it passes and reports each step. Pass: green.
 - [ ] Given the rehearsal tag, when the release job runs against the test repository, then the packages publish in order and the checks above hold. Pass: recorded results.
 
+**Commit:** none for this task; the commits belong to T19a to T19c.
+
+**Findings from the first Jenkins runs (PR-224, commit `08d3867`; recorded 2026-12-18):**
+
+| Run | Result | What the log shows |
+| --- | --- | --- |
+| 2, 3, 4 | Failed in about 2 s, exit 127 | `corepack: not found`, then `pnpm: not found`. `pnpm ci` never ran: in `corepack enable && pnpm ci` the failed first command skips the second, and the script went on to `pnpm verify` |
+| 5 | Failed | 424 suites: 8 failed (7 with `signal=SIGKILL`, 1 timeout of 22.5 s that took 175 s). 6,967 of 6,968 tests passed |
+| 6 | Failed | 441 suites: 10 failed, all `signal=SIGKILL`. 9,056 of 9,056 tests passed. 441 equals 424 plus the 17 spec files added by the one `develop` commit this branch lacks (`4254d23c`): consistent with Jenkins building the PR merged with `develop`, not confirmed |
+
+- The Jenkinsfile did not change between runs 2 and 6, so something outside it changed between runs 4 and 5 (image, agent or job). Not yet known which.
+- The runs ended by the script's own non-zero exit (127, then 1), not by an abort: in runs 5 and 6 Jest printed its full summary first, which a killed build would not do. Not seen: the `Finished:` line of run 6. Unexplained: the build list shows 7m27s for run 6 while its stage shows 14m36s.
+- Stencil 4.45.2 (`validateWorkers`): 8 workers by default, 4 with `--ci`, `--max-workers` overrides both, and `maxConcurrentWorkers` in `stencil.config.ts` is used when neither is passed. Stencil always hands `--max-workers=N` to Jest, so a Jest `maxWorkers` in `testing.config.ts` has no effect.
+- OOM is a hypothesis: nothing in the logs shows a memory figure or an `OOMKilled` event, and DevOps saw no issue in EKS but could not rule it out.
+- `pnpm verify` stops at its first failing gate: `peers check` and `validate:all` have not run yet on the agent.
+
+### Task 19a: Validate job runs green on the agent
+
+**Status:** pending
+**Executor:** main thread (Phase 0 evidence and reading the run); @release-subagent (Jenkinsfile and config edits)
+**Files:** `Jenkinsfile-validate`, `Jenkinsfile-release` (revert and diagnostics), `packages/boreal-web-components/testing.config.ts` (revert), `packages/boreal-web-components/stencil.config.ts`
+
+**Acceptance criteria:**
+
+- Evidence collected before any run: the top of the run 5 and run 6 consoles (pod and image lines, the `corepack enable` output), the `Finished:` line and start and end times of run 6, and the push date of `nodejs:26` in ECR (one question to DevOps). Recorded in T19 with what it explains about why pnpm appeared.
+- The unstaged `npm install -g pnpm@12.18.0` lines and the `testing.config.ts` change are reverted (runs 5 and 6 found pnpm without them; the Jest `maxWorkers` setting is overridden by Stencil's own argument).
+- The worker cap is read from an environment variable as `maxConcurrentWorkers` in `stencil.config.ts`. With the variable unset, local runs are unchanged. Fallback if the check below fails: pass `--max-workers=2` in the `test:coverage` script.
+- A diagnostics block before `pnpm verify` prints `node -v`, `pnpm -v`, `corepack --version`, `nproc`, and the cgroup `memory.max` and `memory.events` (the `oom_kill` counter), trying the v2 and v1 paths. It never fails the build.
+- The `bds-search-bar.methods` spec is run alone with 2 workers, locally, one command at a time.
+- The decision on merging `develop` into the branch is recorded (Jenkins already merges at build time, so a merge only aligns local runs; one newer commit, no conflicts expected). If done, it goes in the same push.
+- One Jenkins run on PR-224 and its outcome recorded: green; SIGKILL with `oom_kill` above 0 (raise the memory, or ask DevOps whether the limit is applied); SIGKILL with `oom_kill` 0 (the killer is something else; investigate before changing anything); or only the search-bar timeout (fix that spec).
+
+**Manual test _(required — not waiveable)_:**
+
+- [ ] Given the worker cap set to 2, when a Jest config dump (`--showConfig`) runs on one spec, then it shows 2 workers; with the variable unset it shows the default. Pass: both outputs recorded.
+- [ ] Given the pushed change, when the validation job runs on PR-224, then it passes, or the diagnostics identify the cause. Pass: the run's result and diagnostics recorded in T19.
+
+**Commit:** to be confirmed with the user (title only; no commit without the user's confirmation of the exact message).
+
+### Task 19b: Validate job aligned with the handoff
+
+**Status:** pending (after T19a)
+**Executor:** @release-subagent
+**Files:** `Jenkinsfile-validate`
+
+**Acceptance criteria:**
+
+- Triggers: PRs that target `develop`, and `develop`. `tag "v*"` is removed (the tags here are `release-…` and `@pxglobal/…@…`; the tag belongs to the release job). Recorded as a deliberate deviation from the meeting notes ("every push to a branch"): a push to a branch with no PR is not built, to save runs of about 15 minutes. Confirm with DevOps.
+- Two builds per merge (the PR build, then `develop` once) stay, by design (meeting notes, "Does Job 1 run once per merge?"). Trimming the post-merge run waits for real run times.
+- Release commits are skipped on `develop` (by author or by `changelog '^chore\\(release\\):.*'`), and a newer commit aborts the older build of the same branch (validation job only). Whether their Jenkins recognizes `[skip ci]` is not verified.
+- `HUSKY=0` is set; whether `pnpm ci` runs husky on the agent is checked first.
+- The squash-message check stays on `develop` only.
+- A dry-run stage on PR builds runs the release dry run from `RELEASING.md`. Preconditions not yet verified: PR builds fetch the tags, and the CEM step can reach the registry without credentials. If either fails, record it and drop the stage.
+
+**Manual test _(required — not waiveable)_:**
+
+- [ ] Given a test PR, when the validation job runs, then it is green and reports each step. Pass: green.
+- [ ] Given a failing lint or test, when the job runs, then it turns red. Pass: red.
+- [ ] Given a release commit on `develop`, when it lands, then no validation build starts. Pass: recorded after the first release.
+
+**Commit:** to be confirmed with the user.
+
+### Task 19c: Release job readiness without a test repository
+
+**Status:** pending (after the cutover PR, T5, T6 and T16, and the DevOps answers). Owners: DevOps and the user
+**Executor:** main thread; @release-subagent (Jenkinsfile-release edits)
+**Files:** `Jenkinsfile-release`; `RELEASING.md` only if the recovery below changes it
+
+**Context:** a copy of the repository and a Jenkins job variant are not available (permissions and dependencies), and a CodeArtifact test repository is not believed to exist. This is treated as the realistic scenario. A request to DevOps for a test repository and a way to publish to it stays open; if granted, the rehearsal in the handoff (section 6) replaces the fallback here.
+
+**Acceptance criteria:**
+
+- Local rehearsals, no infra cost: the dry-run matrix (T18); and the commit, tag and push mechanics against a local bare git remote (`git.pushRepo`, `--no-npm.publish`, `JENKINS_URL` set by hand). The second one is an idea not yet tried.
+- A preflight in `Jenkinsfile-release` before release-it starts: the tag matches the release pattern; `origin/develop` equals the tagged commit; a git identity exists; `JENKINS_URL` is present; a registry read check (`npm view @pxglobal/boreal-react`) answers "not found", not an auth or connection error; `node -v` and `pnpm -v` are printed. The preflight logic is exercised locally for each failing condition.
+- `pnpm release:all` is enabled only after the cutover PR is merged and the preflight is in. Concurrent builds are disabled for the job (DevOps). Whether release-it needs `--ci` on Jenkins is not verified; it is settled in the first run's preflight or by DevOps.
+- `pnpm verify` stays in the release job (handoff, step 5), with the same memory and worker settings as T19a.
+- The recovery for "published without a tag" is written and its git half tried against the local bare remote.
+- An alert for a failed push after a successful publish is requested from DevOps, or the gap is recorded as an open risk.
+- DevOps confirms: push rights of the service account on `develop`; publish rights on the repository; `JENKINS_URL` inside the agent; the tag filter and the notification for a malformed `release*` tag; whether Jenkins picks up tags at all.
+- The residual-risk statement below is shown to the user and the release leads, and their decision (accept, or require a test repository first) is recorded with its date. Not decided by the main thread.
+
+**Residual risk of a first release with no rehearsal (what can fail, and whether it is inevitable):**
+
+| Failure point | Effect | Recovery |
+| --- | --- | --- |
+| Before the publish (checks, build, fetch, branch, credentials, preflight) | Nothing published, nothing pushed | Re-run the job from the same tag; cost is the run |
+| The first publish is rejected (auth, permission, registry) | Nothing published | Fix the cause, re-run |
+| A later package fails after web-components was published | A partial release: web-components out, a wrapper still on the old version | Re-run: packages with no new commits are skipped (RELEASING.md, "Finishing a partial release"); not yet tried on Jenkins |
+| Publish succeeded, commit, tag or push failed | The package is in CodeArtifact without its commit and tag; a re-run fails on that version (immutable) | "Published without a tag" in RELEASING.md (a proposal, untried); needs the alert |
+| A package is published with wrong content (for example `workspace:*` left in) | A permanent bad version | Publish a corrected version; the audience is limited to those with CodeArtifact access, to be confirmed |
+| A wrong version number is computed | A permanent version | Prevented beforehand by the local dry-run matrix (T18) |
+
+None of these is certain. The inevitable part is the exposure: the first real run is also the first test of every step that was not rehearsed. Damage happens only if a step fails, and the failures after the first publish are the costly ones.
+
+**Manual test _(required — not waiveable)_:**
+
+- [ ] Given a local bare remote, when the release mechanics run with the publish disabled, then the commit, tag and push appear on the bare remote and the recovery steps work. Pass: output recorded.
+- [ ] Given each broken preflight condition (tag, moved `develop`, missing identity), when the preflight logic runs locally, then it stops before release-it. Pass: one recorded result per condition.
+- [ ] Given the first real release, when the job runs, then the packages publish in order with one commit and one tag each. Pass: recorded in T21.
+
+**Commit:** to be confirmed with the user.
+
+### Task 19d: Weekly checks job (Job 3)
+
+**Status:** pending (DevOps)
+**Executor:** none (Jenkins configuration by DevOps)
+**Files:** none
+
+**Acceptance criteria:**
+
+- A scheduled, non-blocking job runs `pnpm audit --prod --audit-level high` and `pnpm outdated -r` (meeting notes, Job 3). No repository change.
+
+**Manual test _(required — not waiveable)_:**
+
+- [ ] Given the schedule, when the job runs once, then it reports without failing the pipeline. Pass: recorded.
+
 **Commit:** none.
+
+### Task 19e: Reconcile the Corepack statements with the observed Node 26 install
+
+**Status:** pending (needs the user's decision on what to correct)
+**Executor:** main thread
+**Files:** this plan (T13 note), `ai-work/meetings/2026-11-25-t19-jenkins-handoff-package.md`
+
+**Acceptance criteria:**
+
+- T13 says "Corepack ships with Node 26.13.1 (checked: 0.34.7)". A check on 2026-12-18 of the local fnm install of Node 26.13.1 found `node`, `npm` and `npx` and no `corepack`. How the earlier check found Corepack is not known.
+- The handoff says Jenkins uses "pnpm 12.18.0 through corepack", and the agent image lacked both `corepack` and `pnpm` in runs 2 to 4. Decide with the user what the handoff and the README should say (how pnpm gets onto the agent and onto a contributor's machine), after the Phase 0 evidence of T19a.
+
+**Manual test _(required — not waiveable)_:**
+
+- [ ] Given the decision, when the statements are corrected, then no document claims Corepack ships with Node 26 unless that was verified. Pass: grep of the plan, handoff, README and RELEASING.md.
+
+**Commit:** none (ai-work is git-excluded); a change to `README.md` or `RELEASING.md` is confirmed with the user separately.
 
 ### Task 20: Cutover: Bitbucket, branches and announcement
 

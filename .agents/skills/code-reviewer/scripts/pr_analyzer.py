@@ -49,7 +49,7 @@ NATIVE_EVENT_NAMES: Set[str] = {
 
 
 class PrAnalyzer:
-    def __init__(self, repo_path: str, base_ref: str = "release/current", verbose: bool = False):
+    def __init__(self, repo_path: str, base_ref: str = "develop", verbose: bool = False):
         self.repo_path = Path(repo_path)
         self.base_ref = base_ref
         self.verbose = verbose
@@ -183,7 +183,7 @@ class PrAnalyzer:
 def main():
     parser = argparse.ArgumentParser(description="Boreal DS PR Analyzer")
     parser.add_argument("repo_path", nargs="?", default=".", help="Path to the git repository root")
-    parser.add_argument("--base", default="release/current", help="Base branch/ref to diff against (default: release/current)")
+    parser.add_argument("--base", default="develop", help="Base branch/ref to diff against (default: develop)")
     parser.add_argument("--verbose", "-v", action="store_true", help="Show all changed file paths")
     parser.add_argument("--json", action="store_true", help="Output results as JSON")
     parser.add_argument("--output", "-o", help="Write JSON output to file")
