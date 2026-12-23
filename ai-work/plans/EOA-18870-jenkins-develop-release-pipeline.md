@@ -107,34 +107,46 @@ Verified on 2026-11-25 in a clean worktree of `origin/develop` (`2eeb04c7`):
 | T2 Make `format:check` green: `react-testapp` baseline | done 2026-11-25 (`1b7273af`, pushed on the foundation branch) |
 | T3 Decide how the wrapper generated sources survive a turbo cache hit | done 2026-11-25 (candidate A with `$TURBO_ROOT$` paths chosen) |
 | T4 Apply the turbo output fix | done 2026-11-25 (`2bc60295`, pushed on the foundation branch) |
-| T5 Require the `develop` branch in the four `.release-it.json` files | done (`04325529`, committed, not pushed) |
-| T6 Add `npm.skipChecks` for CodeArtifact to the four `.release-it.json` files | done in the repository (`e88d0eef`, committed, not pushed); the CodeArtifact publish is verified in the T19 rehearsal |
+| T5 Require the `develop` branch in the four `.release-it.json` files | done (`04325529`, committed; on `origin/chore/EOA-18870_cutover_DG` (seen 2026-12-21)) |
+| T6 Add `npm.skipChecks` for CodeArtifact to the four `.release-it.json` files | done in the repository (`e88d0eef`, committed; on `origin/chore/EOA-18870_cutover_DG` (seen 2026-12-21)); the CodeArtifact publish is verified in the T19 rehearsal |
 | T7 Read the published custom-elements manifest from the release registry | done (`03181997`, pushed) |
 | T8 Unit tests for the CEM script change | done (`0085f250`, pushed) |
-| T9 Rewrite `RELEASING.md` for the tag-triggered CodeArtifact flow | done (`54817637`, committed, not pushed) |
-| T10 Update README and CONTRIBUTING | done in the repository (`13a7cfcb`, committed, not pushed); the install steps are verified in T19 |
-| T11 Update the `ai-docs` diagrams, guidelines and ADR note | pending (final task, after the first release test) |
-| T12 Update agent, skill and memory files that name `release/current` | pending (final task, after the first release test) |
+| T9 Rewrite `RELEASING.md` for the tag-triggered CodeArtifact flow | done (`54817637`, committed; on `origin/chore/EOA-18870_cutover_DG` (seen 2026-12-21)) |
+| T10 Update README and CONTRIBUTING | done in the repository (`13a7cfcb`, committed; on `origin/chore/EOA-18870_cutover_DG` (seen 2026-12-21)); the install steps are verified in T19 |
+| T11 Update the `ai-docs` diagrams, guidelines and ADR note | pending (postponed by the user until after the first release test; lifted and then restored 2026-12-23) |
+| T12 Update agent, skill and memory files that name `release/current` | done (2026-12-23; reviewed and closed by the user; applied in the main checkout, git-excluded, no commit) |
 | T13 Move the Node pin to 26 | done 2026-11-25 (`47702628`, pushed on the foundation branch) |
 | T13b Align `@types/node` with the new pin | done 2026-11-25 (`e85a0c8a`, pushed on the foundation branch; web-components held, see T13c) |
 | T13c Fix the web-components `Array.prototype.at` typing and lift the `@types/node` hold | done 2026-11-25 (`90bfb033`, option B, pushed on the foundation branch) |
 | T13d Unit test for the radio group initial checked value | done 2026-11-25 (`4f1e6be1`, pushed on the foundation branch) |
-| T13e Reconcile the documented browser support with what the code requires | docs part done 2026-11-25 (`03ca2db7`); the technical items are deferred until the first real consumer or 1.0 (the user decides whether they become their own ticket) |
+| T13e Reconcile the documented browser support with what the code requires | done (2026-12-23; documentation complete; technical items moved to the ticket draft `ai-work/tickets/TBD-browser-support-build-config.md` in the main checkout, not created in Jira) |
 | T14 Guard against a local publish | done (`81b54269`, pushed) |
 | T14b Release tag helper and tag format check (`pnpm release:tag`, pre-push check) | done (`85f7ff20`, pushed) |
 | T14c Unit tests for the release tag helper | done (`8befbf4e`, pushed) |
 | T15 Root `verify` script for the validation steps | done (`11786bc9`, pushed) |
-| T16 `[skip ci]` marker in the release commit message | done in the repository (`21e30638`, committed, not pushed); the Jenkins skip is verified in the T19 rehearsal |
-| T17 Repository side of the Storybook deployment (the Jenkins stage stays pending) | done in the repository (`4148c8a1`, committed, not pushed); the Jenkins stage is verified in T19 |
-| T18 First-release readiness check on `develop` | pending |
-| T19 Jenkins handoff and acceptance with DevOps | in progress (started 2026-12-18; split into T19a to T19e below) |
-| T19a Validate job runs green on the agent | pending |
-| T19b Validate job aligned with the handoff | pending (after T19a) |
-| T19c Release job readiness without a test repository | pending (after the cutover PR and the DevOps answers) |
+| T16 `[skip ci]` marker in the release commit message | done in the repository (`21e30638`, committed; on `origin/chore/EOA-18870_cutover_DG` (seen 2026-12-21)); the Jenkins skip is verified in the T19 rehearsal |
+| T17 Repository side of the Storybook deployment (the Jenkins stage stays pending) | done in the repository (`4148c8a1`, committed; on `origin/chore/EOA-18870_cutover_DG` (seen 2026-12-21)); the Jenkins stage is verified in T19 |
+| T18 First-release readiness check on `develop` | done (2026-12-23; check 7, the dry-run matrix, the first-release rule and the gates on the merged `develop` all verified) |
+| T19 Jenkins handoff and acceptance with DevOps | in progress (started 2026-12-18; split into T19a to T19e below; 2026-12-23: release job not yet implemented by DevOps, their branch `chore/EOA-18870_release-job_DG` pushed, see T19c) |
+| T19a Validate job runs green on the agent | done 2026-12-18 (run 9; later `develop` builds #3 and #5 passed both stages) |
+| T19b Validate job aligned with the handoff | done 2026-12-21 (commit `18cfa149`, pushed; the checks that need a `develop` build or a release moved to T26) |
+| T19c Release job readiness without a test repository | in progress (started 2026-12-21; preflight, credential binding, `CI` detection and the local rehearsals done; blocked on DevOps: the release job is not implemented yet; open: service account and credential separation, real git identity, residual-risk decision, enabling `release:all`) |
 | T19d Weekly checks job | pending (DevOps) |
-| T19e Reconcile the Corepack statements with the observed Node 26 install | pending (needs the user's decision) |
+| T19e Reconcile the Corepack statements with the observed Node 26 install | done (2026-12-23; plan and meeting note corrected, README fix on `develop` as `bbf4c302`, `develop` build #5 green) |
+| T19f `validate:pack` cleanup reports success without checking git's exit status | done (2026-12-23; merged as `97d99574`; PR and `develop` builds green) |
 | T20 Cutover: Bitbucket, branches and announcement | pending |
 | T21 Close-out | pending |
+| T22 Merge strategy and sequence for the foundation and cutover PRs | in progress (started 2026-12-22; titles, targets and the order decided; first release sized by what has merged at tag time, with entry conditions; the squash message check at merge time and the manual-test boxes remain) |
+| T23 Cap the pre-push hook's test workers | done 2026-12-21 (commit `ada42896`, pushed; the push ran the capped hook: `--max-workers 2`, 424 suites and 7,042 tests passed) |
+| T24 Jenkins agent installs all dependencies on every build | done (2026-12-23; closed by the user as not worth doing; no file changed) |
+| T25 `pnpm ci` downloads the pnpm binary on every run | done (2026-12-23; closed by the user as not worth doing; no file changed) |
+| T26 Verify the validate job's `develop` and release behavior | in progress (first `develop` build check passed 2026-12-22; abort check passed 2026-12-23; the release-commit check remains) |
+| T27 Confirm the pre-1.0 versioning rule (`preMajor`) | done (2026-12-22; the user confirmed keeping `preMajor: true`; no config change) |
+| T28 The `develop` build after the cutover merge skipped validation and failed `Check squash message` | done (2026-12-23; `develop` #11 on `f2a4a20`, a `chore(release): EOA-18870` merge, ran `Validate build` and `Check squash message` and both passed; the release-it commit case moved to T26) |
+| T29 Pack validation runs twice in the release job | done (2026-12-23; option A, merged to `develop` as `f2a4a20`; PR build and `develop` #11 green) |
+| T30 `CONTRIBUTING.md` says no automated check of the PR title exists | done (2026-12-23; PR #237 merged; PR and `develop` builds green; a bad title failed the PR build and blocked the merge) |
+| T31 Lint the PR title in the PR build | done (2026-12-23; PR #237 merged; PR and `develop` builds green; a bad title failed the PR build and blocked the merge) |
+| T32 Every merge into `develop` rebuilds each open PR | pending (found 2026-12-23; question for DevOps) |
 
 ---
 
@@ -308,7 +320,7 @@ git commit -m "build(web-components): EOA-18870 declare the generated wrapper so
 
 ### Task 5: Require the `develop` branch in the four `.release-it.json` files
 
-**Status:** done (committed locally 2026-11-25, `04325529`, not pushed yet; cutover PR, merges at the cutover; branch `chore/EOA-18870_cutover_DG` cut from `develop` `1b7273af`)
+**Status:** done (committed locally 2026-11-25, `04325529`, on origin/chore/EOA-18870_cutover_DG, seen 2026-12-21; cutover PR, merges at the cutover; branch `chore/EOA-18870_cutover_DG` cut from `develop` `1b7273af`)
 **Executor:** @release-subagent
 **Files:**
 
@@ -345,7 +357,7 @@ git commit -m "build(release): EOA-18870 require the develop branch for releases
 
 ### Task 6: Add `npm.skipChecks` for CodeArtifact to the four `.release-it.json` files
 
-**Status:** done in the repository (committed locally 2026-11-25, `e88d0eef`, not pushed yet); one item stays open: the publish to the CodeArtifact test repository in the T19 rehearsal (cutover PR; final verification in the T19 rehearsal)
+**Status:** done in the repository (committed locally 2026-11-25, `e88d0eef`, on origin/chore/EOA-18870_cutover_DG, seen 2026-12-21); one item stays open: the publish to the CodeArtifact test repository in the T19 rehearsal (cutover PR; final verification in the T19 rehearsal)
 **Executor:** @release-subagent
 **Files:** the four `.release-it.json` files (modify)
 
@@ -444,7 +456,7 @@ git commit -m "test(web-components): EOA-18870 cover the registry based manifest
 
 ### Task 9: Rewrite `RELEASING.md` for the tag-triggered CodeArtifact flow
 
-**Status:** done (committed locally 2026-11-25, `54817637`, not pushed yet; the recovery for a publish without a tag is a proposal, confirmed in the T19 rehearsal; forcing a version and a release with Jenkins down are marked not yet defined)
+**Status:** done (committed locally 2026-11-25, `54817637`, on origin/chore/EOA-18870_cutover_DG, seen 2026-12-21; the recovery for a publish without a tag is a proposal, confirmed in the T19 rehearsal; forcing a version and a release with Jenkins down are marked not yet defined)
 **Executor:** main thread (documentation)
 **Files:** `RELEASING.md` (modify)
 
@@ -481,7 +493,7 @@ git commit -m "docs(release): EOA-18870 describe the tag-triggered CodeArtifact 
 
 ### Task 10: Update README and CONTRIBUTING
 
-**Status:** done in the repository (committed locally 2026-11-25, `13a7cfcb`, not pushed yet); one item stays open: following the install steps on a machine with CodeArtifact access, checked in T19. The repository URL and the login command are placeholders until DevOps provides them
+**Status:** done in the repository (committed locally 2026-11-25, `13a7cfcb`, on origin/chore/EOA-18870_cutover_DG, seen 2026-12-21); one item stays open: following the install steps on a machine with CodeArtifact access, checked in T19. The repository URL and the login command are placeholders until DevOps provides them
 **Executor:** main thread (documentation)
 **Files:** `README.md` (2 mentions), `CONTRIBUTING.md` (5 mentions)
 
@@ -507,7 +519,7 @@ git commit -m "docs(multiple): EOA-18870 point contributors to the develop branc
 
 ### Task 11: Update the `ai-docs` diagrams, guidelines and ADR note
 
-**Status:** pending (deferred by the user on 2026-11-25: do it as a final task, after the first release test)
+**Status:** pending (deferred by the user on 2026-11-25 until after the first release test; lifted and then restored 2026-12-23)
 **Executor:** main thread (documentation)
 **Files:**
 
@@ -536,7 +548,7 @@ Non-visual task.
 
 ### Task 12: Update agent, skill and memory files that name `release/current`
 
-**Status:** pending (deferred by the user on 2026-11-25: do it as a final task, after the first release test)
+**Status:** done (2026-12-23; reviewed and closed by the user; applied in the main checkout, git-excluded, no commit). Applied: the listed files plus `pr-target-branch-is-develop.md`, `AGENTS.md`, `frontend-subagent.md` and `qa-subagent.md` (browser statement). Backups in the session scratchpad.
 **Executor:** main thread (no executor)
 **Files:**
 
@@ -550,9 +562,9 @@ Non-visual task.
 
 Read the actual current source of each file below before finalizing this task's scope.
 
-- [ ] Call sites: the code-reviewer scripts use `release/current` as the default `--base`, so after the cutover a review without `--base` would diff against a dead branch. Read how `base_ref` is used in both scripts before changing the default.
-- [ ] Boundary case: `.claude` mirrors `.agents` through symlinks; edit the canonical `.agents` files only, and run `sync-symlinks` only if a file is added or removed (none expected).
-- [ ] Default state: `.claude/pr-description.md` describes a draft PR for another branch; update it only if it is still current.
+- [x] Call sites: the code-reviewer scripts use `release/current` as the default `--base`, so after the cutover a review without `--base` would diff against a dead branch. Read how `base_ref` is used in both scripts before changing the default.
+- [x] Boundary case: `.claude` mirrors `.agents` through symlinks; edit the canonical `.agents` files only, and run `sync-symlinks` only if a file is added or removed (none expected).
+- [x] Default state: `.claude/pr-description.md` describes a draft PR for another branch; update it only if it is still current.
 
 **Acceptance criteria:**
 
@@ -565,8 +577,8 @@ Read the actual current source of each file below before finalizing this task's 
 
 Non-visual task.
 
-- [ ] Given the scripts, when `python3 .agents/skills/code-reviewer/scripts/pr_analyzer.py . --help` runs, then the default base reads `develop`. Pass: help text shows `develop`.
-- [ ] Given the changed files, when searched for `release/current`, then only the historical note remains. Pass: no other hit.
+- [x] Given the scripts, when `python3 .agents/skills/code-reviewer/scripts/pr_analyzer.py . --help` runs, then the default base reads `develop`. Pass: help text shows `develop`. _(done 2026-12-23: both scripts show `default: develop` in `--help`)_
+- [x] Given the changed files, when searched for `release/current`, then only the historical note remains. Pass: no other hit. _(2026-12-23: remaining hits are the deliberate statements in `pr-target-branch-is-develop.md` and its index line that name `release/current` as the old branch, and the historical testing note; accepted by the user 2026-12-23)_
 
 **Note found on 2026-11-25 (T13b):** every file in this task is git-excluded (`.agents/`, `.claude/`), so the edits are local to the main checkout and reach no commit or PR; see the note in T11.
 
@@ -591,7 +603,7 @@ Read the actual current source of each file below before finalizing this task's 
 - [x] Call sites: the pin is read by `fnm` (`.node-version`) and by anything that reads `.nvmrc`, and is named in `README.md` and in the CI and CD diagrams. ADR 0013 line 73 records Node 22.23.3 as history and stays as it is. _(checked: `.node-version` and `.nvmrc` both held 22.23.3; the root README line 29 named it; `examples/react-testapp/README.md` also said "Node.js 22.x" and was added; `apps/boreal-docs/README.md` says "22+", which stays accurate; the diagrams stay with T11)_
 - [x] Version: the newest Node 26 is 26.13.1 (published 2026-11-10, LTS "Lithium"; checked on nodejs.org on 2026-11-25), the version used for the gates on 2026-11-25. Pin it exactly, as the file does today. _(26.13.1 is the version the gates ran on)_
 - [x] Boundary case: the root `engines.node` is `^22.22.2 || ^24.15.0 || >=26.0.0` and stays, so contributors on 22 or 24 are not blocked. The published packages declare no `engines`. `examples/vue-testapp` declares its own looser range (`^20.19.0 || >=22.12.0`); leave it unless the user decides otherwise. _(unchanged; `vue-testapp` left as it is)_
-- [x] Default state: Corepack ships with Node 26.13.1 (checked: 0.34.7), so pnpm 12.18.0 resolves through it as today. A contributor who has not installed Node 26 runs `fnm install` first (the README already says so). _(checked: pnpm 12.18.0 resolves through Corepack on Node 26.13.1)_
+- [x] Default state: ~~Corepack ships with Node 26.13.1 (checked: 0.34.7)~~ _(corrected 2026-12-22, T19e: not verified; the local fnm install of Node 26.13.1 has no `corepack`, and 0.34.7 is the version of Node 22's Corepack; a Node 26 contributor installs it with `npm install -g corepack`, per the Corepack README)_, so pnpm 12.18.0 resolves through it once Corepack is present. A contributor who has not installed Node 26 runs `fnm install` first (the README already says so). _(checked: pnpm 12.18.0 resolves through Corepack on Node 26.13.1)_
 - [x] Gap from the earlier check: the Node 26 gates ran on 2026-11-25 on `develop`, but the release dry run ran on Node 22.23.3. This task repeats the canonical dry run on 26. _(done: see the dry-run manual test)_
 
 **Acceptance criteria:**
@@ -741,7 +753,7 @@ git commit -m "test(web-components): EOA-18870 cover the radio group initial che
 
 ### Task 13e: Reconcile the documented browser support with what the code requires
 
-**Status:** partly done 2026-11-25. The documentation part was done at the user's request: commit `03ca2db7` `docs(docs): EOA-18870 state the browser support policy` on `chore/EOA-18870_foundation_DG`, pushed; the Welcome page now says "the last 2 versions of Chrome, Edge, Firefox and Safari", consistent with the `bds-grid` page. The technical items (dropping `buildEs5`, raising `target` and `lib`, `browserslist`, a lint rule, a browser matrix) stay deferred until the first real consumer or 1.0; the user decides whether they become their own ticket
+**Status:** done (2026-12-23; documentation complete; technical items moved to the ticket draft `ai-work/tickets/TBD-browser-support-build-config.md` in the main checkout, not created in Jira). Public pages: commit `03ca2db7`. Agent files: updated with T12.
 **Executor:** main thread (documentation and decision); @frontend-subagent for any config change
 **Files:**
 
@@ -764,6 +776,8 @@ git commit -m "test(web-components): EOA-18870 cover the radio group initial che
 - The team decides the policy (for example "the last 2 versions of the evergreen browsers", or explicit minimum versions taken from the compatibility data for the Popover API and form-associated elements).
 - The Welcome page and the `bds-grid` page state the same policy, and the decision is recorded.
 - Whether to drop `buildEs5`, raise `target` and `lib`, add a `browserslist` field, or add a compatibility lint rule or a browser test matrix is decided and applied or ticketed; any change that consumers can notice (the legacy bundle) is noted in the changelog, and as a pre-1.0 change it is a minor bump.
+
+**Found 2026-12-23:** the agent files still state the old floor (Chrome/Edge 79, Firefox 67, Safari 14) and cite the Welcome page, which now says the last 2 versions: `.claude/CLAUDE.md`, `.agents/AGENTS.md`, `.agents/agents/frontend-subagent.md` and `.agents/agents/qa-subagent.md` in the main checkout (git-excluded). Update them together with T12.
 
 **Manual test:** to be written when the task is picked up.
 
@@ -898,7 +912,7 @@ git commit -m "build(deps): EOA-18870 add the verify script for the validation j
 
 ### Task 16: `[skip ci]` marker in the release commit message
 
-**Status:** done in the repository (committed locally 2026-11-25, `21e30638`, not pushed yet); one item stays open: that Jenkins starts no validation build after release-it's commit, checked in the T19 rehearsal
+**Status:** done in the repository (committed locally 2026-11-25, `21e30638`, on origin/chore/EOA-18870_cutover_DG, seen 2026-12-21); one item stays open: that Jenkins starts no validation build after release-it's commit, checked in the T19 rehearsal
 **Executor:** @release-subagent
 **Files:** the four `.release-it.json` files (`git.commitMessage`)
 
@@ -923,7 +937,7 @@ git commit -m "build(release): EOA-18870 mark release commits to skip the valida
 
 ### Task 17: Repository side of the Storybook deployment
 
-**Status:** done in the repository (committed locally 2026-11-25, `4148c8a1`, not pushed yet; docs-only change in `RELEASING.md`, no script changed; the real Chromatic upload and the skip check are verified when DevOps wires the stage, in T19) (the Jenkins Storybook stage itself stays pending by DevOps's initial scope; wiring it is tracked in T19)
+**Status:** done in the repository (committed locally 2026-11-25, `4148c8a1`, on origin/chore/EOA-18870_cutover_DG, seen 2026-12-21; docs-only change in `RELEASING.md`, no script changed; the real Chromatic upload and the skip check are verified when DevOps wires the stage, in T19) (the Jenkins Storybook stage itself stays pending by DevOps's initial scope; wiring it is tracked in T19)
 **Executor:** @release-subagent
 **Files:** `package.json` (root, only if the script needs a change), `RELEASING.md` (covered with T9)
 
@@ -961,7 +975,7 @@ git commit -m "build(docs): EOA-18870 make the storybook deploy runnable from th
 
 ### Task 18: First-release readiness check on `develop`
 
-**Status:** pending (after T5, T6, T7)
+**Status:** done (2026-12-23; the last criterion was met by `develop` build #3 at `dcd439d`)
 **Executor:** @release-subagent (dry runs), main thread (reading the results)
 **Files:** none (verification only)
 
@@ -976,8 +990,18 @@ git commit -m "build(docs): EOA-18870 make the storybook deploy runnable from th
 
 Non-visual task. Validate with the dry runs.
 
-- [ ] Given a throwaway worktree with a local `feat(web-components)` commit, when the canonical dry run runs for the four packages, then web-components and both wrappers get a version and style-guidelines is skipped. Pass: matches the table.
-- [ ] Given a worktree with a local `fix(react)` commit, when the dry runs run, then only React gets a version. Pass: matches the table.
+- [x] Given a throwaway worktree with a local `feat(web-components)` commit, when the canonical dry run runs for the four packages, then web-components and both wrappers get a version and style-guidelines is skipped. Pass: matches the table. _(done 2026-12-22 on `.worktrees/T18-clean`, branched from `4254d23c^` plus local merges of the cutover and foundation branches: baseline "No new version to release" for all four; with the local commit, web-components `0.17.1 -> 0.17.2`, react and vue `0.18.1 -> 0.18.2`, style-guidelines unchanged.)_
+- [x] Given a worktree with a local `fix(react)` commit, when the dry runs run, then only React gets a version. Pass: matches the table. _(done 2026-12-22, same worktree reset between tests: only react `0.18.1 -> 0.18.2`; web-components, vue and style-guidelines unchanged. Versions are patch bumps because of `preMajor`, see T27.)_
+
+**Results so far (2026-12-22):**
+
+- Worktree `.worktrees/T18-matrix` (local branch `t18-matrix`, never pushed): `origin/develop` at `2360afa4` plus local merges of `origin/chore/EOA-18870_cutover_DG` and `origin/chore/EOA-18870_foundation_DG` (both merged without conflicts), `pnpm install --frozen-lockfile` done. `develop` had moved: one commit (`2360afa4`, a `fix(web-components)`) after the `4254d23c` tracked before.
+- Check 7 holds: web-components `0.17.1`, react `0.18.1`, vue `0.18.1`, style-guidelines `0.15.0` each equal their last `@pxglobal/<package>@<version>` tag. The numbers in the criteria above are out of date; these are current.
+- Baseline dry run, canonical command, four packages: web-components `0.17.1 -> 0.17.2` (changelog: `4254d23` and `2360afa`), react and vue `0.18.1 -> 0.18.2` (same two commits), style-guidelines "No new version to release". The baseline is therefore not "nothing to release": `develop` holds two releasable `web-components` commits.
+- A dry run on a detached HEAD fails at release-it's push step with `fatal: ref HEAD is not a symbolic ref`. The release job avoids it with `git checkout -B develop origin/develop` (T19c); the same dry run on a local branch passes.
+- `feat(web-components)` (`4254d23c`) produced a patch bump, not a minor: the web-components release-it config has `preMajor: true`. Tracked as T27.
+
+- The first-release rule holds as it stands: `develop` already has two releasable `web-components` commits (`4254d23`, `2360afa`), so a tag now publishes web-components and both wrappers together. The rule is already written: `RELEASING.md` on the cutover branch has it under "Who releases, and what is not allowed" (commit `54817637`, on `origin/chore/EOA-18870_cutover_DG`), so nothing was added to the foundation copy, which the cutover rewrites. The throwaway worktrees `T18-matrix` and `T18-clean` and their local branches were removed on 2026-12-22. The criterion "the standard gates and the Node 26 gates pass on the merged `develop`" is met (2026-12-22): `develop` build #3 at `dcd439d` ran `pnpm verify` green on the `nodejs:26` agent image.
 
 **Commit:** none.
 
@@ -1013,63 +1037,105 @@ Non-visual task. Validate with the Jenkins runs.
 | --- | --- | --- |
 | 2, 3, 4 | Failed in about 2 s, exit 127 | `corepack: not found`, then `pnpm: not found`. `pnpm ci` never ran: in `corepack enable && pnpm ci` the failed first command skips the second, and the script went on to `pnpm verify` |
 | 5 | Failed | 424 suites: 8 failed (7 with `signal=SIGKILL`, 1 timeout of 22.5 s that took 175 s). 6,967 of 6,968 tests passed |
-| 6 | Failed | 441 suites: 10 failed, all `signal=SIGKILL`. 9,056 of 9,056 tests passed. 441 equals 424 plus the 17 spec files added by the one `develop` commit this branch lacks (`4254d23c`): consistent with Jenkins building the PR merged with `develop`, not confirmed |
+| 6 | Failed | 441 suites: 10 failed, all `signal=SIGKILL`. 9,056 of 9,056 tests passed. 441 equals 424 plus the 17 spec files added by the one `develop` commit this branch lacks (`4254d23c`): confirmed by the run 6 console: Jenkins merged `develop` (`4254d23c`) into the PR head, producing the merge commit `1f7e2d81` |
+| 7 (commit `8f69ab9f`) | Failed in the last gate of `pnpm verify` | The `&&` chain reached `pnpm run validate:all`, so build, lint, format check, the web-components tests with coverage, the other packages' tests and `peers check` all passed. `validate:pack:react` failed: `pnpm add ./pxglobal-boreal-web-components-0.17.1.tgz --force` in `packages/boreal-react` re-ran puppeteer's postinstall, which stopped with `Failed to set up chrome-headless-shell v145.0.7632.46` because the cache folder `/root/.cache/puppeteer/chrome-headless-shell/linux-145.0.7632.46` exists but its executable is missing. `validate:pack:vue` did not run |
 
-- The Jenkinsfile did not change between runs 2 and 6, so something outside it changed between runs 4 and 5 (image, agent or job). Not yet known which.
-- The runs ended by the script's own non-zero exit (127, then 1), not by an abort: in runs 5 and 6 Jest printed its full summary first, which a killed build would not do. Not seen: the `Finished:` line of run 6. Unexplained: the build list shows 7m27s for run 6 while its stage shows 14m36s.
+- The Jenkinsfile did not change between runs 2 and 6, so something outside it changed between runs 4 and 5 (image, agent or job). Not yet known which. By run 5 the agent had a working `corepack enable` and `pnpm ci` finished "using pnpm v12.18.0" (see Phase 0 evidence).
+- The runs ended by the script's own non-zero exit (127, then 1), not by an abort: in runs 5 and 6 Jest printed its full summary first, which a killed build would not do. Durations now agree: run 5 is 16m9s in the build list with a 14m36s stage (Jest reported 715.9 s), and run 6 is 7m27s with a 5m54s stage (Jest reported 259.9 s). The 14m36s header on the earlier run 6 screenshot does not fit and is probably from run 5's page; not confirmed.
 - Stencil 4.45.2 (`validateWorkers`): 8 workers by default, 4 with `--ci`, `--max-workers` overrides both, and `maxConcurrentWorkers` in `stencil.config.ts` is used when neither is passed. Stencil always hands `--max-workers=N` to Jest, so a Jest `maxWorkers` in `testing.config.ts` has no effect.
 - OOM is a hypothesis: nothing in the logs shows a memory figure or an `OOMKilled` event, and DevOps saw no issue in EKS but could not rule it out.
 - `pnpm verify` stops at its first failing gate: `peers check` and `validate:all` have not run yet on the agent.
 
+**Phase 0 evidence (consoles of runs 5 and 6, recorded 2026-12-18):**
+
+- Run 5 (started by hand by DevOps): the shell step shows `+ corepack enable` with no error, then `+ pnpm ci`, which printed `Downloading the pnpm 12.18.0 binary for linux-x64...` and ended `Done in 16.5s using pnpm v12.18.0`. Which tool did the download, Corepack or a pnpm already on the image that switches to the pinned version, is not visible. A warning says the store at `/pnpm/store/v11` is not used and `/home/jenkins/agent/.pnpm-store/v11` is used instead (inference: the image already sets up a pnpm store).
+- Run 6 (started by itself after a merge to `develop`): the top of its shell output is cut off in the console view, so its install lines are not visible. Its checkout merged `develop` at `4254d23c` into the PR head `08d3867`, producing `1f7e2d81`. In run 5 the same merge was a no-op (`develop` at `1b88ed36` was already in the branch), so run 5 tested the PR head alone: 424 suites.
+- Both checkouts use `git fetch --no-tags`: PR builds have no tags. Anything that needs tags (release-it, a release dry run) must fetch them first.
+- Both checkouts use the Jenkins credential `jenkins-aws-auth` over https, with `GIT_ASKPASS` set by the Git plugin during the checkout. Whether the same credential reaches `git push` inside the `nodejs` container's `sh` step is not known.
+- Run 5's install printed `prepare: fatal: not in a git directory` from husky and then `prepare: Done`. The cause is not known. A possibility, not verified, is git refusing the checkout because of its owner; release-it and `commitlint` need working git in that container.
+- Observed once: run 6 started by itself after a merge to `develop` while PR-224 was open, so open PRs are rebuilt when `develop` moves.
+- Still open: the ECR push date for `nodejs:26` (no longer needed to choose the install line); the `Finished:` line of run 6.
+
+**Run 7 evidence (the Environment block, recorded 2026-12-18):**
+
+- Memory: the cgroup is v1 and `memory.limit_in_bytes` is 8589934592, which is 8 GiB, so the limit set in the Jenkinsfile is applied. `oom_kill` is 0 for this run, and no worker was killed. Two things changed at once (the pod limits and the cap of 2 workers), so which of them removed the SIGKILLs is not known. The earlier 2G pod had no measurement. Whether the cap reached Jest in this run was not checked (look for a `jest args` line ending in `--max-workers=2`).
+- Versions: Node v26.15.0 (the repo pin and the handoff say 26.13.1, and `engines` allows `>=26.0.0`), Corepack 0.37.0 at `/usr/local/bin/corepack`, pnpm 12.18.0 at `/usr/local/bin/pnpm`, 4 CPUs seen by `nproc`.
+- The container runs as root (`id -u` is 0) on a checkout made by another user. `git rev-parse` failed with `detected dubious ownership`, and no `safe.directory` is set. This is the likely cause of the husky `fatal: not in a git directory` in run 5. Every git command in that container fails the same way, which affects release-it, `commitlint --from HEAD~1` (the `develop` stage) and the cleanup of `validate:pack`.
+- `scripts-boreal/bin/publish.js` restores `package.json` and the lockfile with `spawnSync('git', ['checkout', 'HEAD', '--', …])` and then logs "Restored package.json and pnpm-lock.yaml to committed state" without checking the exit status. With git failing as above, that message was very likely false in run 7 (not verified). A dirty tree after `pnpm verify` would also stop release-it, which requires a clean working directory.
+- Puppeteer is a dev dependency of `boreal-web-components` only, allowed to build by `allowBuilds` in `pnpm-workspace.yaml`. No source file imports it, and `pnpm verify` runs `stencil test --spec`, not `--e2e`, so no gate needs a browser (checked 2026-12-18).
+
+**Local memory measurements of the `pnpm verify` gates (2026-12-18, the user's 18 GB, 11-core laptop; Node via `with-node.sh`; one gate at a time; a script sampled the summed memory of the whole process tree every second and stopped the run above 8 GB, which never happened; swap did not grow; `git status` stayed clean):**
+
+| Gate | Wall time | Peak memory |
+| --- | --- | --- |
+| `turbo run build --force`, concurrency 2 (all 7 tasks, nothing cached) | 28 s | 4.0 GB |
+| `turbo run lint --force`, concurrency 2 | 14 s | 2.4 GB |
+| `turbo run format:check --force`, concurrency 2 | 5 s | 0.7 GB |
+| web-components `test:coverage`, 2 workers (424 suites, 7,042 tests passed) | 179 s | 7.0 GB at 107 s |
+| web-components `test` without coverage, 2 workers (same result) | 183 s | 6.8 GB at 159 s |
+| web-components `test:coverage`, 2 workers, `--workerIdleMemoryLimit=1GB` | stopped after 1 s | no result: after `--`, Stencil passed the flag to Jest as a test path pattern. The form without `--` is untried |
+
+- The user's laptop ran out of memory in the web-components tests when running `pnpm verify`, whose step is `test:coverage` with Stencil's default of 8 workers. The user's plain `pnpm test` (also 8 workers) finishes in about 1m30s. The 8-worker `test:coverage` was not reproduced here, to protect the laptop.
+- Coverage is not what makes the tests heavy: 6.99 GB with it, 6.80 GB without, at 2 workers. Memory climbs steadily during the run (about 2 GB at the start, 6 to 7 GB from the middle), so it grows with the number of suites each worker has run. The suite grew from 395 suites (plan T4) to 424, so the margin shrinks over time.
+- Jenkins run 7 passed these tests inside an 8 Gi limit with 2 workers and no OOM kill. 7 GB of summed process memory (which counts shared pages twice) is close to that limit.
+- Not measured: `validate:all`, which reinstalls the workspace with `pnpm add --force` and changes `node_modules` locally.
+- Jest 29.7 `workerIdleMemoryLimit` kills and restarts a worker after a test when its memory is above the limit (Jest docs); percentage values misreport in some containers, so an absolute value is needed. Stencil forwards only the keys of Jest's defaults from the config file, and `workerIdleMemoryLimit` is not one of them, so it could only be given as a command-line flag.
+
 ### Task 19a: Validate job runs green on the agent
 
-**Status:** pending
+**Status:** done 2026-12-18 (run 9; later `develop` builds #3 and #5 passed both stages). History: (2026-12-18: commit `8f69ab9f` `chore(ci): EOA-18870 cap test workers and report the agent environment` pushed to PR-224. Run 7 failed in `validate:pack:react`, the last gate of `pnpm verify` (see the findings in T19); the two fixes below are pending. The pre-push hook ran the full suite locally: 424 suites, 7,042 tests passed in 67 s)
 **Executor:** main thread (Phase 0 evidence and reading the run); @release-subagent (Jenkinsfile and config edits)
 **Files:** `Jenkinsfile-validate`, `Jenkinsfile-release` (revert and diagnostics), `packages/boreal-web-components/testing.config.ts` (revert), `packages/boreal-web-components/stencil.config.ts`
 
 **Acceptance criteria:**
 
-- Evidence collected before any run: the top of the run 5 and run 6 consoles (pod and image lines, the `corepack enable` output), the `Finished:` line and start and end times of run 6, and the push date of `nodejs:26` in ECR (one question to DevOps). Recorded in T19 with what it explains about why pnpm appeared.
-- The unstaged `npm install -g pnpm@12.18.0` lines and the `testing.config.ts` change are reverted (runs 5 and 6 found pnpm without them; the Jest `maxWorkers` setting is overridden by Stencil's own argument).
-- The worker cap is read from an environment variable as `maxConcurrentWorkers` in `stencil.config.ts`. With the variable unset, local runs are unchanged. Fallback if the check below fails: pass `--max-workers=2` in the `test:coverage` script.
-- A diagnostics block before `pnpm verify` prints `node -v`, `pnpm -v`, `corepack --version`, `nproc`, and the cgroup `memory.max` and `memory.events` (the `oom_kill` counter), trying the v2 and v1 paths. It never fails the build.
-- The `bds-search-bar.methods` spec is run alone with 2 workers, locally, one command at a time.
+- Evidence collected before any run: the top of the run 5 and run 6 consoles. _(done 2026-12-18, recorded in T19: `corepack enable` and `pnpm ci` worked in run 5; PR builds have no tags; run 6 tested the merge with `develop`)_ Still open and optional: the ECR push date of `nodejs:26` (one question to DevOps).
+- The unstaged `npm install -g pnpm@12.18.0` lines go back to the original `corepack enable && pnpm ci` (run 5 shows it working), and the `testing.config.ts` change is reverted (Stencil's own `--max-workers` argument overrides the Jest `maxWorkers` setting). The memory and CPU resources stay until the diagnostics say otherwise. _(done 2026-12-18, uncommitted: `Jenkinsfile-validate` has the original install line again; `Jenkinsfile-release` is back to the DevOps version plus the resources; `testing.config.ts` is back to `HEAD`. The earlier `NODE_OPTIONS` heap setting was dropped too: nothing in the logs points to a heap limit, and one run should change as few things as possible.)_
+- The worker cap is read from an environment variable as `maxConcurrentWorkers` in `stencil.config.ts`. With the variable unset, local runs are unchanged. Fallback if the check below fails: pass `--max-workers=2` in the `test:coverage` script. _(done 2026-12-18, uncommitted: the variable is `STENCIL_MAX_WORKERS`, set to 2 in `Jenkinsfile-validate`. It reaches only commands that run directly, such as `pnpm --filter … run test:coverage`; Turborepo's default strict env mode probably stops it in `turbo run` tasks such as the build, not verified.)_
+- A diagnostics block before `pnpm verify` prints `node -v`, `pnpm -v`, `corepack --version`, `nproc`, and the cgroup `memory.max` and `memory.events` (the `oom_kill` counter), trying the v2 and v1 paths. It also prints `which pnpm corepack`, `id -u`, `git rev-parse --is-inside-work-tree` and `git config --get-all safe.directory`, to see whether git works in the container. It never fails the build. _(done 2026-12-18, uncommitted: a `report_environment` function in `Jenkinsfile-validate`, run by an `EXIT` trap so it also prints after `pnpm verify` fails, which is when the `oom_kill` counter matters. The shell syntax was checked with `sh -n` and the trap was seen to print on a failing script, locally on macOS, where the cgroup files do not exist.)_
+- The `bds-search-bar.methods` spec is run alone with 2 workers, locally, one command at a time. _(done 2026-12-18: `STENCIL_MAX_WORKERS=2 .agents/scripts/with-node.sh pnpm --filter @pxglobal/boreal-web-components run test -- src/components/forms/bds-search-bar/__test__/bds-search-bar.methods.spec.ts` ran that one suite: 20 of 20 tests passed in 1.9 s, the "expand" test in 277 ms, with `--max-workers=2` in Stencil's `jest args`. In Jenkins run 5 the same file took 175 s and hit the 22.5 s timeout, so the timeout points at an overloaded agent, not at the spec. The bare-path form works on its own; `--testPathPattern` does not, per the testing-knowledge skill. Node used: the repo pin through `with-node.sh`, not checked in the output.)_
 - The decision on merging `develop` into the branch is recorded (Jenkins already merges at build time, so a merge only aligns local runs; one newer commit, no conflicts expected). If done, it goes in the same push.
+- `pnpm verify` runs to the end on a developer laptop with 18 GB without running out of memory, and the cap on the test workers lives in one place (the plan's recommendation: in the `verify` script, as `--max-workers=2` on its `test:coverage` step, so that the pre-push hook keeps its 8 workers and neither the laptop nor Jenkins needs an environment variable; this would replace the `STENCIL_MAX_WORKERS` change of commit `8f69ab9f`). Pending the user's decision, then one full `pnpm verify` run under the memory guard, including `validate:all`.
+- The browser download is skipped in the validate job: `PUPPETEER_SKIP_DOWNLOAD=true` exported before `pnpm ci`. Run 7 failed because puppeteer's postinstall, run again by `pnpm add … --force` in `validate:pack:react`, found the Chrome headless shell folder without its executable. Why the executable was missing is not known; skipping the download avoids it because no gate uses a browser.
+- Git works in the container: `git config --global --add safe.directory "$PWD"` before any git use (run 7 printed `detected dubious ownership`). T19b and T19c depend on it.
 - One Jenkins run on PR-224 and its outcome recorded: green; SIGKILL with `oom_kill` above 0 (raise the memory, or ask DevOps whether the limit is applied); SIGKILL with `oom_kill` 0 (the killer is something else; investigate before changing anything); or only the search-bar timeout (fix that spec).
 
 **Manual test _(required — not waiveable)_:**
 
-- [ ] Given the worker cap set to 2, when a Jest config dump (`--showConfig`) runs on one spec, then it shows 2 workers; with the variable unset it shows the default. Pass: both outputs recorded.
-- [ ] Given the pushed change, when the validation job runs on PR-224, then it passes, or the diagnostics identify the cause. Pass: the run's result and diagnostics recorded in T19.
+- [x] Given `STENCIL_MAX_WORKERS=2`, when `stencil test --spec` starts, then Stencil's `jest args` line ends with `--max-workers=2`. Pass: seen locally on 2026-12-18 (Node 22.21.1). The planned `--showConfig` check does not work: Stencil's Jest runner ignored it and the spec filter and started other specs, so the run was stopped. With the variable unset the value is Stencil's default of 8, from the source, not run.
+- [x] Given the pushed change, when the validation job runs on PR-224, then it passes, or the diagnostics identify the cause. Pass: the run's result and diagnostics recorded in T19. Result: run 8 (commit `208d0d3e`) failed in `validate:pack:react` because Turborepo's strict env mode dropped `PUPPETEER_SKIP_DOWNLOAD`; `safe.directory` worked. Run 9 (commit `af56a936`, which adds `globalPassThroughEnv` to `turbo.json`) reached the end of `validate:pack:vue` with Puppeteer skipping the download, `safe.directory` set and `oom_kill` 0; the user reported the Validate build stage green. The Jest line and the 424-suite summary of run 9 were not shown to the main thread. The `Check squash message` stage is skipped on PR builds (`when branch develop`).
+- Commits for T19a: `8f69ab9f` (resources, diagnostics, first worker cap), `208d0d3e` (caps moved into `package.json` and `turbo.json`, `safe.directory`, Puppeteer variable), `af56a936` (`globalPassThroughEnv`). Local: full `pnpm verify` passed twice (277 s and 334 s, peak 6.9 and 6.3 GB under an 8 GB guard).
 
 **Commit:** to be confirmed with the user (title only; no commit without the user's confirmation of the exact message).
 
 ### Task 19b: Validate job aligned with the handoff
 
-**Status:** pending (after T19a)
+**Status:** done 2026-12-21 (commit `18cfa149` `chore(ci): EOA-18870 align the validate job with the handoff`, pushed; verified by run 10. The checks that need a `develop` build or a release are in T26, re-scoped with the user's confirmation on 2026-12-21)
 **Executor:** @release-subagent
 **Files:** `Jenkinsfile-validate`
 
 **Acceptance criteria:**
 
-- Triggers: PRs that target `develop`, and `develop`. `tag "v*"` is removed (the tags here are `release-…` and `@pxglobal/…@…`; the tag belongs to the release job). Recorded as a deliberate deviation from the meeting notes ("every push to a branch"): a push to a branch with no PR is not built, to save runs of about 15 minutes. Confirm with DevOps.
+- Triggers: PRs that target `develop`, and `develop`. _(edited locally: `when { allOf { anyOf { branch "develop"; changeRequest target: 'develop' }; not { changelog '^chore\\(release\\):.*' } } }`)_ `tag "v*"` is removed (the tags here are `release-…` and `@pxglobal/…@…`; the tag belongs to the release job). Recorded as a deliberate deviation from the meeting notes ("every push to a branch"): a push to a branch with no PR is not built, to save runs of about 15 minutes. Confirm with DevOps.
 - Two builds per merge (the PR build, then `develop` once) stay, by design (meeting notes, "Does Job 1 run once per merge?"). Trimming the post-merge run waits for real run times.
-- Release commits are skipped on `develop` (by author or by `changelog '^chore\\(release\\):.*'`), and a newer commit aborts the older build of the same branch (validation job only). Whether their Jenkins recognizes `[skip ci]` is not verified.
-- `HUSKY=0` is set; whether `pnpm ci` runs husky on the agent is checked first.
-- The squash-message check stays on `develop` only.
-- A dry-run stage on PR builds runs the release dry run from `RELEASING.md`. Preconditions not yet verified: PR builds fetch the tags, and the CEM step can reach the registry without credentials. If either fails, record it and drop the stage.
+- Release commits are skipped by the `changelog '^chore\\(release\\):.*'` condition (above, edited locally; chosen 2026-12-21 over skipping by author, which would tie the release to one account), and `options { disableConcurrentBuilds(abortPrevious: true) }` aborts the older build of the same job (edited locally; validation job only; not verified whether it is per PR). Risks: `changelog` matches when any commit in the build's changelog matches, so a build holding a feature merge and a release commit would be skipped; run 9 said "First time build. Skipping changelog."; a stage-level `when` still provisions the pod (run 9, squash stage). Layer 2 is the `[skip ci]` marker in the release commit message (T16), which only works if the Bitbucket skip trait is enabled on the multibranch source (a Jenkins job setting by DevOps; untested). Whether their Jenkins recognizes `[skip ci]` is not verified.
+- `HUSKY=0` is set _(edited locally: `export HUSKY=0` before `pnpm ci`)_; whether `pnpm ci` runs husky on the agent is checked first.
+- The squash-message check stays on `develop` only, and lints the PR title only: `git log -1 --format=%s | pnpm exec commitlint` replaces `commitlint --from HEAD~1 --to HEAD` (option 2, chosen by the user 2026-12-21). _(edit made locally, uncommitted)_ Why: the stage never ran on PR-224 (skipped by `when branch "develop"`); 4 of the last 8 `develop` commits (`4254d23c`, `f41580a0`, `03986a0a`, `cdc2d527`) fail the full-message form with `footer-max-line-length`, because Bitbucket's squash body lists the original commits and one line is over 100 characters (102 in `4254d23c`, line 17), while their headers pass. Tested locally: the real headers pass, a Bitbucket-default title (`Pull request #224: Feature/…`) still fails with "Type is required". Not taken: relaxing `footer-max-line-length` in `commitlint.config.js`, asking DevOps first. DevOps wrote the stage and should be told.
+- _(Moved to T19c on 2026-12-21: not in the handoff's Job 1, and it needs git credentials in the `sh` step, which are unknown.)_ A dry-run stage on PR builds runs the release dry run from `RELEASING.md`. PR builds fetch no tags (`git fetch --no-tags`, verified in the run 5 and 6 consoles), so the stage runs `git fetch --tags` first. Not yet verified: that the CEM step can reach the registry without credentials. If it cannot, record it and drop the stage or skip the CEM step.
+- Observed once: an open PR is rebuilt when `develop` moves (run 6). Record whether that is wanted; it adds one build per open PR per merge.
 
 **Manual test _(required — not waiveable)_:**
 
-- [ ] Given a test PR, when the validation job runs, then it is green and reports each step. Pass: green.
-- [ ] Given a failing lint or test, when the job runs, then it turns red. Pass: red.
-- [ ] Given a release commit on `develop`, when it lands, then no validation build starts. Pass: recorded after the first release.
+- [x] Given a test PR, when the validation job runs, then it is green and reports each step. Pass: green. Result: run 10 (PR head `18cfa149` merged with `develop` `4254d23c`, merge commit `86549091`), Validate build 6m 19s, green. Seen in its log: the Jenkinsfile parsed with the new `when` and `options`; `export HUSKY=0` and `prepare: HUSKY=0 skip install`; `PUPPETEER_SKIP_DOWNLOAD` and the Puppeteer postinstall skipping the download; `safe.directory` added and listed; `stencil test --spec --coverage --max-workers=2` with the Jest line `--max-workers 2` (the cap now comes from `package.json`); the last turbo summary 3 of 3; `oom_kill` 0, limit 8589934592. Node on the agent was `v26.15.1` (run 9: `v26.15.0`, same `nodejs:26` tag; Corepack 0.37.0 and pnpm 12.18.0 unchanged), relevant to T19e. The checkout said "First time build. Skipping changelog." and the stage printed "Warning, empty changelog. Have you run checkout?": the changelog can be empty, so the `changelog` skip of release commits cannot be relied on alone. Not seen: the final suite summary (inferred from the stage being green and `verify` chaining its gates with `&&`); `abortPrevious` (no second push arrived); the release-commit skip (no release commit yet); the squash stage (skipped on PR builds).
+- [x] Given a failing lint or test, when the job runs, then it turns red. Pass: red. Result (accepted by the user 2026-12-21 as evidence for the intent): runs 5 and 6 (test workers killed), 7 and 8 (`validate:pack:react`) each ended red on a failing gate. None was a lint failure; no deliberate failing commit was pushed, to avoid an extra run and noise on the PR.
+- [x] _(moved to T26 on 2026-12-21)_ A release commit on `develop` starts no validation build.
+- [x] _(moved to T26 on 2026-12-21)_ The next `develop` build passes `Check squash message`.
 
-**Commit:** to be confirmed with the user.
+**Commit:** `18cfa149` `chore(ci): EOA-18870 align the validate job with the handoff` (title only, confirmed by the user, pushed).
 
 ### Task 19c: Release job readiness without a test repository
 
-**Status:** pending (after the cutover PR, T5, T6 and T16, and the DevOps answers). Owners: DevOps and the user
+**Status:** in progress (started 2026-12-21; preflight, credential binding, `CI` detection and the local rehearsals done; open: real git identity, DevOps confirmations, residual-risk decision, enabling `release:all` after the cutover merge, T5, T6 and T16 on the merged `develop`). Owners: DevOps and the user
 **Executor:** main thread; @release-subagent (Jenkinsfile-release edits)
 **Files:** `Jenkinsfile-release`; `RELEASING.md` only if the recovery below changes it
 
@@ -1077,13 +1143,23 @@ Non-visual task. Validate with the Jenkins runs.
 
 **Acceptance criteria:**
 
-- Local rehearsals, no infra cost: the dry-run matrix (T18); and the commit, tag and push mechanics against a local bare git remote (`git.pushRepo`, `--no-npm.publish`, `JENKINS_URL` set by hand). The second one is an idea not yet tried.
+- Temporary diagnostics block (decided with the user 2026-12-21; edited in `Jenkinsfile-validate`'s `report_environment`, working tree, uncommitted): prints `user.name`, `user.email`, the first word of `credential.helper`, whether `GIT_ASKPASS` is set (never its value), the origin URL with any userinfo stripped, `git ls-remote --heads origin develop`, `git push --dry-run` to the PR's own branch (`CHANGE_BRANCH`), and `aws sts get-caller-identity` (ARN only), each with a 30 s timeout and `GIT_TERMINAL_PROMPT=0`. Purpose: learn what the agent has (git identity, whether the `sh` step can reach the remote, the pod's AWS role) before deciding the release identity and the preflight's push check. It does not prove the release job has the same credential bindings, that the role can publish, or that Bitbucket accepts the author. Never print `env`, `printenv` or `git config --list`. **Pending: remove this block once the results are recorded here** (new item, not yet done). Unverified: that `git push --dry-run` sends nothing and runs no server hooks on this Bitbucket (git documents `--dry-run` as doing everything except sending the updates).
+- Diagnostics results (PR build of `0dce5642`, Validate build green, seen 2026-12-21): `user.name` and `user.email` are unset; `credential.helper` is empty; `GIT_ASKPASS` is unset in the `sh` step; origin is `https://bitbucket.c11.telesign.com/scm/dev/boreal-ds.git`; `git ls-remote --heads origin develop` and `git push --dry-run` both fail with "could not read Username ... terminal prompts disabled"; `aws sts get-caller-identity` works and returns the assumed role `ts-eks-hibiscus-jenkins-agent-pods-build` (the pod's AWS identity, not a git credential). Consequences for the release job: (1) the `sh` step has no git identity, so release-it's commit and tag would fail unless the Jenkinsfile sets one; (2) the `sh` step has no git credential, so `git fetch origin develop --tags`, the preflight push check and release-it's push would all fail unless the release job binds a credential (`withCredentials` with `jenkins-aws-auth`, the one the checkout uses, is unverified for this); (3) both need a decision or a DevOps answer, and the preflight must fail before `pnpm verify` and before any publish when either is missing.
+- Credential binding test (decided with the user 2026-12-21; working tree of `Jenkinsfile-validate`, uncommitted, shell parts pass `bash -n`): the `ls-remote` and push dry-run moved out of `report_environment` into a second `sh` step wrapped in `withCredentials([usernamePassword(credentialsId: 'jenkins-aws-auth', ...)])`. The secret reaches git only through `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_0`/`GIT_CONFIG_VALUE_0` (a credential helper reading `$GIT_USER` and `$GIT_PASS`), Groovy strings are single-quoted, and nothing is written to disk. Unverified: that `jenkins-aws-auth` is a username-password credential (an AWS-type one makes `withCredentials` fail), and that the agent's git is 2.31 or newer (needed for `GIT_CONFIG_COUNT`; the step prints `git --version`). Result (PR build of `658bcc6e`, green, seen 2026-12-21): `jenkins-aws-auth` works as a username-password credential in `withCredentials` (Jenkins logged "Masking supported pattern matches of $GIT_PASS" and the password never appeared); the agent's git is 2.31 or newer (`git version 2.47.3`), so `GIT_CONFIG_COUNT` works; `git ls-remote --heads origin develop` returned `4254d23c...` and `git push --dry-run` to the PR branch succeeded (`658bcc6e..a1993ab9`, the merge commit Jenkins builds). Not proven: that the credential's account is allowed to push for real (a dry run still contacts the server's push endpoint, which suggests write access, but it sent nothing), that it may push tags, or that Bitbucket accepts the author. Done 2026-12-22 (working tree, uncommitted): both diagnostics removed from `Jenkinsfile-validate`, which is back to the `18cfa149` content.
+- Git identity (decided with the user 2026-12-21): tentative placeholder name and email may be used for pipeline tests, kept in two Jenkinsfile variables; they can be changed later, but commits and tags already pushed keep their author. Pending: the user supplies the real values (a DevOps-controlled mailbox, not a person's) before `release:all` is enabled.
+- Preflight built and wired (2026-12-22, all uncommitted): `scripts-boreal/lib/release-job-preflight.js` (`findReleaseJobProblems(git, tag)`: tag format, tag commit equals `origin/develop`, `user.name` and `user.email` set, `git push --dry-run --no-verify origin develop`), 20 spec tests passing, `bin/release-preflight.js`, and `release:preflight` scripts in `scripts-boreal` and the root. The smoke test found that a push dry run fires the repo's pre-push hook (the full Stencil suite) locally, so the dry run uses `--no-verify`. `Jenkinsfile-release` now: pipeline `environment` with the tentative `RELEASE_GIT_NAME` / `RELEASE_GIT_EMAIL` (placeholders: replace before `release:all`), the `sh` step inside `withCredentials` on `jenkins-aws-auth`, `git config --global user.name/email`, the credential helper through `GIT_CONFIG_*`, then `pnpm ci`, `git fetch origin +refs/heads/develop:refs/remotes/origin/develop --tags`, `git checkout -B develop origin/develop`, `pnpm release:preflight "$TAG_NAME"`, `pnpm verify`, the CodeArtifact login, and `release:all` still commented out. `report_environment` now prints `TAG_NAME`. Shell part passes `bash -n`; Groovy untested. Unverified: that Jenkins sets `TAG_NAME` on tag builds, and that the checkout leaves a usable `origin` remote. The credential variables stay in the environment of the whole `sh` step, including `pnpm verify`; accepted because the step is single-purpose and release-it needs them.
+- Group A edits made locally in `Jenkinsfile-release` on 2026-12-21 (working tree, uncommitted): parity with the validate job (`export HUSKY=0`, `export PUPPETEER_SKIP_DOWNLOAD=true`, `git config --global --add safe.directory "$PWD"`, `corepack enable && pnpm ci`, the environment report on exit copied as is, no extraction into a shared script yet); `disableConcurrentBuilds()` without `abortPrevious`, so releases queue; `aws codeartifact login` moved after `pnpm verify` (handoff order; `--namespace` not checked); `#pnpm release:all` stays commented out. Not tested: the Groovy syntax and any Jenkins run of this job. Pending decisions: shared setup script vs copy, git identity for the release commits, credentials for `git push` in the `sh` step, `CI=true` around release-it, preflight items B (tag name via `lib/release-tag.js`, fetch and branch, tag equals `origin/develop`, identity, `git ls-remote` and `git push --dry-run`, registry read check).
+- Local rehearsals, no infra cost: the dry-run matrix (T18); and the commit, tag and push mechanics against a local bare git remote (`git.pushRepo`, `--no-npm.publish`, `JENKINS_URL` set by hand). Scenario A of the second one was run on 2026-12-22 (below); scenario B was run the same day (below).
+- Rehearsal, scenario A (2026-12-22): scratch clone under the session scratchpad (`rehearsal/clone`, merged cutover and foundation state on `develop`, `origin` a local bare remote, placeholder identity, tags pushed). Command: `pnpm release:all --no-npm.publish` with `JENKINS_URL` and `BUILD_ID` set by hand, no `--ci`, stdin closed, under the 8 GB guard. Result: exit 0 in 187 s, peak 4.45 GB. style-guidelines "No new version to release"; web-components `0.17.1 -> 0.17.2`, react and vue `0.18.1 -> 0.18.2`, each with a `chore(release): * release @pxglobal/<package> v<version> [skip ci]` commit by the placeholder identity and the tag `@pxglobal/<package>@<version>` on the bare remote. No prompt appeared without `--ci`: release-it 21.1.1 uses `ci-info` 4.4.0, whose Jenkins entry is `JENKINS_URL` plus `BUILD_ID`, so `CI=true` is not needed on Jenkins provided `JENKINS_URL` exists in the agent (the DevOps confirmation stays). The publish step was off, so nothing about the publish itself is shown.
+- Rehearsal, scenario B (2026-12-22, same scratch directory, publishing off): the scratch remote was reset to the pre-release state and a second clone pushed one extra commit (`docs(workspace)`, an "interloper") to its `develop`. `pnpm release:all --no-npm.publish` in the now-behind clone: style-guidelines "No new version"; web-components reached the push and was rejected (`! [rejected] develop -> develop (non-fast-forward)`); the command exited 1 after 39 s and `release:all` stopped, so react and vue were not released. release-it does not check that the branch is up to date before it starts (the failure comes only at the push), and it rolled back: the clone had no release commit and no tag afterwards, and the remote had none. With the publish on, that state is exactly "published without a tag". Recovery from `RELEASING.md` (cutover branch), run in a fresh clone of the updated remote with the placeholder identity: `pnpm --filter @pxglobal/boreal-web-components exec release-it 0.17.2 --ci --no-npm.publish` exited 0 in 29 s (peak 3.84 GB) and put `chore(release): * release @pxglobal/boreal-web-components v0.17.2 [skip ci]` and the tag `@pxglobal/boreal-web-components@0.17.2` on the remote, with a changelog section listing the two commits since the last tag. A dry run afterwards proposed web-components "No new version", react and vue `0.18.1 -> 0.18.2`, style-guidelines unchanged, as the recovery text says. Not covered: the publish itself, and a push rejected by Bitbucket's permissions or hooks rather than by a moved branch. The recovery depends on the same git credential and identity as the job. Done 2026-12-22 in the working tree of `.worktrees/EOA-18870-cutover` (uncommitted): `RELEASING.md` "Published without a tag" now says release-it does not check that `develop` is current, that a rejected push is rolled back locally, "Recovery, rehearsed locally against a bare remote with publishing off", and that the recovery needs the job's credential and identity. Committed as `a3d7befe` (`docs(release): EOA-18870 record the rehearsed recovery for a push rejected after a publish`) and pushed to `origin/chore/EOA-18870_cutover_DG` on 2026-12-22 (the Bitbucket pull request for that branch is PR-225). The cutover branch's `.husky/pre-push` is still the uncapped version, so the push used `--no-verify` after the same spec command ran with `--max-workers=2` under the 8 GB guard (395 suites, 5,816 tests, 108 s, peak 3.6 GB).
+- Incident during the rehearsal (2026-12-22): the first scenario A attempt ran in the foundation worktree, not the scratch clone, because the guard script `measure-gate.mjs` had that worktree as its fixed working directory (now taken from `GATE_CWD`). It stopped at release-it's branch check (`Must be on branch release/current`, the foundation branch still having the old rule) after a `turbo run build` of style-guidelines. Verified afterwards: worktree clean, HEAD `db9c86e1`, 22 local tags, remote branch unchanged. Rule for the rest of the rehearsal: print `pwd` and `git remote -v` before every release-it run.
 - A preflight in `Jenkinsfile-release` before release-it starts: the tag matches the release pattern; `origin/develop` equals the tagged commit; a git identity exists; `JENKINS_URL` is present; a registry read check (`npm view @pxglobal/boreal-react`) answers "not found", not an auth or connection error; `node -v` and `pnpm -v` are printed. The preflight logic is exercised locally for each failing condition.
 - `pnpm release:all` is enabled only after the cutover PR is merged and the preflight is in. Concurrent builds are disabled for the job (DevOps). Whether release-it needs `--ci` on Jenkins is not verified; it is settled in the first run's preflight or by DevOps.
 - `pnpm verify` stays in the release job (handoff, step 5), with the same memory and worker settings as T19a.
 - The recovery for "published without a tag" is written and its git half tried against the local bare remote.
 - An alert for a failed push after a successful publish is requested from DevOps, or the gap is recorded as an open risk.
-- DevOps confirms: push rights of the service account on `develop`; publish rights on the repository; `JENKINS_URL` inside the agent; the tag filter and the notification for a malformed `release*` tag; whether Jenkins picks up tags at all.
+- The preflight runs `git fetch origin --tags` (the checkout has no tags) and prints `git rev-parse --is-inside-work-tree`, `id -u` and the `safe.directory` setting, because husky printed `fatal: not in a git directory` during the install in run 5.
+- DevOps confirms: how the git credential used by the checkout (`jenkins-aws-auth`, https, `GIT_ASKPASS`) reaches `git push` in the `sh` step (not known); push rights of the service account on `develop`; publish rights on the repository; `JENKINS_URL` inside the agent; the tag filter and the notification for a malformed `release*` tag; whether Jenkins picks up tags at all; whether the Bitbucket commit skip trait (`[skip ci]` / `[ci skip]` in the last commit message) is enabled on the multibranch source; what went wrong when DevOps used the `changelog` condition before; the service account's git author name (only needed if a skip by author is ever used). The dry-run stage on PR builds (moved from T19b) belongs here too.
 - The residual-risk statement below is shown to the user and the release leads, and their decision (accept, or require a test repository first) is recorded with its date. Not decided by the main thread.
 
 **Residual risk of a first release with no rehearsal (what can fail, and whether it is inevitable):**
@@ -1099,11 +1175,18 @@ Non-visual task. Validate with the Jenkins runs.
 
 None of these is certain. The inevitable part is the exposure: the first real run is also the first test of every step that was not rehearsed. Damage happens only if a step fails, and the failures after the first publish are the costly ones.
 
+**Dry tag test (2026-12-22):** `pnpm release:tag --yes` ran from a local `develop` at `dcd439d5` and pushed the annotated tag `release-2026-12-22` to Bitbucket (`git ls-remote` shows it, pointing at `dcd439d5`), with `release:all` still commented out. No build started. Cause unknown: the release job is not accessible to the user, so the scan log cannot be read. Candidate causes, unverified: tag discovery off in the job's branch source, no scan since the push, a branch or tag filter excluding `release-*`, or a job that is not multibranch. This needs DevOps. The tag is kept on origin so a scan after the fix can build it while `develop` is still at `dcd439d5`; otherwise a new tag is needed. Cleanup when done: `git push --no-verify origin :refs/tags/release-2026-12-22` and `git tag -d release-2026-12-22`; do not reuse the name. Questions for DevOps: (1) is tag discovery enabled and is any filter excluding `release-*`, and how is the job triggered; (2) does Bitbucket send a webhook on tag pushes or does the job rely on periodic scans; (3) can the `jenkins-aws-auth` user push to `develop` (no PR-only restriction) and push tags; (4) does the agent role have publish rights on the `pxg-boreal` CodeArtifact repository; (5) which real name and mailbox replace the placeholder identity, and does Bitbucket validate commit authors. Message drafted in the conversation, not yet sent.
+
+**DevOps answer (2026-12-23):** the release Jenkins job is not implemented yet, so the dry tag test could not start a build; no release job has ever run `Jenkinsfile-release` (confirmed by the user, who withdrew the earlier report of a `release:all` failure as a misunderstanding). DevOps asked for a branch to push changes; the user confirmed two jobs (validate and release) rather than the single job DevOps proposed, and expects changes to `Jenkinsfile-release`. Branch `chore/EOA-18870_release-job_DG` was cut from `origin/develop` `dcd439d5` and pushed (with `--no-verify`; no new commits). Their changes come back through a PR into `develop`, squash-merged with a commitlint-passing title. Review list: tag-only trigger with the current pattern, `disableConcurrentBuilds()` without abort, step order (`develop` checkout, preflight, verify, CodeArtifact login, `release:all`), `HUSKY=0`, no secrets in logs, `release:all` commented out until one tag build passes. Also raised: both Jenkinsfiles use the service account `jenkins-agent-pods-build`, so the release job needs its own account and credential for PR builds not to get publish or push rights; the new job must discover `release-*` tags and build them (as far as known, a multibranch job also needs a build strategy for that; not verified). The test tag `release-2026-12-22` was deleted on origin and locally on 2026-12-23.
+
 **Manual test _(required — not waiveable)_:**
 
 - [ ] Given a local bare remote, when the release mechanics run with the publish disabled, then the commit, tag and push appear on the bare remote and the recovery steps work. Pass: output recorded.
 - [ ] Given each broken preflight condition (tag, moved `develop`, missing identity), when the preflight logic runs locally, then it stops before release-it. Pass: one recorded result per condition.
+- [ ] Given the tag `release-2026-12-22` with `release:all` commented out, when the release job runs, then preflight, verify and CodeArtifact login pass and nothing is published. Pass: the `Release` stage log. Blocked on DevOps (the release job is not implemented yet); repeat with a new tag, since `release-2026-12-22` was deleted.
 - [ ] Given the first real release, when the job runs, then the packages publish in order with one commit and one tag each. Pass: recorded in T21.
+
+**DevOps branch updated 2026-12-23:** `chore/EOA-18870_release-job_DG` fast-forwarded on origin from `dcd439d5` to `develop` `f2a4a205` (no commits of theirs on origin at that time). Follow-up message with the changes and open questions (status, service account, git identity and push rights, T32) drafted for the user to send.
 
 **Commit:** to be confirmed with the user.
 
@@ -1125,24 +1208,47 @@ None of these is certain. The inevitable part is the exposure: the first real ru
 
 ### Task 19e: Reconcile the Corepack statements with the observed Node 26 install
 
-**Status:** pending (needs the user's decision on what to correct)
+**Status:** done (2026-12-23)
 **Executor:** main thread
 **Files:** this plan (T13 note), `ai-work/meetings/2026-11-25-t19-jenkins-handoff-package.md`
 
 **Acceptance criteria:**
 
 - T13 says "Corepack ships with Node 26.13.1 (checked: 0.34.7)". A check on 2026-12-18 of the local fnm install of Node 26.13.1 found `node`, `npm` and `npx` and no `corepack`. How the earlier check found Corepack is not known.
-- The handoff says Jenkins uses "pnpm 12.18.0 through corepack", and the agent image lacked both `corepack` and `pnpm` in runs 2 to 4. Decide with the user what the handoff and the README should say (how pnpm gets onto the agent and onto a contributor's machine), after the Phase 0 evidence of T19a.
+- The handoff says Jenkins uses "pnpm 12.18.0 through corepack". The agent image lacked both `corepack` and `pnpm` in runs 2 to 4, and run 5 shows `corepack enable` working, so the agent was fixed between runs 4 and 5 by a change that is not recorded. The local Node 26.13.1 still has no Corepack, so the T13 statement and a contributor's setup are separate questions. A shell on Node 22.21.1 reports Corepack 0.34.7, the same version T13 quotes, so the T13 check may have run on Node 22 (a guess, not confirmed). Decide with the user what the handoff, the README and T13 should say, after the ECR push date or DevOps's answer.
+
+**Decision and progress (2026-12-22):** the user chose option A (fix the statements only). Done: the T13 line above is corrected in this plan, and the handoff note now says the agent image provides Corepack 0.37.0 at `/usr/local/bin/corepack` (seen in the run 7 environment dump) and that Node 26 itself does not ship it. README fix committed as `90e6e703` (`docs(workspace): EOA-18870 fix the Corepack setup steps for Node 26`) and pushed; merged as PR #235. The merge kept Bitbucket's default title (`Pull request #235: …`), so on 2026-12-23, at the user's request, the commit was amended (title only, same tree and parent) and force-pushed to `develop` with a lease: `ce2ba40d` became `bbf4c302`. It covers: `README.md` line 50 said Corepack is "bundled with Node.js 22+" and the sample output says `11.x.x` while the repo pins pnpm 12.18.0; the fix is Node 26 contributors run `npm install -g corepack` first (confirmed in the Corepack README) and the version shown as `12.x.x`. DevOps follow-up to send after their first answers: confirm the agent image installs Corepack on purpose, so an image rebuild does not drop it (the cause of the failures in runs 2 to 4 was never recorded).
 
 **Manual test _(required — not waiveable)_:**
 
-- [ ] Given the decision, when the statements are corrected, then no document claims Corepack ships with Node 26 unless that was verified. Pass: grep of the plan, handoff, README and RELEASING.md.
+- [x] Given the decision, when the statements are corrected, then no document claims Corepack ships with Node 26 unless that was verified. Pass: grep of the plan, handoff, README and RELEASING.md. _(done 2026-12-23: grep of the four documents; the only remaining mentions of Corepack shipping with Node 26 are the struck-through T13 line and the quotes of it in T19e, and the README says the Node 26 install does not include it. `develop` build #5 at `bbf4c302` passed both stages; its environment dump shows Node v26.15.1, Corepack 0.37.0 at `/usr/local/bin/corepack`, pnpm 12.18.0, `oom_kill 0`)_
 
 **Commit:** none (ai-work is git-excluded); a change to `README.md` or `RELEASING.md` is confirmed with the user separately.
 
+### Task 19f: `validate:pack` cleanup reports success without checking git's exit status
+
+**Status:** done (2026-12-23; merged to `develop` as `97d99574`; PR build and `develop` build green)
+**Executor:** @release-subagent
+**Files:** `scripts-boreal/bin/publish.js`, its spec if one exists
+
+**Acceptance criteria:**
+
+- `cleanup` checks the result of `git checkout HEAD -- …` and reports a failure instead of "Restored package.json and pnpm-lock.yaml to committed state". Today the status of `spawnSync` is ignored.
+- Decide whether a failed restore fails the pack validation or only warns. A dirty tree stops release-it (`requireCleanWorkingDir`).
+
+**Decision (2026-12-23, confirmed by the user):** option A. A failed restore fails the pack validation, and the run refuses to start when `package.json` or `pnpm-lock.yaml` files it would restore already have uncommitted changes, because `git checkout HEAD` would discard them. Test first; the restore moves into `scripts-boreal/lib/` with its own spec. This matters for releases: the React and Vue `prerelease` scripts run this pipeline during `release:all` (pnpm `enablePrePostScripts` defaults to true).
+
+**Manual test _(required — not waiveable)_:**
+
+- [x] Given a git command that fails, when `cleanup` runs, then the failure is reported. Pass: recorded output. _(done 2026-12-23: `node scripts-boreal/bin/publish.js angular --ci`, whose packages do not exist, logged "Could not restore …: error: pathspec … did not match any file(s) known to git" and exited 1)_
+
+**Implemented 2026-12-23 (commit `31d7e866` on `fix/EOA-18870_validate-pack-restore_DG`, pushed to origin 2026-12-23; PR build green and merged to `develop` as `97d99574`; post-merge `develop` build green (reported by the user 2026-12-23)):** new `scripts-boreal/lib/pack-restore.js` with 8 tests, wired into `publish.js`; full `scripts-boreal` suite 207/207. The guard was smoke-tested: with an edited `examples/react-testapp/package.json` the React run refused to start (exit 1) and left the edit in place. Full `pnpm verify` run locally on 2026-12-23 under the 8 GB guard: exit 0 in 411 s, peak 6.52 GB. React and Vue pack validation both ran (no cache), passed, and restored their files; web-components 442 suites and 9,174 tests, `scripts-boreal` 207 tests, no peer issues; the tree afterwards held only the three changed files and no `.tgz` was left.
+
+**Commit:** to be confirmed with the user.
+
 ### Task 20: Cutover: Bitbucket, branches and announcement
 
-**Status:** pending (owners: the user and DevOps; after T19)
+**Status:** pending (owners: the user and DevOps; after T19). Already in place (reported by the user 2026-12-23): the merge check on successful builds is enabled and blocked a failed PR build
 **Executor:** main thread (no executor)
 **Files:** none
 
@@ -1186,6 +1292,275 @@ Non-visual task.
 **Commit:** none.
 
 ---
+
+### Task 22: Merge strategy and sequence for the foundation and cutover PRs
+
+**Status:** in progress (added 2026-12-21; owner: the user, with the reviewers; no executor)
+**Executor:** main thread (no executor)
+**Files:** none (decisions and verification)
+
+**Context:** the plan fixes the split (foundation merges early, cutover merges last after the T19 rehearsal) and says PR titles use non-releasing types, but it does not state how each PR is merged or in what order against the other open PRs. Seen 2026-12-21: the foundation branch is 19 commits ahead of and 1 behind `origin/develop`, and includes DevOps's two non-conventional commits (`Add validate and release jenkinsfiles`); the cutover branch has 6 commits on `origin/chore/EOA-18870_cutover_DG`, was cut from `1b7273af`, lacks `4254d23c`, and merges into current `develop` without conflicts (`git merge-tree`); 4 other PRs are under review and their target branch is not recorded here; `develop` holds one `feat(web-components)` commit (`4254d23c`) after the last tags.
+
+**Acceptance criteria:**
+
+- The merge strategy of each PR is written down (the repository rule is Squash and Merge, `CONTRIBUTING.md`), with the exact PR title for each, using a non-releasing type and passing commitlint (type, scope from the allowed list, ticket ID, header at most 100 characters).
+- The Bitbucket squash message body of each PR is checked before merging: the first line is the title, and no line of the commit list makes the header-only `Check squash message` fail.
+- The order is recorded: foundation, then update the cutover branch from `develop`, then the 4 pending PRs (or after them), then the rehearsal, then cutover, with the merge freeze window of T20 and "no merge between the release tag and the end of the release" (handoff, release step 3).
+- The target branch of each of the 4 pending PRs is recorded; any still on `release/current` is retargeted at the T20 cutover.
+- [x] _(done 2026-12-22 on a throwaway worktree at `origin/develop` `78512514`, the real squash commit, removed afterwards: web-components `0.17.1 -> 0.17.2` with only `4254d23` (Features) and `2360afa` (Bug Fixes) in the changelog; react and vue `0.18.1 -> 0.18.2` with the same two entries; style-guidelines unchanged; no entry and no bump from the `build(workspace)` header or from the commit list in its body; all four exit 0)_ T18's dry-run matrix is run on a worktree whose last commit has the real squash-message format, to confirm release-it reads the header only and the squashed `build`/`test` lines do not change the bump.
+- The decision on whether the first release is the small one (only `4254d23c`) or waits for the pending PRs is recorded with its reasons (see the 2026-12-21 discussion: the pipeline publishes to CodeArtifact only, not public npm; a tag releases everything on `develop`).
+
+**Manual test _(required — not waiveable)_:**
+
+Non-visual task.
+
+- [x] Given each PR's proposed title and squash message, when they are linted with the repository commitlint config, then they pass. Pass: exit 0 for both. _(done 2026-12-22: the candidate titles linted with exit 0; the titles actually merged for PR-224 and PR-225 are non-releasing and in the same format)_
+- [x] Given the cutover branch after the foundation merge, when `git merge-tree` runs against `develop`, then it merges without conflicts. Pass: exit 0. _(done 2026-12-22: `git merge-tree` exit 0)_
+
+**Read-only findings so far (2026-12-22):**
+
+- `origin/develop` is `2360afa4`. Foundation (`chore/EOA-18870_foundation_DG`) is 26 ahead and 2 behind; cutover (`chore/EOA-18870_cutover_DG`) is 7 ahead and 8 behind. `git merge-tree` exits 0 for foundation into `develop`, for cutover into `develop`, and for cutover into `develop` plus foundation (simulated with a temporary commit, nothing written to a branch). The cutover branch therefore needs no rebase for the merge to be clean.
+- Candidate squash titles, each linted with `pnpm exec commitlint` (exit 0): foundation `chore(ci): EOA-18870 add the validate and release Jenkins jobs` (62 characters) or `chore(workspace): EOA-18870 prepare the develop-based release pipeline` (70); cutover `chore(release): EOA-18870 move the release flow to a tag-triggered Jenkins job` (78). Not decided; the PR titles are the user's to choose. Bitbucket's default title (`Pull request #224: ...`) fails commitlint, so the title must be edited at merge.
+- The other open branches with recent work (the 4 pending PRs are not named in the plan and Bitbucket was not read, so which they are is unconfirmed): `test/EOA-23397-unit-test-refactoring` (1 behind, 8 ahead; its last commit is by the user), `feat/EOA-22749-bds-text-editor-v3-phase-2` (0 behind, 77 ahead; the user's), `feature/EOA-18736_bds-list-group` (2 behind, 9 ahead; G. Choque), `feature/EOA-18737_field-group-component` (2 behind, 2 ahead; F. Yara). Their target branches are not visible from git; `origin/release/current` still exists at `1b88ed36`, a commit from the old flow, so any PR still aimed at it needs retargeting at T20.
+- Decisions by the user (2026-12-22): (1) every open PR targets `develop`, so no PR needs retargeting at T20 (the `release/current` branch still exists on origin, with no open PR aimed at it per the user); (2) the titles and the 4 PRs are confirmed as suggested: foundation `chore(ci): EOA-18870 add the validate and release Jenkins jobs`, cutover `chore(release): EOA-18870 move the release flow to a tag-triggered Jenkins job`; (3) the first release is the small one: what is on `develop` when the tag is made, not waiting for the 4 PRs.
+- Consequence of the small release, to hold in the order: the tag commit must equal `origin/develop`, and a tag releases everything on `develop`, so the 4 PRs must not merge between the foundation and cutover merges and the end of the first release, unless the user accepts their changes in it. Today that is two commits (`4254d23c` feat and `2360afa4` fix, both `web-components`), not the one the plan assumed on 2026-12-21; each further merge on `develop` before the tag widens the release.
+- PR-224 merged 2026-12-22 as `78512514 build(workspace): EOA-18870 prepare the repository for the Jenkins release pipeline` (a title different from the two candidates above; it is non-releasing and passes commitlint). `origin/develop` is `78512514`; the cutover branch is 9 behind and 7 ahead and still merges into it without conflicts (`git merge-tree` exit 0).
+- Order recorded: foundation merge, then the first `develop` build (T26 part 1), then the cutover merge, then `release:all` enabled (T19c), then the DevOps answers needed for the tag, then the freeze, the tag and the first release, then the 4 PRs. Remaining for T22: the Bitbucket squash message body of each PR is checked at merge time (the header-only `Check squash message` passes the title; a body line over 100 characters does not matter to it).
+
+**Decision update (2026-12-22, confirmed by the user):** the DevOps response time is unknown, so the 4 pending PRs are not held back. They may merge into `develop` before the first release, and the first release is sized by whatever has merged at tag time instead of the two commits `4254d23c` and `2360afa4`. This replaces the "small first release" choice recorded above. Consequences: the test tag `release-2026-12-22` goes stale as soon as `develop` moves (the preflight requires the tag commit to equal `origin/develop`), so the dry tag test (T19c) is repeated with a new tag after the DevOps answers. Entry conditions for the first real tag:
+
+- The T18 dry-run matrix is re-run on `develop` right before the tag, and the versions and changelogs it prints are accepted by the user.
+- Each merged PR's squash title was linted (type, package scope, ticket ID, header at most 100 characters); a wrong scope changes which packages bump.
+- No merged PR carries `!` or `BREAKING CHANGE` unless the resulting bump is accepted.
+- T27 (`preMajor`) is decided.
+- Merges are frozen only from that dry run until the release job ends.
+
+
+**Commit:** none.
+
+### Task 23: Cap the pre-push hook's test workers
+
+**Status:** done 2026-12-21 (commit `ada42896` `chore(workspace): EOA-18870 cap the pre-push test workers at 2`, pushed; owner: the user)
+**Executor:** main thread (no executor)
+**Files:** `.husky/pre-push`
+
+**Context:** pushing `chore/EOA-18870_foundation_DG` ran out of the user's laptop memory. The hook runs `stencil test --spec` with Stencil's default of 8 workers, and the caps added to `verify` and `turbo.json` do not apply to it. The hook is shared by every developer.
+
+**Measurements (2026-12-21, the user's 18 GB laptop, one run at a time, summed process memory sampled every second, stopped above 8 GB; same 424 suites and 7,042 tests):**
+
+| Workers | Result | Wall time | Peak memory | Swap |
+| --- | --- | --- | --- | --- |
+| 8 (the hook as it was) | stopped by the guard | 19 s | 8.08 GB at 19 s (7.0 GB at 15 s) | none |
+| 4 | passed | 216 s | 7.94 GB at 47 s | grew from 3.5 to 5.1 GB |
+| 2 | passed (earlier run, plain `test`) | 183 s | 6.8 GB at 159 s | no growth |
+
+The runs had different background load, so the 4-worker wall time is not a clean comparison; the memory order (8 > 4 > 2) is clear.
+
+**Acceptance criteria:**
+
+- `.husky/pre-push` runs `stencil test --spec --max-workers=2`. _(edited locally)_
+- The team is told that a push now takes about three minutes instead of about 1.5, and why.
+- The `check-release-tag.js` line and its `|| exit 1` stay unchanged.
+
+**Manual test _(required — not waiveable)_:**
+
+- [x] Given the changed hook, when a push runs it, then Stencil's `jest args` line reads `--max-workers=2` and the suites pass. Pass: seen on the push of `ada42896` (2026-12-21): `jest args: --spec --max-workers 2`, 424 of 424 suites and 7,042 of 7,042 tests passed.
+
+**Commit:** to be confirmed with the user (title only; no commit without the user's confirmation of the exact message).
+
+### Task 24: Jenkins agent installs all dependencies on every build
+
+**Status:** done (2026-12-23; closed by the user as not worth doing; no file changed)
+**Executor:** main thread (no executor)
+**Files:** none yet
+
+**Finding:** run 10's `pnpm ci` printed `Progress: resolved 1366, reused 0, downloaded 1230, added 1229` and the warning `The store at /pnpm/store/v11 is not used because packages cannot be hard linked from it into this project. Using the store at /home/jenkins/agent/.pnpm-store/v11 instead.` Each build downloads the full dependency set. The pod's workspace is an `emptyDir` volume (seen in the run 9 pod spec).
+
+**Acceptance criteria:**
+
+- Decide whether install time matters (the validation stage took 6m 19s in run 10) and whether a cache is possible without a change to the agent; record the options and the user's decision.
+- Nothing changes in the Jenkinsfiles until that decision.
+
+**Result (2026-12-23):** in the `develop` #11 log `pnpm ci` reported `Done in 4.4s` with 1,365 packages downloaded, about 1% of the 6m 23s `Validate build` stage. A cache would save only seconds, so there is no Jenkinsfile change and no DevOps request. Whether the image's `/pnpm/store` holds any packages was not checked.
+
+**Commit:** none.
+
+### Task 25: `pnpm ci` downloads the pnpm binary on every run
+
+**Status:** done (2026-12-23; closed by the user as not worth doing; no file changed)
+**Executor:** main thread (no executor)
+**Files:** none yet
+
+**Finding:** the log shows `Downloading the pnpm 12.18.0 binary for linux-x64...` right after `pnpm ci` starts, although `pnpm -v` on the agent already reports 12.18.0 (`/usr/local/bin/pnpm`). The cause is not known: it may be the `packageManager` field or pnpm's own version management; it was not investigated.
+
+**Acceptance criteria:**
+
+- The cause is found from the pnpm documentation and the log, and recorded.
+- Whether the download can be avoided without breaking the `packageManager` pin is recorded as a decision for the user.
+
+**Result (2026-12-23):** cause: Corepack fetches the `pnpm` package without its native binary, and `bin/pnpm.mjs` downloads it on first run; each pod starts empty (read in the pnpm 12.18.0 code of a local Corepack cache). The `packageManager` pin stays. Avoiding the download needs a prepared Corepack cache in the agent image, which is not requested. The download time was not measured (the log has no timestamps).
+
+**Commit:** none.
+
+### Task 26: Verify the validate job's `develop` and release behavior
+
+**Status:** in progress (added 2026-12-21; owner: the user; first check passed with the foundation merge, the rest wait for the first release)
+**Executor:** main thread (no executor); reads the Jenkins results the user sends
+**Files:** `Jenkinsfile-validate` only if a check fails
+
+**Context:** these checks were part of T19b and cannot run before the events that trigger them. The edits they test are committed and pushed (`18cfa149`, verified on a PR build in run 10).
+
+**Acceptance criteria:**
+
+- [x] _(done 2026-12-22, reported by the user: PR-224 merged as `78512514` `build(workspace): EOA-18870 prepare the repository for the Jenkins release pipeline`, and the first `develop` build passed `Validate build` and `Check squash message`; the title passes commitlint (exit 0))_ After the foundation PR merges: the first `develop` build runs `Validate build` and then `Check squash message` (`git log -1 --format=%s | pnpm exec commitlint`), and both pass. If the stage fails, the cause is recorded (the merge commit title, git inside the container, or the checkout depth) before any edit.
+- At the first release: a `chore(release): … [skip ci]` commit on `develop` starts no validation build, or the extra build is recorded as accepted. Whether the `changelog` condition did the skipping, or the Bitbucket skip trait, is recorded; run 10 showed the changelog can be empty ("First time build. Skipping changelog.").
+- `disableConcurrentBuilds(abortPrevious: true)` is observed once: a second push while a build is running aborts the first, and whether that is per PR or across jobs is recorded. Opportunistic, or two quick pushes at the cost of one aborted run, at the user's choice.
+- The DevOps answers that this task depends on (the skip trait, the `changelog` problems) are recorded in T19c.
+
+**Manual test _(required — not waiveable)_:**
+
+- [x] Given the first `develop` build after the foundation merge, when it reaches `Check squash message`, then it passes. Pass: recorded here. _(done 2026-12-22: see the box above)_
+- [ ] Given the first release commit, when it lands on `develop`, then no validation build starts (or the extra build is recorded). Pass: recorded here.
+- [ ] Given that release-it commit, when a `develop` build does run for it with `Validate build` skipped, then `Check squash message` passes on its own. Pass: recorded here. _(moved from T28, 2026-12-23)_
+- [x] Given two pushes to the same PR while a build runs, when the second arrives, then the first is aborted. Pass: recorded here. _(done 2026-12-23: PR-237 run #3 logged `Superseded by #4`, was interrupted and finished `NOT_BUILT`; the second trigger was a `develop` move, not a push. It is per job: `develop` #11 and PR-232 #4 ran at the same time)_
+
+**Commit:** none unless a check fails.
+
+### Task 27: Confirm the pre-1.0 versioning rule (`preMajor`)
+
+**Status:** done (2026-12-22; owner: the user and the release leads)
+**Executor:** main thread (no executor)
+**Files:** `packages/*/.release-it.json` only if the rule changes
+
+**User statement (2026-12-22):** "The preMajor decision is ours while we are still in alpha version." Read as: the rule is the team's call, not a blocker; not yet a confirmation that the current behavior is intended.
+
+**Context:** the T18 baseline dry run showed `feat(web-components)` commit `4254d23c` giving web-components `0.17.1 -> 0.17.2`, a patch. The conventional-changelog preset has `"preMajor": true` in `packages/boreal-web-components/.release-it.json`, which in 0.x versions turns a `feat` into a patch and a breaking change into a minor. Whether the other packages have the same setting is not checked.
+
+**Acceptance criteria:**
+
+- The user confirms the rule is intended while the packages are below 1.0, or asks for a change.
+- If it changes, the dry-run matrix (T18) is repeated for the four packages before any tag.
+- The squash-title convention (CONTRIBUTING.md) says which commit type a consumer-facing addition needs, so the version is predictable.
+
+**Decision (2026-12-22, confirmed by the user):** keep `"preMajor": true`. Evidence: all four `.release-it.json` files have it; `CONTRIBUTING.md` lines 29 to 32 document the rule (`feat` and `fix` are patches below 1.0, `!` or `BREAKING CHANGE:` is a minor and never moves to 1.0) and lines 67 and 76 say alpha stays in effect until maintainers graduate to 1.0.0; past tags match (`0.14.0` to `0.14.1` and `0.17.0` to `0.17.1` from `feat` releases, `0.15.0` and `0.17.0` from `!` commits). The 4 pending PRs have no `!` in their commit headers; the squash title decides, checked by the T22 entry conditions.
+
+**Manual test _(required — not waiveable)_:**
+
+Non-visual task. Validate with the dry run.
+
+- [x] Given the decision, when the canonical dry run runs for the four packages on a worktree with a local `feat(web-components)` commit, then the proposed versions match the decision. _(done: the T18 matrix on 2026-12-22 gave web-components, react and vue patch bumps and style-guidelines unchanged for a local `feat(web-components)` commit)_
+
+**Commit:** only if the rule changes.
+
+### Task 28: The `develop` build after the cutover merge skipped validation and failed `Check squash message`
+
+**Status:** done (2026-12-23; `develop` #11 on `f2a4a20`, a `chore(release): EOA-18870` merge, ran `Validate build` and `Check squash message` and both passed; the release-it commit case moved to T26)
+**Executor:** main thread (no executor)
+**Files:** `Jenkinsfile-validate`
+
+**Context:** the build checked out `8e740015` (`chore(release): EOA-18870 move the release flow to a tag-triggered Jenkins job`). Read from the log: (1) `Stage "Validate build" skipped due to when conditional`: the condition `not { changelog '^chore\\(release\\):.*' }` matched the merge commit, because its title has the scope `release`, so the intended skip for release-it's own commits (`chore(release): * release ... [skip ci]`) also skipped a human PR merge. (2) `Check squash message` then ran alone and failed: `git log -1 --format=%s` printed `fatal: detected dubious ownership` (the `safe.directory` line lives in the skipped stage), `pnpm exec` found no `node_modules`, downloaded and installed all 1,366 packages (11 s, no `HUSKY=0`, so `prepare: fatal: not in a git directory`), and commitlint then failed with `[input] is required` on the empty stdin. The `develop` build after PR-224 passed because the validation stage had already set `safe.directory` and installed.
+
+**Applied 2026-12-22 (working tree only, uncommitted)** on the new local branch `chore/EOA-18870_validate-fix_DG`, cut from `origin/develop` `8e740015` (run in the former foundation worktree, whose old branch is merged; upstream unset so a plain push cannot target `develop`): the skip pattern is tightened and the squash stage sets `HUSKY=0` and `safe.directory`; the stage is not skipped for release commits. The shell parts pass `bash -n`; the Groovy is untested until Jenkins runs it.
+
+**Proposed fix (approved by the user 2026-12-22):**
+
+- Tighten the skip pattern to the release-it commit form: `'^chore\\(release\\): \\* release .*'`. Checked with Python's `re` on the four message shapes: it matches `chore(release): * release @pxglobal/boreal-vue v0.18.2 [skip ci]` and does not match `chore(release): EOA-18870 ...`; Jenkins' own matching (full match or search) is unverified, and the pattern ends in `.*` so both behave alike.
+- In `Check squash message`: set `HUSKY=0` and `git config --global --add safe.directory "$PWD"` before `git log`, so the stage works alone. Whether to also skip the stage for release commits (same `not changelog` condition) is open.
+
+**Result (2026-12-22, post-merge `develop` build, log of `Check squash message`):** the stage passed alone in 3 s: `safe.directory` set, `git log -1 --format=%s` ran with no ownership error, `pnpm exec` reused the existing `node_modules` (no reinstall), `HUSKY=0` made `prepare` skip, commitlint exited 0. The same build (#3, commit `dcd439d`, 14m 35s) also passed `Validate build` (12m 59s), so the Jenkinsfile still parses and validation runs after a `chore(ci)` merge. The stage's new setup is shown working, but with validation before it, so the stage running alone is not re-exercised. The `chore(release): <TICKET>` merge case is proven only by the next matching merge.
+
+**Acceptance criteria:**
+
+- A `develop` build of a `chore(release): <TICKET> ...` merge runs `Validate build` and `Check squash message`, and both pass.
+- A release-it commit on `develop` starts no validation build, or the extra build is recorded as accepted (this is T26's second check).
+- `Check squash message` passes when it runs without the validation stage before it.
+
+**Manual test _(required — not waiveable)_:**
+
+- [x] Given the fixed `Jenkinsfile-validate` on a PR build, when it runs, then it stays green. Pass: green run. _(done 2026-12-23: PR builds green with the fix)_
+- [x] Given a `develop` build with a `chore(release): <TICKET> ...` title, when it runs, then both stages pass. Pass: the next `develop` merge, or a rebuild of the current commit. _(done 2026-12-23: `develop` #11, both stages green, reported with a screenshot)_
+
+**Commit:** `chore(ci): EOA-18870 fix the validate job skip pattern and the squash check setup` (to be confirmed by the user).
+
+### Task 29: Pack validation runs twice in the release job
+
+**Status:** done (2026-12-23; option A, merged to `develop` as `f2a4a20`; PR build and `develop` #11 green). The docs that described the hook were updated in the same commit. T19c review must keep `pnpm verify` before `pnpm release:all`.
+**Executor:** @release-subagent
+**Files:** `packages/boreal-react/package.json`, `packages/boreal-vue/package.json`, `Jenkinsfile-release`
+
+**Context:** `pnpm verify` already runs `validate:all`, and `release:all` then runs `validate:pack:react` and `validate:pack:vue` again through each package's `prerelease` script. The second run adds agent time and a failure point after publishing has started.
+
+**Acceptance criteria:**
+
+- The user decides whether the `prerelease` scripts stay, and the reason is recorded.
+- If they change, a release still cannot publish a wrapper that did not pass pack validation in the same job.
+
+**Manual test _(required — not waiveable)_:**
+
+- [x] Given the decision, when the release commands run without publishing, then pack validation runs as decided. Pass: recorded output. _(done 2026-12-23 in a scratch clone with the edits applied: the React and Vue `release --dry-run` started directly at `release.js`, with no pack validation in either log; both exited 0; `scripts-boreal` tests 207/207)_
+
+**Commit:** only if files change.
+
+### Task 30: `CONTRIBUTING.md` says no automated check of the PR title exists
+
+**Status:** done (2026-12-23; PR #237 merged; PR and `develop` builds green; merge check enabled and confirmed to block on a failed build)
+**Executor:** @release-subagent
+**Files:** `CONTRIBUTING.md`
+
+**Context:** Line 52 says "There is no automated check yet". The `Check squash message` stage in `Jenkinsfile-validate` now lints the header of the latest commit on `develop`. It runs only after the merge, so it reports a bad title but does not block it.
+
+**Acceptance criteria:**
+
+- The sentence says that the check runs on `develop` after the merge, fails the build, and does not block the merge.
+- It still says that the author must edit the title in the merge dialog.
+
+**Manual test _(required — not waiveable)_:**
+
+- [x] Given the edited sentence, when it is compared with `Jenkinsfile-validate`, then every statement matches the stage. Pass: no mismatch. _(done 2026-12-23: compared with both stages, and the PR build run matched it)_
+
+**Commit:** `docs(workspace): EOA-18870 describe the squash message check in the contributing guide` (to be confirmed by the user).
+
+### Task 31: Lint the PR title in the PR build
+
+**Status:** done (2026-12-23; PR #237 merged; PR and `develop` builds green; merge check enabled and confirmed to block on a failed build)
+**Executor:** @release-subagent
+**Files:** `Jenkinsfile-validate`, `CONTRIBUTING.md` (T30)
+
+**Context:** `Check squash message` runs only on `develop`, after the merge, so a bad title reaches the history and needs a force-push to fix. It also checks only the latest commit, so a merge whose build is aborted by the next one may never be checked. Jenkins multibranch exposes the PR title of a change request as `CHANGE_TITLE`; it is not yet verified on this Jenkins.
+
+**Acceptance criteria:**
+
+- A PR build prints `CHANGE_TITLE` and runs commitlint on it; a bad title fails the build.
+- The title is passed to the shell only as a quoted environment variable, never interpolated by Groovy.
+- An unset `CHANGE_TITLE` on a PR build fails with a message that says so.
+- The post-merge `Check squash message` stage stays, because the title can still change in the merge dialog.
+- The T30 sentence in `CONTRIBUTING.md` describes both checks.
+
+**Manual test _(required — not waiveable)_:**
+
+- [x] Given the PR that adds the stage, when its build runs, then the log shows the PR title as `CHANGE_TITLE`. Pass: exact match. _(done 2026-12-23: the PR build log printed the exact title, commitlint passed, build `SUCCESS`, result notified to Bitbucket)_
+- [x] Given a title that is not a Conventional Commit, when the PR build runs again (rebuild by hand if the edit starts none), then it fails. Pass: red build, then green after the title is restored. _(2026-12-23: red half done: after push `1c521443` the stage printed `CHANGE_TITLE=test title` and commitlint exited 1 with `type-required`; editing the title alone started no build and `Build Now` is not available to the user; green after the title was restored and `0f7020f9` pushed)_
+
+**Commit:** `chore(ci): EOA-18870 lint the pull request title in the validate job` (to be confirmed by the user).
+
+### Task 32: Every merge into `develop` rebuilds each open PR
+
+**Status:** pending (found 2026-12-23; question for DevOps)
+**Executor:** main thread (no executor)
+**Files:** none (Jenkins job configuration)
+
+**Context:** on 2026-12-23 PR-232 was built four times at the same head `5e6b0f9`, in step with merges into `develop` (`develop` runs 9, 10 and 11); PR-237 and PR-230 show the same pattern. Jenkins appears to build the PR head combined with the current target; the job configuration has not been seen. Each build takes about 16 minutes. The rebuild does catch a PR that another merge broke.
+
+**Acceptance criteria:**
+
+- DevOps confirms what starts these builds.
+- The user decides whether to keep them, and the reason is recorded.
+
+**Manual test _(required — not waiveable)_:**
+
+- [ ] Given the decision, when the next PR merges into `develop` with another PR open, then the open PR is or is not rebuilt as decided. Pass: recorded here.
+
+**Commit:** none.
 
 ## Definition of Done
 
